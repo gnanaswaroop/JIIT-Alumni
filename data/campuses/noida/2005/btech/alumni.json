@@ -18975,10 +18975,10 @@
     "branch_manual": "",
     "branch_source": "institution",
     "profile_url": "https://www.linkedin.com/in/vaibhavchoudhary/",
-    "photo_url": "",
-    "photo_source": "profile-link",
+    "photo_url": "/photos/2tjs3pqlvy.jpg",
+    "photo_source": "licdn",
     "no_profile": false,
-    "caveat": "Profile link supplied by Swaroop on 26 December 2026 and taken as confirmed. Read from that public profile through 1Lookup the same evening: Engineer at Salesforce, in Bengaluru, Karnataka. That service returns no dates, no work history and no education, so the timeline still holds the 2005 placement record, which lists Interra IT; the dated history and education are to be read when a full window opens.",
+    "caveat": "Profile link supplied by Swaroop on 26 December 2026 and taken as confirmed. Read from that public profile through 1Lookup the same evening: Engineer at Salesforce, in Bengaluru, Karnataka. That service returns no dates, no work history and no education, so the timeline still holds the 2005 placement record, which lists Interra IT; the dated history and education are to be read when a full window opens. The photo is the one their public profile serves to a signed-out visitor, downloaded once on 27 December 2026 and stored here at 200 by 200, the largest size that page offers, with its metadata stripped.",
     "sources": [
       {
         "label": "JIIT campus placement page, 2005 batch (archived)",
@@ -19010,7 +19010,7 @@
         "closing": true
       }
     ],
-  "updated_at": "2026-12-26T23:17:42+05:30",
+  "updated_at": "2026-12-27T04:51:12+05:30",
   "status": "verified",
   "status_label": "Verified",
   "last_source": ""
