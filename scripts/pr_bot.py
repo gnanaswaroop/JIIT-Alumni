@@ -233,14 +233,6 @@ def set_flow(number, stage, head, note=""):
     api("POST", f"issues/{number}/comments", {"body": body})
 
 
-def flow_started():
-    """The PR build was requested (a pull request opened or got new commits): mark tests running."""
-    pr = find_pr(os.environ.get("HEAD_SHA", ""))
-    if pr and not pr.get("draft"):
-        set_flow(pr["number"], "tests_running", pr["head"]["sha"])
-    return 0
-
-
 def wait_for_checks(number, head, run_id):
     """('green'|'red'|'wait'|'moved', detail) once every check finishes, the time runs out,
     or the pull request moves to another commit."""
@@ -362,6 +354,17 @@ def assess():
         print("no open pull request to review at this commit")
         return 0
     number, head, base = pr["number"], pr["head"]["sha"], pr["base"]["sha"]
+    if env.get("EVENT_ACTION") == "requested":
+        # The build just started on a new or updated pull request: the act job marks its
+        # status comment "tests running". Nothing is read from the pull request's files.
+        if pr.get("draft"):
+            return 0
+        started = {"number": number, "head_sha": head, "author_id": pr["user"]["id"], "action": "started"}
+        if out:
+            with open(out, "a", encoding="utf-8") as fh:
+                fh.write("decision=" + base64.b64encode(json.dumps(started).encode()).decode() + "\n")
+        print(json.dumps(started))
+        return 0
     subprocess.run(["git", "fetch", "--no-tags", "-q", "origin", f"pull/{number}/head"], check=True)
     title, body = pr.get("title") or "", pr.get("body") or ""
     who = pr_policy.tier(pr["user"]["id"])
@@ -536,6 +539,9 @@ def act():
     action = decision["action"]
     if action == "skip":
         return 0
+    if action == "started":
+        set_flow(number, "tests_running", decision["head_sha"])
+        return 0
     notes, verdict = [], ""
     if action == "claude":
         notes = claude_notes(number)
@@ -652,4 +658,4 @@ def act():
 
 
 if __name__ == "__main__":
-    sys.exit({"assess": assess, "act": act, "started": flow_started}[sys.argv[1]]())
+    sys.exit({"assess": assess, "act": act, }[sys.argv[1]]())

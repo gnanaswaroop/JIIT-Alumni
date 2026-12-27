@@ -515,18 +515,22 @@ class FlowStatus(unittest.TestCase):
         self.assertIn("❌ Tests run", pr_bot.flow_body("tests_failed", "c" * 40, now="t"))
 
     def test_the_build_starting_marks_tests_running(self):
+        decision = {"number": 4, "head_sha": "e" * 40, "author_id": 1, "action": "started"}
         calls = []
 
         def api(method, path, body=None, ok=None):
             calls.append((method, path, body))
-            if path.startswith("pulls?state=open"):
-                return 200, [{"number": 4, "draft": False, "head": {"sha": "e" * 40}}] if "page=1" in path else []
+            if path == "pulls/4":
+                return 200, {"state": "open", "head": {"sha": "e" * 40}, "user": {"id": 1},
+                             "base": {"ref": "main", "repo": {"default_branch": "main"}}}
             return 200, []
-        with mock.patch.object(pr_bot, "api", api), mock.patch.dict(os.environ, {"HEAD_SHA": "e" * 40}):
-            pr_bot.flow_started()
+        env = {"DECISION": __import__("base64").b64encode(json.dumps(decision).encode()).decode()}
+        with mock.patch.object(pr_bot, "api", api), mock.patch.dict(os.environ, env):
+            pr_bot.act()
         posts = [b["body"] for m, p, b in calls if m == "POST" and p == "issues/4/comments"]
         self.assertEqual(len(posts), 1)
         self.assertIn("class tests current", posts[0])
+        self.assertFalse(any(m == "PUT" for m, _, _ in calls))
 
 
 class Render(unittest.TestCase):
