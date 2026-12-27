@@ -455,36 +455,78 @@ class ClaudeReviewGate(unittest.TestCase):
         self.assertFalse(self.merged(self.run_act([self.note("pass"), self.note("changes")])))
         self.assertTrue(self.merged(self.run_act([self.note("changes"), self.note("pass")])))
 
-    def waiting_posts(self, calls):
-        return [b["body"] for m, p, b in calls if m == "POST" and p == "issues/9/comments"
-                and b and "pr-review-waiting" in b["body"]]
+    def flow_bodies(self, calls):
+        return [b["body"] for m, p, b in calls if m in ("POST", "PATCH") and b and "pr-review-flow" in (b.get("body") or "")]
 
-    def test_green_checks_with_no_review_post_one_waiting_comment(self):
-        posts = self.waiting_posts(self.run_act([]))
-        self.assertEqual(len(posts), 1)
-        self.assertIn("next review cycle", posts[0])
-        self.assertIn(self.HEAD[:12], posts[0])
+    def test_green_checks_with_no_review_show_waiting_for_review(self):
+        bodies = self.flow_bodies(self.run_act([]))
+        self.assertEqual(len(bodies), 1)
+        self.assertIn("class waiting current", bodies[0])
+        self.assertIn(self.HEAD[:12], bodies[0])
 
-    def test_the_waiting_comment_is_posted_once_per_commit(self):
-        first = self.waiting_posts(self.run_act([]))[0]
-        posted = {"user": {"login": "github-actions[bot]", "id": 41898282}, "body": first}
-        self.assertEqual(self.waiting_posts(self.run_act([posted])), [])
+    def test_the_status_comment_is_edited_in_place(self):
+        existing = {"id": 55, "user": {"login": "github-actions[bot]"}, "body": "<!-- pr-review-flow -->\nold"}
+        calls = self.run_act([existing])
+        self.assertTrue(any(m == "PATCH" and p == "issues/comments/55" for m, p, _ in calls))
+        self.assertFalse(any(m == "POST" and p == "issues/9/comments" and b and "pr-review-flow" in b["body"]
+                             for m, p, b in calls))
 
-    def test_new_commits_after_a_review_say_a_re_review_is_due(self):
-        posts = self.waiting_posts(self.run_act([self.note("changes", head="d" * 40)]))
-        self.assertEqual(len(posts), 1)
-        self.assertIn("New commits since Claude's last review", posts[0])
-        self.assertIn("d" * 12, posts[0])
-        posts = self.waiting_posts(self.run_act([self.note("pass", head="d" * 40)]))
-        self.assertIn("re-reviews", posts[0])
+    def test_new_commits_after_a_review_show_a_re_review_due(self):
+        bodies = self.flow_bodies(self.run_act([self.note("changes", head="d" * 40)]))
+        self.assertIn("New commits since Claude's last review", bodies[-1])
+        self.assertIn("class waiting current", bodies[-1])
 
-    def test_no_waiting_comment_while_checks_are_red_or_after_changes_on_this_commit(self):
-        self.assertEqual(self.waiting_posts(self.run_act([], checks=("red", "e2e ended failure"))), [])
-        self.assertEqual(self.waiting_posts(self.run_act([self.note("changes")])), [])
+    def test_red_checks_and_a_changes_verdict_show_where_it_stopped(self):
+        self.assertIn("class tests failed", self.flow_bodies(self.run_act([], checks=("red", "e2e ended failure")))[-1])
+        self.assertIn("class fix current", self.flow_bodies(self.run_act([self.note("changes")]))[-1])
+
+    def test_a_pass_shows_ready_then_merged(self):
+        bodies = self.flow_bodies(self.run_act([self.note("pass")]))
+        self.assertIn("class ready current", bodies[0])
+        self.assertIn("Merged.", bodies[-1])
 
     def test_a_malformed_note_counts_for_nothing(self):
         bad = {"user": {"id": self.OWNER}, "body": '<!-- claude-review {"head_sha": oops} -->'}
         self.assertFalse(self.merged(self.run_act([bad])))
+
+
+class FlowStatus(unittest.TestCase):
+    def test_each_stage_marks_done_current_and_pending_steps(self):
+        body = pr_bot.flow_body("waiting", "a" * 40, now="2026-12-27 01:00 UTC")
+        self.assertTrue(body.startswith(pr_bot.STATUS_MARK))
+        self.assertIn("class opened,tests done", body)
+        self.assertIn("class waiting current", body)
+        self.assertIn("- ✅ Tests run and turn green", body)
+        self.assertIn("- 🔶 Waiting for Claude's review (hourly)", body)
+        self.assertIn("- ⬜ Merged", body)
+        self.assertIn("`aaaaaaaaaaaa`, updated 2026-12-27 01:00 UTC", body)
+
+    def test_every_stage_renders(self):
+        for stage in pr_bot.FLOW_STAGES:
+            with self.subTest(stage=stage):
+                body = pr_bot.flow_body(stage, "b" * 40, now="t")
+                self.assertIn("```mermaid", body)
+                self.assertNotIn("@", body)
+
+    def test_owner_and_fix_steps_show_only_when_they_apply(self):
+        self.assertNotIn("Owner reviews by hand", pr_bot.flow_body("waiting", "c" * 40, now="t"))
+        self.assertIn("🔶 Owner reviews by hand", pr_bot.flow_body("owner", "c" * 40, now="t"))
+        self.assertIn("🔶 Coding agent fixes", pr_bot.flow_body("changes", "c" * 40, now="t"))
+        self.assertIn("❌ Tests run", pr_bot.flow_body("tests_failed", "c" * 40, now="t"))
+
+    def test_the_build_starting_marks_tests_running(self):
+        calls = []
+
+        def api(method, path, body=None, ok=None):
+            calls.append((method, path, body))
+            if path.startswith("pulls?state=open"):
+                return 200, [{"number": 4, "draft": False, "head": {"sha": "e" * 40}}] if "page=1" in path else []
+            return 200, []
+        with mock.patch.object(pr_bot, "api", api), mock.patch.dict(os.environ, {"HEAD_SHA": "e" * 40}):
+            pr_bot.flow_started()
+        posts = [b["body"] for m, p, b in calls if m == "POST" and p == "issues/4/comments"]
+        self.assertEqual(len(posts), 1)
+        self.assertIn("class tests current", posts[0])
 
 
 class Render(unittest.TestCase):

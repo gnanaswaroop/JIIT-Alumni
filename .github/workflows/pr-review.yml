@@ -25,7 +25,9 @@ name: PR review
 on:
   workflow_run:
     workflows: ["PR build and link check"]
-    types: [completed]
+    # requested: a pull request opened or got new commits, so its status comment shows
+    # tests running. completed: the build finished, so it is reviewed.
+    types: [requested, completed]
   # Only a comment from the owner's account carrying a claude-review note goes on
   # to the jobs; issue_comment also runs this file from main.
   issue_comment:
@@ -38,10 +40,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  flow:
+    name: pr-review / status
+    # Marks the pull request's status comment "tests running" as soon as its build starts.
+    # It reads nothing from the pull request but its number and head commit.
+    if: github.event_name == 'workflow_run' && github.event.action == 'requested' && github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    steps:
+      - name: Checkout the base branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Mark tests running
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: python3 -I scripts/pr_bot.py started
+
   assess:
     name: pr-review / assess
     if: >-
-      (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request') ||
+      (github.event_name == 'workflow_run' && github.event.action == 'completed' &&
+       github.event.workflow_run.event == 'pull_request') ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
        github.event.comment.user.id == 447830 && contains(github.event.comment.body, 'claude-review'))
     runs-on: ubuntu-latest
