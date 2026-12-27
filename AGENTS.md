@@ -64,9 +64,17 @@ Pull request 242 changes this flow and is waiting for the owner. Until it merges
 2. Claude reviews open pull requests whose checks are green, on its hourly schedule.
 3. Claude leaves one comment. It either lists what to fix, or says the latest commit is ready to merge. The ready note is a hidden `claude-review` marker that names the exact head commit.
 4. `pr-review` merges on that note while every check is still green. A new push needs a new review.
-5. Changes to `.github/`, `scripts/`, the rule files, dependencies and the build config (`hugo.toml`, `playwright.config.js`, `static/CNAME`, `static/_headers`) always go to the owner.
+5. While a pull request waits and its checks are green, `pr-review` posts one comment per commit. It says either that the pull request is waiting for the next review cycle, or that there are new commits since the last review and a re-review is due.
+6. Changes to `.github/`, `scripts/`, the rule files, dependencies and the build config (`hugo.toml`, `playwright.config.js`, `static/CNAME`, `static/_headers`) always go to the owner.
 
-When a review asks for changes, fix every item in one push if you can, and reply on the pull request with what you changed. Each push starts CI and the review again.
+**Every review reads the current commit.** Each hourly review reads the pull request as it is at that moment, at its current head. A verdict counts only for the commit it names. If the head has moved since the last `claude-review` note, even after a pass and before the merge, that pull request is reviewed again from scratch. An older verdict is never relied on.
+
+**The re-review loop.** After a "changes" review:
+
+1. The coding agent pushes fixes, ideally all of them in one push, and replies on the pull request with what it changed.
+2. CI runs again. Once it's green, `pr-review` posts that there are new commits since the review.
+3. The next review cycle re-reads the whole pull request at its new head. It goes through each earlier comment and says whether it was addressed, adds any new comments, and posts a new `claude-review` note for the new head, either pass or changes.
+4. The loop repeats until a review passes. Fixes the coding agent finds and makes itself between reviews are reviewed the same way.
 
 ## 5. Templates
 
@@ -132,6 +140,7 @@ Claude checks each pull request for these. Check them yourself first:
 - [ ] The change does what its title and description say, and nothing else.
 - [ ] Tests were added or updated, and they fail without the change.
 - [ ] Every check is green, including the e2e tests.
+- [ ] On a re-review: each earlier comment is addressed, and the review covers the current head, not an older one.
 - [ ] Nothing campus- or year-specific is hard-coded in a shared template.
 - [ ] No selector, label or test still points at something the change removed.
 - [ ] CSS braces balance, values come from the tokens, and controls are 44px.
