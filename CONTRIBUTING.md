@@ -92,7 +92,7 @@ flowchart TD
   ready --> gate{Checks still green and no new commits?}
   gate -->|new commits| tests
   gate -->|yes| merged[PR review merges it and starts the deploy]
-  opened -.->|scripts, workflows, build or rules| owner[Owner reviews and merges by hand]
+  opened -.->|scripts, build, review setup or rules| owner[Owner reviews and merges by hand]
 ```
 
 ## What merges on its own

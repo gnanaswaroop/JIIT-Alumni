@@ -25,8 +25,13 @@ coding agent) or carries the ready-to-merge note for the exact head commit.
             Claude's review comment says the exact head commit is ready to merge
             and every CI check is green. Nothing of theirs merges before Claude
             has reviewed it.
-- any other code from anyone else, and anything touching scripts, workflows,
-            the review setup, dependencies or the build config: labelled
+- workflow files (.github/workflows/, except the review's own pr-review.yml and
+            pr-checks.yml) from the owner, the coding agent or Dependabot, and
+            Dependabot's dependency updates: merged here once Claude's note says
+            ready and every check is green. GitHub lets the Actions token merge a
+            change to a workflow file only with the optional MERGE_TOKEN secret.
+- any other code from anyone else, and anything touching scripts, the review's own
+            workflows, the review setup, dependencies or the build config: labelled
             needs-owner. Never merged automatically.
 - anything the pattern check or pr_policy.py stops: blocked or
   changes-requested.
@@ -68,11 +73,26 @@ def decide(who, draft, pattern_ok, policy):
     if not pattern_ok:
         return "blocked", ["the pattern check found something against REVIEW_RULES.md"]
     setup = review_setup_files(policy)
-    if setup:
+    core = [p for p in setup if not claude_workflow(p)]
+    if core:
         # The review's own rules, prompts and workflows: the owner reviews these by hand,
         # whoever opened the pull request, so that no change can rewrite its own review.
         reasons = ["changes how pull requests are reviewed, so the owner reviews it by hand: "
-                   + ", ".join(setup[:8]) + (" and more" if len(setup) > 8 else "")]
+                   + ", ".join(core[:8]) + (" and more" if len(core) > 8 else "")]
+        return "owner", reasons + list(policy["problems"])
+    files = policy.get("code_files", [])
+    if setup or who == "dependabot":
+        # Other workflow files, and Dependabot's updates: Claude's review decides, as the
+        # owner asked on 27 Dec 2026. Anything else beside them keeps its usual rule.
+        def reviewable(f):
+            return claude_workflow(f) or (who != "dependabot" and claude_reviewable(f)) \
+                or (who == "dependabot" and bool(check_pr.DEPENDENCY.search(f)) and not LOW_RISK_EXCLUDED.search(f))
+        if who in ("owner", "known", "dependabot") and not policy["problems"] and files and all(map(reviewable, files)):
+            return "claude", ["workflow or dependency update: merges once Claude's review says this exact commit is "
+                              "ready to merge and every check is green: " + ", ".join(files[:8])
+                              + (" and more" if len(files) > 8 else "")]
+        reasons = ["changes code or config, so the owner decides: " + ", ".join(files[:8])
+                   + (" and more" if len(files) > 8 else "")]
         return "owner", reasons + list(policy["problems"])
     if who == "owner":
         if policy["problems"]:
@@ -108,6 +128,17 @@ LOW_RISK_EXCLUDED = re.compile(r"(?:^|/)\.\.?(?:/|$)")
 # review setup (.github/, scripts/, rule files) stay with the owner.
 CLAUDE_REVIEWABLE = re.compile(r"^(?:layouts|assets|content|data|i18n|archetypes|static|tests)/[A-Za-z0-9_./-]+$")
 OWNER_KEPT = re.compile(r"(?i)^static/(?:CNAME|_headers|_redirects)$")
+
+
+# Workflow files Claude's review may pass. The two the review itself runs on stay with the
+# owner: the build check that starts it and the review job.
+WORKFLOW_FILE = re.compile(r"^\.github/workflows/[A-Za-z0-9_-]+\.ya?ml$")
+REVIEW_WORKFLOWS = re.compile(r"^\.github/workflows/(?:pr-review|pr-checks)\.ya?ml$")
+DEPENDABOT_ID = 49699333
+
+
+def claude_workflow(path):
+    return bool(WORKFLOW_FILE.match(path)) and not REVIEW_WORKFLOWS.match(path)
 
 
 def claude_reviewable(path):
@@ -184,7 +215,7 @@ FLOW_STAGES = {
               "Claude's review says this commit is ready. It merges once every check is still green."),
     "merged": ({"opened", "tests", "waiting", "review", "ready", "merged"}, "", False, "Merged."),
     "owner": ({"opened"}, "owner", False,
-              "This changes scripts, workflows, the build or the review rules, so the owner reviews and merges it by hand."),
+              "This changes scripts, the build or the review setup, so the owner reviews and merges it by hand."),
 }
 
 
@@ -195,7 +226,7 @@ def flow_body(stage, head, note="", now=None):
     edges = ["  opened[Opened] --> tests[Tests green]", "  tests --> waiting[Waiting for review]",
              "  waiting --> review[Claude reviews latest commit]", "  review -->|changes| fix[Coding agent fixes]",
              "  fix -->|new commits| tests", "  review -->|ready| ready[Ready note]", "  ready --> merged[Merged]",
-             "  opened -.->|scripts, workflows, build| owner[Owner reviews]"]
+             "  opened -.->|scripts, build, review setup| owner[Owner reviews]"]
     chart = ["```mermaid", "flowchart LR", *edges,
              "  classDef done fill:#d1fae5,stroke:#059669,color:#064e3b",
              "  classDef current fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:3px",
@@ -350,8 +381,14 @@ def assess():
     else:
         pr = find_pr(env["HEAD_SHA"])
     out = env.get("GITHUB_OUTPUT")
-    if not pr or pr["user"]["login"] == "dependabot[bot]":
+    if not pr:
         print("no open pull request to review at this commit")
+        return 0
+    dependabot = pr["user"]["login"] == "dependabot[bot]" and pr["user"]["id"] == DEPENDABOT_ID
+    if dependabot and not env.get("PR_NUMBER"):
+        # A run started by Dependabot's own push gets a read-only token, so its pull request
+        # is reviewed when Claude's note starts this workflow from the owner's comment.
+        print("Dependabot pull request: reviewed when Claude's note arrives")
         return 0
     number, head, base = pr["number"], pr["head"]["sha"], pr["base"]["sha"]
     if env.get("EVENT_ACTION") == "requested":
@@ -367,7 +404,7 @@ def assess():
         return 0
     subprocess.run(["git", "fetch", "--no-tags", "-q", "origin", f"pull/{number}/head"], check=True)
     title, body = pr.get("title") or "", pr.get("body") or ""
-    who = pr_policy.tier(pr["user"]["id"])
+    who = "dependabot" if dependabot else pr_policy.tier(pr["user"]["id"])
     check = subprocess.run([sys.executable, "-I", os.path.join(HERE, "check_pr.py"), base, head],
                            capture_output=True, text=True,
                            env={**env, "PR_AUTHOR": pr["user"]["login"], "PR_TITLE": title, "PR_BODY": body})
@@ -384,6 +421,7 @@ def assess():
         "number": number, "head_sha": head, "tier": who, "author_id": pr["user"]["id"],
         "text_hash": text_hash(title, body),
         "category": policy["category"], "action": action, "reasons": reasons,
+        "code_files": list(policy.get("code_files", []))[:200],
         "rows": policy.get("rows", {}),
         "check_pr": [line for line in check.stdout.splitlines() if line.startswith("::")][:40],
         # CodeRabbit, on a free plan, is asked as a second opinion on the riskiest changes.
@@ -400,10 +438,10 @@ def assess():
 
 # ------------------------------------------------------------------- acting
 
-def api(method, path, body=None, ok=(200, 201, 204)):
+def api(method, path, body=None, ok=(200, 201, 204), token=None):
     url = f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/{path}"
     req = urllib.request.Request(url, method=method, data=json.dumps(body).encode() if body is not None else None,
-                                 headers={"authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                                 headers={"authorization": f"Bearer {token or os.environ['GH_TOKEN']}",
                                           "accept": "application/vnd.github+json",
                                           "x-github-api-version": "2022-11-28"})
     try:
@@ -441,7 +479,8 @@ def render(decision, outcome=""):
     state = json.dumps({"head_sha": decision["head_sha"], "action": action, "category": decision["category"],
                         "tier": decision["tier"]})
     lines = [MARKER, f"<!-- pr-review-state {state} -->", f"### Automatic review: {head}", ""]
-    who = {"owner": "the owner", "known": "a known contributor (not trusted)", "unknown": "an unlisted contributor"}
+    who = {"owner": "the owner", "known": "a known contributor (not trusted)", "unknown": "an unlisted contributor",
+           "dependabot": "Dependabot"}
     lines.append(f"Opened by {who[decision['tier']]}. Kind of change: **{decision['category']}**. "
                  f"Reviewed commit `{decision['head_sha'][:12]}`.")
     rows = decision.get("rows") or {}
@@ -638,19 +677,29 @@ def act():
     set_status(head, "merged")
     api("POST", f"pulls/{number}/reviews", {"commit_id": head, "event": "APPROVE",
                                            "body": "Approved by the automatic review."}, ok=(200, 422))
-    status, result = api("PUT", f"pulls/{number}/merge", {"sha": head, "merge_method": "squash"})
+    # GitHub lets the Actions token merge a change to a workflow file only through a token
+    # with the workflows permission, which the owner can store as the MERGE_TOKEN secret.
+    workflows = any(claude_workflow(f) for f in decision.get("code_files", []))
+    merge_token = env.get("MERGE_TOKEN", "") if workflows else ""
+    status, result = api("PUT", f"pulls/{number}/merge", {"sha": head, "merge_method": "squash"},
+                         **({"token": merge_token} if merge_token else {}))
     if status != 200:
         _, now = api("GET", f"pulls/{number}")
         if now and now.get("merged"):
             return 0  # another run merged it first
         decision["action"] = "owner"
+        hint = (" A change to a workflow file needs the MERGE_TOKEN secret (see REVIEW_RULES.md), "
+                "or the owner merges it." if workflows and not merge_token else "")
         upsert_comment(number, render(decision, f"GitHub refused the merge ({status}): "
-                                                f"{(result or {}).get('message', '')[:150]}"))
+                                                f"{(result or {}).get('message', '')[:150]}{hint}"))
+        set_flow(number, "owner", head)
         set_label(number, "owner")
         set_status(head, "stopped")
         return 0
     # A merge made with the Actions token starts no other workflow, so start the deploy.
-    api("POST", "actions/workflows/hugo.yml/dispatches", {"ref": pr["base"]["ref"]})
+    # A merge made with MERGE_TOKEN is a normal push, which starts the deploy by itself.
+    if not merge_token:
+        api("POST", "actions/workflows/hugo.yml/dispatches", {"ref": pr["base"]["ref"]})
     set_flow(number, "merged", head)
     upsert_comment(number, render(decision, "merged, and the site deploy was started"
                                   + (f" ({gemini_note})" if gemini_note else "")))

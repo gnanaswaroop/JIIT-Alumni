@@ -71,7 +71,7 @@ flowchart TD
   ready --> gate{Checks still green and no new commits?}
   gate -->|new commits| tests
   gate -->|yes| merged[PR review merges it and starts the deploy]
-  opened -.->|scripts, workflows, build or rules| owner[Owner reviews and merges by hand]
+  opened -.->|scripts, build, review setup or rules| owner[Owner reviews and merges by hand]
 ```
 
 Pull request 242 changes this flow and is waiting for the owner. Until it merges, data pull requests merge on green checks, and code waits for the owner. Once it merges:

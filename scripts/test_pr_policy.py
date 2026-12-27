@@ -365,7 +365,7 @@ class Decide(unittest.TestCase):
     def test_the_coding_agent_still_needs_the_owner_for_the_build_dependencies_and_setup(self):
         for files in (["package.json"], ["hugo.toml"], ["playwright.config.js"], ["static/CNAME"], ["static/_headers"],
                       ["layouts/a.html", "hugo.toml"], ["assets/js/vendor.min.js"], ["scripts/x.py"],
-                      [".github/workflows/hugo.yml"], ["Makefile"], ["assets/css/../js/x.css"], ["content/../layouts/a.md"]):
+                      [".github/workflows/pr-review.yml"], [".github/workflows/hugo.yml", "hugo.toml"], ["Makefile"], ["assets/css/../js/x.css"], ["content/../layouts/a.md"]):
             with self.subTest(files=files):
                 self.assertEqual(pr_bot.decide("known", False, True, policy("code", code_files=files))[0], "owner")
 
@@ -399,6 +399,40 @@ class Decide(unittest.TestCase):
     def test_drafts_wait(self):
         self.assertEqual(pr_bot.decide("unknown", True, True, policy())[0], "skip")
 
+    def test_workflow_files_wait_for_claude_but_the_reviews_own_stay_with_the_owner(self):
+        for who in ("owner", "known", "dependabot"):
+            with self.subTest(who=who):
+                files = [".github/workflows/e2e.yml", ".github/workflows/codeql.yaml"]
+                self.assertEqual(pr_bot.decide(who, False, True, policy("code", code_files=files))[0], "claude")
+                for core in (".github/workflows/pr-review.yml", ".github/workflows/pr-checks.yml"):
+                    self.assertEqual(pr_bot.decide(who, False, True, policy(
+                        "code", code_files=[".github/workflows/e2e.yml", core]))[0], "owner")
+        self.assertEqual(pr_bot.decide("unknown", False, True, policy("code", code_files=[".github/workflows/e2e.yml"]))[0],
+                         "owner")
+
+    def test_a_workflow_change_beside_scripts_or_setup_goes_to_the_owner(self):
+        for other in ("scripts/check_pr.py", ".github/dependabot.yml", ".github/workflows/sub/x.yml", "CLAUDE.md",
+                      "hugo.toml"):
+            with self.subTest(other=other):
+                self.assertEqual(pr_bot.decide("known", False, True, policy(
+                    "code", code_files=[".github/workflows/e2e.yml", other]))[0], "owner")
+
+    def test_dependabot_updates_wait_for_claude_but_nothing_else_from_it_does(self):
+        self.assertEqual(pr_bot.decide("dependabot", False, True, policy("code", code_files=[
+            "package.json", "package-lock.json"]))[0], "claude")
+        for other in ("layouts/a.html", "scripts/x.py", "hugo.toml"):
+            with self.subTest(other=other):
+                self.assertEqual(pr_bot.decide("dependabot", False, True, policy(
+                    "code", code_files=["package.json", other]))[0], "owner")
+        # The coding agent's dependency changes still go to the owner.
+        self.assertEqual(pr_bot.decide("known", False, True, policy("code", code_files=["package.json"]))[0], "owner")
+
+    def test_problems_or_a_blocked_pattern_check_stop_a_workflow_change(self):
+        self.assertEqual(pr_bot.decide("dependabot", False, True, policy(
+            "code", code_files=[".github/workflows/e2e.yml"], problems=["x"]))[0], "owner")
+        self.assertEqual(pr_bot.decide("dependabot", False, False, policy(
+            "code", code_files=[".github/workflows/e2e.yml"]))[0], "blocked")
+
 
 class ClaudeReviewGate(unittest.TestCase):
     HEAD = "c" * 40
@@ -408,14 +442,19 @@ class ClaudeReviewGate(unittest.TestCase):
         body = f'{extra}\n<!-- claude-review {{"head_sha": "{head or self.HEAD}", "verdict": "{verdict}"}} -->'
         return {"user": {"id": self.OWNER if uid is None else uid}, "body": body}
 
-    def run_act(self, comments, checks=("green", "")):
+    def run_act(self, comments, checks=("green", ""), code_files=(), merge_token="", merge_status=200):
         decision = {"number": 9, "head_sha": self.HEAD, "author_id": 2, "tier": "known", "category": "code",
                     "action": "claude", "reasons": ["site code"], "rows": {}, "check_pr": [],
+                    "code_files": list(code_files),
                     "text_hash": pr_bot.text_hash("t", "b"), "coderabbit": False, "gemini": False}
         calls = []
+        self.tokens = []
 
-        def api(method, path, body=None, ok=None):
+        def api(method, path, body=None, ok=None, token=None):
             calls.append((method, path, body))
+            if path == "pulls/9/merge":
+                self.tokens.append(token)
+                return merge_status, ({} if merge_status == 200 else {"message": "refusing to allow a GitHub App"})
             if path == "pulls/9":
                 return 200, {"state": "open", "title": "t", "body": "b", "head": {"sha": self.HEAD}, "user": {"id": 2},
                              "base": {"ref": "main", "repo": {"default_branch": "main"}}}
@@ -424,7 +463,8 @@ class ClaudeReviewGate(unittest.TestCase):
             if path.startswith("pulls/9/reviews") or path.startswith("pulls/9/comments"):
                 return 200, []
             return 200, []
-        env = {"DECISION": __import__("base64").b64encode(json.dumps(decision).encode()).decode(), "GEMINI_REVIEW": ""}
+        env = {"DECISION": __import__("base64").b64encode(json.dumps(decision).encode()).decode(), "GEMINI_REVIEW": "",
+               "MERGE_TOKEN": merge_token}
         with mock.patch.object(pr_bot, "api", api), mock.patch.dict(os.environ, env), \
                 mock.patch.object(pr_bot, "check_state", lambda *a: checks), mock.patch.object(pr_bot.time, "sleep"):
             pr_bot.act()
@@ -450,6 +490,28 @@ class ClaudeReviewGate(unittest.TestCase):
     def test_a_pass_from_another_account_or_for_an_older_commit_counts_for_nothing(self):
         self.assertFalse(self.merged(self.run_act([self.note("pass", uid=370952657)])))
         self.assertFalse(self.merged(self.run_act([self.note("pass", head="d" * 40)])))
+
+    def dispatched(self, calls):
+        return any(p == "actions/workflows/hugo.yml/dispatches" for _, p, _ in calls)
+
+    def test_site_code_merges_with_the_actions_token_and_starts_the_deploy(self):
+        calls = self.run_act([self.note("pass")], code_files=["layouts/a.html"], merge_token="secret")
+        self.assertTrue(self.merged(calls))
+        self.assertEqual(self.tokens, [None])
+        self.assertTrue(self.dispatched(calls))
+
+    def test_a_workflow_change_merges_with_the_merge_token_whose_push_starts_the_deploy(self):
+        calls = self.run_act([self.note("pass")], code_files=[".github/workflows/e2e.yml"], merge_token="secret")
+        self.assertTrue(self.merged(calls))
+        self.assertEqual(self.tokens, ["secret"])
+        self.assertFalse(self.dispatched(calls))
+
+    def test_a_refused_workflow_merge_without_the_token_says_why_and_waits_for_the_owner(self):
+        calls = self.run_act([self.note("pass")], code_files=[".github/workflows/e2e.yml"], merge_status=403)
+        self.assertEqual(self.tokens, [None])
+        self.assertTrue(self.labelled(calls, "needs-owner"))
+        self.assertTrue(any("MERGE_TOKEN" in ((b or {}).get("body") or "") for _, _, b in calls))
+        self.assertFalse(self.dispatched(calls))
 
     def test_the_newest_verdict_for_the_commit_decides(self):
         self.assertFalse(self.merged(self.run_act([self.note("pass"), self.note("changes")])))
@@ -583,6 +645,35 @@ class Checks(unittest.TestCase):
             self.assertEqual(pr_bot.check_state("sha", "1")[0], "red")
         with self.fake(runs, [{"context": "x", "state": "failure"}]):
             self.assertEqual(pr_bot.check_state("sha", "1")[0], "red")
+
+
+class DependabotAssess(unittest.TestCase):
+    PR = {"number": 5, "state": "open", "draft": False, "title": "Bump", "body": "",
+          "user": {"login": "dependabot[bot]", "id": pr_bot.DEPENDABOT_ID},
+          "head": {"sha": "a" * 40}, "base": {"sha": "b" * 40}}
+
+    def run_assess(self, env):
+        api = lambda method, path, body=None, ok=None: (200, [self.PR] if path.startswith("pulls?") else self.PR)
+        ran = []
+        with mock.patch.object(pr_bot, "api", api), mock.patch.dict(os.environ, env, clear=False), \
+                mock.patch.object(pr_bot.subprocess, "run", lambda *a, **k: ran.append(a) or mock.Mock(
+                    returncode=0, stdout="")), \
+                mock.patch.object(pr_bot.pr_policy, "classify", lambda base, head, who: ran.append(who) or {
+                    "category": "code", "code_files": [".github/workflows/e2e.yml"], "problems": [], "rows": {}}):
+            os.environ.pop("GITHUB_OUTPUT", None)
+            pr_bot.assess()
+        return ran
+
+    def test_its_own_push_is_not_reviewed_with_a_read_only_token(self):
+        self.assertEqual(self.run_assess({"HEAD_SHA": "a" * 40, "PR_NUMBER": "", "EVENT_ACTION": ""}), [])
+
+    def test_claudes_note_reviews_it_as_dependabot(self):
+        self.assertIn("dependabot", self.run_assess({"PR_NUMBER": "5", "EVENT_ACTION": ""}))
+
+    def test_another_account_named_like_dependabot_is_not_it(self):
+        pr = dict(self.PR, user={"login": "dependabot[bot]", "id": 1})
+        with mock.patch.object(self, "PR", pr):
+            self.assertNotIn("dependabot", self.run_assess({"PR_NUMBER": "5", "EVENT_ACTION": ""}))
 
 
 class Lookup(unittest.TestCase):
