@@ -802,6 +802,13 @@ html.card-open, html.card-open body { overflow: hidden; }
   .edit-fields { grid-template-columns: minmax(0, 1fr); }
   .share { min-height: var(--target-min); }
 }
+/* On a phone the map is decoration: at 358px wide its pins render 2.1px across and none
+   of them is a control, so it cannot be read or tapped, and it costs most of the first
+   screen. It also carried the second Browse link to the same batch. It goes below 480,
+   which leaves the campus tile as the first thing after the heading. Desktop keeps it. */
+@media (max-width: 479px) {
+  .hero figure.atlas { display: none; }
+}
 
 /* A phone list, not a phone page per person: the name and its status on one
    line, the role and company on the next, the place beside the way in. The
