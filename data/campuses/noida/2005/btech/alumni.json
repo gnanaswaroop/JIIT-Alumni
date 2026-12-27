@@ -8358,13 +8358,13 @@
     "branch_manual": "",
     "branch_source": "profile",
     "profile_url": "https://www.linkedin.com/in/gouravagarwal",
-    "photo_url": "",
-    "photo_source": "profile-link",
+    "photo_url": "/photos/krzc4subup.jpg",
+    "photo_source": "licdn",
     "lat": 28.7041,
     "lng": 77.1025,
     "region_pin": true,
     "no_profile": false,
-    "caveat": "",
+    "caveat": "Photo supplied by Swaroop on 27 December 2026, stored as static/photos/krzc4subup.jpg at 400 by 400 with its metadata removed, so no outside image address is kept in the data.",
     "sources": [],
     "branch_label": "Electronics and Communication",
     "branch_group": "Electronics and Electrical",
@@ -8474,7 +8474,7 @@
         "closing": true
       }
     ],
-  "updated_at": "2026-12-21T15:57:41+05:30",
+  "updated_at": "2026-12-27T22:20:59+05:30",
   "status": "verified",
   "status_label": "Verified",
   "last_source": ""
