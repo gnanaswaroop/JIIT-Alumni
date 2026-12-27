@@ -20,7 +20,6 @@
          every campus and every batch, so a year here would be wrong the moment a
          second batch lands. The year stays on the batch page and in its tile. */}}
     <h1 class="display">JIIT alumni, by career and city</h1>
-    <p class="lede">{{ $home.intro }}</p>
   </div>
   <figure class="atlas">
     <figcaption class="atlas-head"><span>Where people are</span><span>{{ $summary.counts.pinned }} of {{ $summary.counts.people }} people</span></figcaption>
@@ -31,7 +30,6 @@
 
 <div class="section-head" id="browse">
   <h2 class="section-title">Browse by campus</h2>
-  <p class="eyebrow">{{ printf "%02d" (len $campuses) }} {{ if eq (len $campuses) 1 }}campus{{ else }}campuses{{ end }}</p>
 </div>
 {{ range $batches }}
     <article class="tile">
@@ -43,5 +41,8 @@
       <a class="arrow-link" href="{{ .url | relURL }}" aria-label="Browse {{ .label }} {{ .year }}">Browse <span aria-hidden="true">&rarr;</span></a>
     </article>
 {{ end }}
+{{/* On a phone the map is hidden, and its coverage number lived inside the card. The
+     number travels on its own here rather than disappearing with the map. */}}
+<p class="atlas-note">Where people are: <strong>{{ $summary.counts.pinned }} of {{ $summary.counts.people }}</strong>, mapped from public profiles.</p>
 <p class="notice">{{ $home.unofficial }} See the <a href="https://www.jiit.ac.in/">official website of Jaypee Institute of Information Technology</a>.</p>
 {{ end }}

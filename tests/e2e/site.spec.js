@@ -428,3 +428,46 @@ test('leaving a half-typed correction on a person page asks first', async ({ pag
   await page.goto('/noida/2005/').catch(() => {});
   expect(asked, 'the browser was asked before leaving').toBe(true);
 });
+
+// The home page at a phone width and at a desktop width, read from the rendered page so a
+// media query that stops applying fails here instead of only showing up in a screenshot.
+test('the home page gives a phone the tile first and a desktop the map', async ({ page }) => {
+  // A phone: the tile, the only way into the data, is on the first screen, and the map card
+  // is not rendered at all, because its pins cannot be read or tapped at this width.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  const tile = page.locator('.tile').first();
+  await expect(tile).toBeVisible();
+  const tileBox = await tile.boundingBox();
+  expect(tileBox.y + tileBox.height).toBeLessThanOrEqual(844);
+  await expect(page.locator('.hero figure.atlas')).toBeHidden();
+
+  // The map took its coverage count with it, so the count stands on its own under the tile.
+  const note = page.locator('.atlas-note');
+  await expect(note).toHaveCount(1);
+  await expect(note).toBeVisible();
+  await expect(note).toHaveText(/\d+ of \d+, mapped from public profiles/);
+
+  // One way into the batch on a phone: the tile's. The map's Browse went with the map.
+  const visibleBrowse = page.locator('a:visible').filter({ hasText: /^\s*Browse/ });
+  await expect(visibleBrowse).toHaveCount(1);
+  await expect(visibleBrowse.first()).toHaveAttribute('href', /\/noida\/2005\/$/);
+
+  // The source claim the cut paragraph used to make now sits in the disclaimer.
+  await expect(page.locator('p.notice')).toHaveText(/built from public profiles/);
+
+  // A desktop: the map card is back with its own caption and its own count, the coverage
+  // line stays out of the way so the number is not said twice, and both the card's Browse
+  // link and the tile's are visible, which is the desktop design.
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/');
+  const map = page.locator('.hero figure.atlas');
+  await expect(map).toBeVisible();
+  await expect(map.locator('.atlas-head')).toContainText('Where people are');
+  await expect(map.locator('.atlas-head')).toHaveText(/\d+ of \d+ people/);
+  await expect(page.locator('.atlas-note')).toHaveCount(1);
+  await expect(page.locator('.atlas-note')).toBeHidden();
+  await expect(page.locator('a:visible').filter({ hasText: /^\s*Browse/ })).toHaveCount(2);
+  await expect(page.locator('p.notice')).toHaveText(/built from public profiles/);
+});
