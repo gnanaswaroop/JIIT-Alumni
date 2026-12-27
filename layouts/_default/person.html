@@ -64,12 +64,21 @@
   {{ range $i, $person := $people }}{{ if eq $person.slug $p.slug }}{{ $idx = $i }}{{ end }}{{ end }}
   {{ $nextPerson := "" }}
   {{ if and (ge $idx 0) (lt $idx (sub (len $people) 1)) }}{{ $nextPerson = index $people (add $idx 1) }}{{ end }}
+  {{/* Two steps, prev and next profile, as small chevron buttons with 44px targets and
+       labels for screen readers. The close control at the top of the card is the way back
+       to the list, so this strip never offers a second one. */}}
+  {{ $prevPerson := "" }}
+  {{ if gt $idx 0 }}{{ $prevPerson = index $people (sub $idx 1) }}{{ end }}
   <nav class="person-nav" aria-label="Move between profiles" data-person-nav data-order-url="{{ $orderFile.RelPermalink }}">
-    <a class="nav-step nav-back" href="{{ printf "%s/%s/" $p.campus $p.batch | relURL }}#p-{{ $p.slug }}" data-nav-back><span aria-hidden="true">&larr;</span> Back to the list</a>
-    {{ if $nextPerson }}
-    <a class="nav-step nav-next" href="{{ printf "%s/%s/persons/%s/" $p.campus $p.batch $nextPerson.slug | relURL }}" data-nav-next aria-label="Next profile: {{ $nextPerson.name }}">Next <span aria-hidden="true">&rarr;</span></a>
+    {{ if $prevPerson }}
+    <a class="nav-icon nav-prev" href="{{ printf "%s/%s/persons/%s/" $p.campus $p.batch $prevPerson.slug | relURL }}" data-nav-prev aria-label="Previous profile: {{ $prevPerson.name }}" title="Previous profile: {{ $prevPerson.name }}"><span aria-hidden="true">&lsaquo;</span></a>
     {{ else }}
-    <span class="nav-step nav-next is-disabled" data-nav-next-disabled aria-disabled="true">Next <span aria-hidden="true">&rarr;</span></span>
+    <span class="nav-icon nav-prev is-disabled" data-nav-prev-disabled aria-disabled="true" aria-label="No previous profile" title="No previous profile"><span aria-hidden="true">&lsaquo;</span></span>
+    {{ end }}
+    {{ if $nextPerson }}
+    <a class="nav-icon nav-next" href="{{ printf "%s/%s/persons/%s/" $p.campus $p.batch $nextPerson.slug | relURL }}" data-nav-next aria-label="Next profile: {{ $nextPerson.name }}" title="Next profile: {{ $nextPerson.name }}"><span aria-hidden="true">&rsaquo;</span></a>
+    {{ else }}
+    <span class="nav-icon nav-next is-disabled" data-nav-next-disabled aria-disabled="true" aria-label="No next profile" title="No next profile"><span aria-hidden="true">&rsaquo;</span></span>
     {{ end }}
   </nav>
   {{/* The directory's Edit link arrives here with ?edit=1, and the fields open on that.

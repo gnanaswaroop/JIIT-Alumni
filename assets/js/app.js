@@ -2332,11 +2332,22 @@ JIIT.personNav = function (root) {
     if (!nav || nav.getAttribute('data-nav-ready')) return;
     nav.setAttribute('data-nav-ready', '1');
     var search = window.location.search || '';
-    var back = nav.querySelector('[data-nav-back]');
-    if (back && search) {
-        // The row anchor has to stay last: a query after the # is part of the fragment.
-        var parts = back.getAttribute('href').split('#');
-        back.setAttribute('href', parts[0] + search + (parts[1] ? '#' + parts[1] : ''));
+    // One step back along the profiles the reader actually visited. When they arrived
+    // from the list instead, the link follows the profile before this one in the list's
+    // own order, which is the order they were reading.
+    var prev = nav.querySelector('a[data-nav-prev]');
+    if (prev) {
+        prev.addEventListener('click', function (event) {
+            var fromProfile = false;
+            try {
+                var ref = new URL(document.referrer || '', window.location.href);
+                fromProfile = ref.origin === window.location.origin && /\/persons\//.test(ref.pathname);
+            } catch (error) { fromProfile = false; }
+            if (fromProfile && window.history.length > 1) {
+                event.preventDefault();
+                window.history.back();
+            }
+        });
     }
     var params = new URLSearchParams(search);
     var query = (params.get('q') || '').trim().toLowerCase();
@@ -2357,23 +2368,31 @@ JIIT.personNav = function (root) {
         });
         var index = -1;
         for (var i = 0; i < visible.length; i++) { if (visible[i].u === here) { index = i; break; } }
-        if (index === -1) return; // not in the filtered set: leave the built link alone rather than guess
-        var link = nav.querySelector('a[data-nav-next]');
-        if (index + 1 < visible.length) {
-            if (link) link.setAttribute('href', visible[index + 1].u + search);
-        } else if (link) {
-            // Built node by node rather than copied as markup: the step is two words and
-            // an arrow, and nothing here should ever be able to carry more than that.
+        if (index === -1) return; // not in the filtered set: leave the built links alone rather than guess
+        // Built node by node rather than copied as markup: a chevron and a label, and
+        // nothing here should ever be able to carry more than that.
+        function disable(node, kind, label) {
             var span = document.createElement('span');
-            span.className = 'nav-step nav-next is-disabled';
-            span.setAttribute('data-nav-next-disabled', '');
+            span.className = 'nav-icon ' + kind + ' is-disabled';
+            span.setAttribute('data-nav-' + (kind === 'nav-prev' ? 'prev' : 'next') + '-disabled', '');
             span.setAttribute('aria-disabled', 'true');
-            span.appendChild(document.createTextNode('Next '));
-            var arrow = document.createElement('span');
-            arrow.setAttribute('aria-hidden', 'true');
-            arrow.textContent = '\u2192';
-            span.appendChild(arrow);
-            link.replaceWith(span);
+            span.setAttribute('aria-label', label);
+            span.setAttribute('title', label);
+            var chevron = document.createElement('span');
+            chevron.setAttribute('aria-hidden', 'true');
+            chevron.textContent = kind === 'nav-prev' ? '\u2039' : '\u203A';
+            span.appendChild(chevron);
+            node.replaceWith(span);
+        }
+        var nextLink = nav.querySelector('a[data-nav-next]');
+        if (nextLink) {
+            if (index + 1 < visible.length) nextLink.setAttribute('href', visible[index + 1].u + search);
+            else disable(nextLink, 'nav-next', 'No next profile');
+        }
+        var prevLink = nav.querySelector('a[data-nav-prev]');
+        if (prevLink) {
+            if (index > 0) prevLink.setAttribute('href', visible[index - 1].u + search);
+            else disable(prevLink, 'nav-prev', 'No previous profile');
         }
     }).catch(function () {});
 };
@@ -2382,9 +2401,6 @@ document.addEventListener('keydown', function (event) {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
     var t = event.target;
     if (t && t.closest && t.closest('input, textarea, select, [contenteditable]')) return;
-    // A dialog on top of the page owns the arrow keys: moving the page under an open
-    // panel would take the reader somewhere they did not ask to go.
-    if (document.querySelector('dialog[open], [role="dialog"]:not([hidden]), [data-list-popup][open]')) return;
     var nav = document.querySelector('[data-person-nav]');
     if (!nav) return;
     if (event.key === 'ArrowLeft') {
