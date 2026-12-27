@@ -21,7 +21,7 @@ Where this file and REVIEW_RULES.md differ, REVIEW_RULES.md wins.
 | `data/campuses/<campus>/campus.json`, `data/shared/*.json` | Campus labels, branches, branch codes |
 | `data/events.json` | The events list |
 | `static/photos/<row id>.jpg` | Row photos. Thumbnails are generated at build time and never committed |
-| `scripts/` | The PR checker, the review bot, the data stamp script, thumbnails, and each one's `test_*.py` |
+| `scripts/` | The PR checker, the review bot, the data stamp script, thumbnails, and each one's `test_*.py` (`test_stamp_updated.py` locks the Verified rule) |
 | `tests/e2e/site.spec.js` | Playwright tests against the built site |
 
 ## 2. Tests are required
@@ -97,7 +97,7 @@ When a review asks for changes, fix every item in one push if you can, and reply
 
 ## 8. Data
 
-Read [DATA-NOTES.md](DATA-NOTES.md) for every field. The rules that the review and the data bot apply most:
+Read [DATA-GUIDELINES.md](DATA-GUIDELINES.md) before any profile change. It sets the fields a profile needs to be Verified, what makes it complete, and the rule of **one pull request per profile**, with a checklist in the pull request template. [DATA-NOTES.md](DATA-NOTES.md) explains every field. The rules that the review and the data bot apply most:
 
 - **Make targeted edits to `alumni.json`.** Change only the rows and fields you mean to. Never reformat, re-indent or reorder the whole file, because that hides the real change and breaks review.
 - **Every row you add or change needs a `profile_url`** that is a `https://www.linkedin.com/in/...` address. Without one, the data bot asks for changes. LinkedIn is the source. Don't use third-party profile viewer sites.
@@ -136,5 +136,6 @@ Claude checks each pull request for these. Check them yourself first:
 - [ ] No selector, label or test still points at something the change removed.
 - [ ] CSS braces balance, values come from the tokens, and controls are 44px.
 - [ ] Data edits are targeted, every changed row has a LinkedIn `profile_url`, and no personal data was added.
+- [ ] A profile pull request changes one person, and its checklist marks each Verified and completeness item as available or missing.
 - [ ] No new dependency, third-party request or unsafe DOM call.
 - [ ] No stray files, and commits are under the agent's own identity.
