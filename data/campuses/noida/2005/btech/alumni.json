@@ -327,7 +327,7 @@
     "lng": 78.4772,
     "region_pin": false,
     "no_profile": false,
-    "caveat": "Read from their own LinkedIn profile through Bridgly on 27 December 2026: the current role and employer, every dated position and the Jaypee B.Tech. The title and employer the row carried before came from a public copy of the profile and are replaced by the profile read.",
+    "caveat": "Read from their own LinkedIn profile through Bridgly on 27 December 2026: the current role and employer, every dated position, the location and the Jaypee B.Tech. The title and employer the row carried before came from a public copy of the profile and are replaced by the profile read.",
     "sources": [
       {
         "label": "Public copy of their LinkedIn profile (RocketReach)",
@@ -5867,9 +5867,9 @@
     "profile_url": "https://www.linkedin.com/in/charuni-verma-01884916/",
     "photo_url": "/photos/mft7t867c3.jpg",
     "photo_source": "licdn",
-    "lat": 12.9629,
-    "lng": 77.5775,
-    "region_pin": false,
+    "lat": 53.4129,
+    "lng": -8.2439,
+    "region_pin": true,
     "no_profile": false,
     "caveat": "Read from their own LinkedIn profile through Bridgly on 27 December 2026: the current role, every dated position and the Jaypee B.Tech, whose branch the profile states in its own wording. The profile gives no years against the degree, so the 2001 to 2005 span is the batch record, not the profile.",
     "sources": [
