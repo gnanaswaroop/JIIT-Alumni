@@ -75,6 +75,26 @@ Some reviews are done by AI agents. Do not put instructions meant for them anywh
 3. Run `python scripts/check_pr.py origin/main HEAD`.
 4. If you change a script in `scripts/`, add or update its test in `scripts/test_*.py`.
 
+## How a pull request moves through review
+
+Every pull request gets one status comment that shows where it is on this chart. [AGENTS.md](AGENTS.md) explains each step.
+
+```mermaid
+flowchart TD
+  opened[Pull request opened] --> tests{Tests run: green?}
+  tests -->|failed| fixci[Author fixes and pushes]
+  fixci --> tests
+  tests -->|green| waiting[Status comment: waiting for Claude's review]
+  waiting --> review[Claude reviews the latest commit, hourly]
+  review -->|changes| fix[Coding agent fixes each comment and pushes]
+  fix --> tests
+  review -->|ready| ready[Ready note for this exact commit]
+  ready --> gate{Checks still green and no new commits?}
+  gate -->|new commits| tests
+  gate -->|yes| merged[PR review merges it and starts the deploy]
+  opened -.->|scripts, workflows, build or rules| owner[Owner reviews and merges by hand]
+```
+
 ## What merges on its own
 
 A pull request that changes only data (people rows, the events list, or one row photo added, replaced or deleted) and passes every check, with no review comments left on it, is merged automatically, usually within minutes. Anything else, such as code, templates, styles, workflows, config or dependencies, is reviewed and merged by the owner by hand. The full rules are in [REVIEW_RULES.md](REVIEW_RULES.md).

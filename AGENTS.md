@@ -58,13 +58,29 @@ Every pull request runs these, and all of them must pass:
 
 ## 4. How a pull request gets merged
 
+```mermaid
+flowchart TD
+  opened[Pull request opened] --> tests{Tests run: green?}
+  tests -->|failed| fixci[Author fixes and pushes]
+  fixci --> tests
+  tests -->|green| waiting[Status comment: waiting for Claude's review]
+  waiting --> review[Claude reviews the latest commit, hourly]
+  review -->|changes| fix[Coding agent fixes each comment and pushes]
+  fix --> tests
+  review -->|ready| ready[Ready note for this exact commit]
+  ready --> gate{Checks still green and no new commits?}
+  gate -->|new commits| tests
+  gate -->|yes| merged[PR review merges it and starts the deploy]
+  opened -.->|scripts, workflows, build or rules| owner[Owner reviews and merges by hand]
+```
+
 Pull request 242 changes this flow and is waiting for the owner. Until it merges, data pull requests merge on green checks, and code waits for the owner. Once it merges:
 
 1. CI runs first and reports on the pull request.
 2. Claude reviews open pull requests whose checks are green, on its hourly schedule.
 3. Claude leaves one comment. It either lists what to fix, or says the latest commit is ready to merge. The ready note is a hidden `claude-review` marker that names the exact head commit.
 4. `pr-review` merges on that note while every check is still green. A new push needs a new review.
-5. While a pull request waits and its checks are green, `pr-review` posts one comment per commit. It says either that the pull request is waiting for the next review cycle, or that there are new commits since the last review and a re-review is due.
+5. Every pull request gets one status comment from `pr-review`, edited in place as it moves. It shows this chart with the done, current and pending steps marked, the head commit and the time of the last update: tests running, green or failed; waiting for review, or a re-review due after new commits; changes for the coding agent; ready; merged; or waiting for the owner.
 6. Changes to `.github/`, `scripts/`, the rule files, dependencies and the build config (`hugo.toml`, `playwright.config.js`, `static/CNAME`, `static/_headers`) always go to the owner.
 
 **Every review reads the current commit.** Each hourly review reads the pull request as it is at that moment, at its current head. A verdict counts only for the commit it names. If the head has moved since the last `claude-review` note, even after a pass and before the merge, that pull request is reviewed again from scratch. An older verdict is never relied on.
@@ -72,7 +88,7 @@ Pull request 242 changes this flow and is waiting for the owner. Until it merges
 **The re-review loop.** After a "changes" review:
 
 1. The coding agent pushes fixes, ideally all of them in one push, and replies on the pull request with what it changed.
-2. CI runs again. Once it's green, `pr-review` posts that there are new commits since the review.
+2. CI runs again. Once it's green, the status comment shows that there are new commits since the review.
 3. The next review cycle re-reads the whole pull request at its new head. It goes through each earlier comment and says whether it was addressed, adds any new comments, and posts a new `claude-review` note for the new head, either pass or changes.
 4. The loop repeats until a review passes. Fixes the coding agent finds and makes itself between reviews are reviewed the same way.
 
