@@ -18,7 +18,11 @@
 {{ $headerCurrent := and $nowCo $p.company (eq $nowCo $p.company) }}
 {{/* The list's order, published once, so a filtered Next can follow what the
      reader actually sees. The file is only fetched when a filter is in play. */}}
-{{ $orderFile := resources.FromString "data/people-order.json" (partial "people-order.html" (dict "campus" $p.campus "batch" $p.batch "people" $people) | jsonify) }}
+{{/* One file per campus and batch: a single shared path would be overwritten the
+     moment a second campus or batch exists, and the filtered Next would then follow
+     another batch's order. */}}
+{{ $orderPath := printf "data/people-order/%s/%s.json" $p.campus $p.batch }}
+{{ $orderFile := resources.FromString $orderPath (partial "people-order.html" (dict "campus" $p.campus "batch" $p.batch "people" $people) | jsonify) }}
 {{ $orderFile.Publish }}
 {{ partial "crumbs.html" (slice (dict "label" "All batches" "url" site.BaseURL) (dict "label" $cam.campus.label "url" (printf "%s/" $p.campus | relURL)) (dict "label" $p.batch "url" (printf "%s/%s/" $p.campus $p.batch | relURL)) (dict "label" "Profile")) }}
 <article class="person">
@@ -60,7 +64,7 @@
   {{ range $i, $person := $people }}{{ if eq $person.slug $p.slug }}{{ $idx = $i }}{{ end }}{{ end }}
   {{ $nextPerson := "" }}
   {{ if and (ge $idx 0) (lt $idx (sub (len $people) 1)) }}{{ $nextPerson = index $people (add $idx 1) }}{{ end }}
-  <nav class="person-nav" aria-label="Move between profiles" data-person-nav>
+  <nav class="person-nav" aria-label="Move between profiles" data-person-nav data-order-url="{{ $orderFile.RelPermalink }}">
     <a class="nav-step nav-back" href="{{ printf "%s/%s/" $p.campus $p.batch | relURL }}#p-{{ $p.slug }}" data-nav-back><span aria-hidden="true">&larr;</span> Back to the list</a>
     {{ if $nextPerson }}
     <a class="nav-step nav-next" href="{{ printf "%s/%s/persons/%s/" $p.campus $p.batch $nextPerson.slug | relURL }}" data-nav-next aria-label="Next profile: {{ $nextPerson.name }}">Next <span aria-hidden="true">&rarr;</span></a>

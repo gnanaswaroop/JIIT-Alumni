@@ -2344,7 +2344,8 @@ JIIT.personNav = function (root) {
     var stale = params.get('stale') || '';
     if (!query && !branch && !stale) return; // unfiltered: the order the page was built with is the list's order
     var here = window.location.pathname;
-    fetch('/data/people-order.json').then(function (response) {
+    var orderUrl = nav.getAttribute('data-order-url') || '/data/people-order.json';
+    fetch(orderUrl).then(function (response) {
         return response.ok ? response.json() : null;
     }).then(function (list) {
         if (!list) return;
@@ -2381,6 +2382,9 @@ document.addEventListener('keydown', function (event) {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
     var t = event.target;
     if (t && t.closest && t.closest('input, textarea, select, [contenteditable]')) return;
+    // A dialog on top of the page owns the arrow keys: moving the page under an open
+    // panel would take the reader somewhere they did not ask to go.
+    if (document.querySelector('dialog[open], [role="dialog"]:not([hidden]), [data-list-popup][open]')) return;
     var nav = document.querySelector('[data-person-nav]');
     if (!nav) return;
     if (event.key === 'ArrowLeft') {
