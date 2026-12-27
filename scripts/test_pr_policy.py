@@ -346,24 +346,26 @@ def policy(category="data", problems=(), code_files=()):
 
 
 class Decide(unittest.TestCase):
-    def test_clean_data_from_anyone_merges(self):
-        for who in ("unknown", "known", "owner"):
-            self.assertEqual(pr_bot.decide(who, False, True, policy())[0], "merge")
+    def test_clean_data_from_anyone_waits_for_claude(self):
+        for who in ("owner", "unknown", "known"):
+            self.assertEqual(pr_bot.decide(who, False, True, policy())[0], "claude")
 
     def test_code_from_anyone_but_the_owner_never_merges(self):
         for who in ("unknown", "known"):
             self.assertEqual(pr_bot.decide(who, False, True, policy("code", code_files=["a.html"]))[0], "owner")
 
-    def test_the_coding_agent_merges_styling_and_page_text_on_green(self):
-        for files in (["assets/css/main.css"], ["content/about.md"], ["DESIGN-SYSTEM.md", "assets/css/main.css"]):
+    def test_the_coding_agents_site_code_waits_for_claude(self):
+        for files in (["assets/css/main.css"], ["content/about.md"], ["DESIGN-SYSTEM.md", "assets/css/main.css"],
+                      ["layouts/partials/head.html"], ["assets/js/search.js"], ["assets/css/main.css", "assets/js/app.js"],
+                      ["static/site.webmanifest"], ["tests/e2e/home.spec.js"], ["data/shared/branch_codes.json"]):
             with self.subTest(files=files):
-                self.assertEqual(pr_bot.decide("known", False, True, policy("code", code_files=files))[0], "merge")
+                self.assertEqual(pr_bot.decide("known", False, True, policy("code", code_files=files))[0], "claude")
                 self.assertEqual(pr_bot.decide("unknown", False, True, policy("code", code_files=files))[0], "owner")
 
-    def test_the_coding_agent_still_needs_the_owner_for_anything_riskier(self):
-        for files in (["layouts/partials/head.html"], ["assets/js/search.js"], ["package.json"],
-                      ["assets/css/main.css", "assets/js/app.js"], ["static/site.webmanifest"],
-                      ["tests/e2e/home.spec.js"], ["assets/css/../js/x.css"], ["content/../layouts/a.md"]):
+    def test_the_coding_agent_still_needs_the_owner_for_the_build_dependencies_and_setup(self):
+        for files in (["package.json"], ["hugo.toml"], ["playwright.config.js"], ["static/CNAME"], ["static/_headers"],
+                      ["layouts/a.html", "hugo.toml"], ["assets/js/vendor.min.js"], ["scripts/x.py"],
+                      [".github/workflows/hugo.yml"], ["Makefile"], ["assets/css/../js/x.css"], ["content/../layouts/a.md"]):
             with self.subTest(files=files):
                 self.assertEqual(pr_bot.decide("known", False, True, policy("code", code_files=files))[0], "owner")
 
@@ -389,13 +391,146 @@ class Decide(unittest.TestCase):
                     self.assertEqual(action, "owner")
                     self.assertIn("reviewed", reasons[0])
 
-    def test_owner_merges_on_green_but_not_a_script_without_tests(self):
-        self.assertEqual(pr_bot.decide("owner", False, True, policy("code", code_files=["layouts/a.html"]))[0], "merge")
+    def test_owner_waits_for_claude_but_not_a_script_without_tests(self):
+        self.assertEqual(pr_bot.decide("owner", False, True, policy("code", code_files=["layouts/a.html"]))[0], "claude")
         self.assertEqual(pr_bot.decide("owner", False, True, policy("code", code_files=["layouts/a.html"],
                                                                      problems=["no test"]))[0], "changes")
 
     def test_drafts_wait(self):
         self.assertEqual(pr_bot.decide("unknown", True, True, policy())[0], "skip")
+
+
+class ClaudeReviewGate(unittest.TestCase):
+    HEAD = "c" * 40
+    OWNER = pr_policy.OWNER_ID
+
+    def note(self, verdict, head=None, uid=None, extra="Looks fine."):
+        body = f'{extra}\n<!-- claude-review {{"head_sha": "{head or self.HEAD}", "verdict": "{verdict}"}} -->'
+        return {"user": {"id": self.OWNER if uid is None else uid}, "body": body}
+
+    def run_act(self, comments, checks=("green", "")):
+        decision = {"number": 9, "head_sha": self.HEAD, "author_id": 2, "tier": "known", "category": "code",
+                    "action": "claude", "reasons": ["site code"], "rows": {}, "check_pr": [],
+                    "text_hash": pr_bot.text_hash("t", "b"), "coderabbit": False, "gemini": False}
+        calls = []
+
+        def api(method, path, body=None, ok=None):
+            calls.append((method, path, body))
+            if path == "pulls/9":
+                return 200, {"state": "open", "title": "t", "body": "b", "head": {"sha": self.HEAD}, "user": {"id": 2},
+                             "base": {"ref": "main", "repo": {"default_branch": "main"}}}
+            if path.startswith("issues/9/comments") and method == "GET":
+                return 200, list(comments)
+            if path.startswith("pulls/9/reviews") or path.startswith("pulls/9/comments"):
+                return 200, []
+            return 200, []
+        env = {"DECISION": __import__("base64").b64encode(json.dumps(decision).encode()).decode(), "GEMINI_REVIEW": ""}
+        with mock.patch.object(pr_bot, "api", api), mock.patch.dict(os.environ, env), \
+                mock.patch.object(pr_bot, "check_state", lambda *a: checks), mock.patch.object(pr_bot.time, "sleep"):
+            pr_bot.act()
+        return calls
+
+    def merged(self, calls):
+        return any(m == "PUT" and p == "pulls/9/merge" for m, p, _ in calls)
+
+    def labelled(self, calls, name):
+        return any(p == "issues/9/labels" and b == {"labels": [name]} for _, p, b in calls)
+
+    def test_without_claudes_review_it_waits(self):
+        calls = self.run_act([])
+        self.assertFalse(self.merged(calls))
+        self.assertTrue(self.labelled(calls, "needs-claude-review"))
+
+    def test_a_pass_for_this_commit_from_the_owners_account_merges_on_green(self):
+        self.assertTrue(self.merged(self.run_act([self.note("pass")])))
+
+    def test_a_pass_still_waits_for_green_checks(self):
+        self.assertFalse(self.merged(self.run_act([self.note("pass")], checks=("red", "e2e ended failure"))))
+
+    def test_a_pass_from_another_account_or_for_an_older_commit_counts_for_nothing(self):
+        self.assertFalse(self.merged(self.run_act([self.note("pass", uid=370952657)])))
+        self.assertFalse(self.merged(self.run_act([self.note("pass", head="d" * 40)])))
+
+    def test_the_newest_verdict_for_the_commit_decides(self):
+        self.assertFalse(self.merged(self.run_act([self.note("pass"), self.note("changes")])))
+        self.assertTrue(self.merged(self.run_act([self.note("changes"), self.note("pass")])))
+
+    def flow_bodies(self, calls):
+        return [b["body"] for m, p, b in calls if m in ("POST", "PATCH") and b and "pr-review-flow" in (b.get("body") or "")]
+
+    def test_green_checks_with_no_review_show_waiting_for_review(self):
+        bodies = self.flow_bodies(self.run_act([]))
+        self.assertEqual(len(bodies), 1)
+        self.assertIn("class waiting current", bodies[0])
+        self.assertIn(self.HEAD[:12], bodies[0])
+
+    def test_the_status_comment_is_edited_in_place(self):
+        existing = {"id": 55, "user": {"login": "github-actions[bot]"}, "body": "<!-- pr-review-flow -->\nold"}
+        calls = self.run_act([existing])
+        self.assertTrue(any(m == "PATCH" and p == "issues/comments/55" for m, p, _ in calls))
+        self.assertFalse(any(m == "POST" and p == "issues/9/comments" and b and "pr-review-flow" in b["body"]
+                             for m, p, b in calls))
+
+    def test_new_commits_after_a_review_show_a_re_review_due(self):
+        bodies = self.flow_bodies(self.run_act([self.note("changes", head="d" * 40)]))
+        self.assertIn("New commits since Claude's last review", bodies[-1])
+        self.assertIn("class waiting current", bodies[-1])
+
+    def test_red_checks_and_a_changes_verdict_show_where_it_stopped(self):
+        self.assertIn("class tests failed", self.flow_bodies(self.run_act([], checks=("red", "e2e ended failure")))[-1])
+        self.assertIn("class fix current", self.flow_bodies(self.run_act([self.note("changes")]))[-1])
+
+    def test_a_pass_shows_ready_then_merged(self):
+        bodies = self.flow_bodies(self.run_act([self.note("pass")]))
+        self.assertIn("class ready current", bodies[0])
+        self.assertIn("Merged.", bodies[-1])
+
+    def test_a_malformed_note_counts_for_nothing(self):
+        bad = {"user": {"id": self.OWNER}, "body": '<!-- claude-review {"head_sha": oops} -->'}
+        self.assertFalse(self.merged(self.run_act([bad])))
+
+
+class FlowStatus(unittest.TestCase):
+    def test_each_stage_marks_done_current_and_pending_steps(self):
+        body = pr_bot.flow_body("waiting", "a" * 40, now="2026-12-27 01:00 UTC")
+        self.assertTrue(body.startswith(pr_bot.STATUS_MARK))
+        self.assertIn("class opened,tests done", body)
+        self.assertIn("class waiting current", body)
+        self.assertIn("- ✅ Tests run and turn green", body)
+        self.assertIn("- 🔶 Waiting for Claude's review (hourly)", body)
+        self.assertIn("- ⬜ Merged", body)
+        self.assertIn("`aaaaaaaaaaaa`, updated 2026-12-27 01:00 UTC", body)
+
+    def test_every_stage_renders(self):
+        for stage in pr_bot.FLOW_STAGES:
+            with self.subTest(stage=stage):
+                body = pr_bot.flow_body(stage, "b" * 40, now="t")
+                self.assertIn("```mermaid", body)
+                self.assertNotIn("@", body)
+
+    def test_owner_and_fix_steps_show_only_when_they_apply(self):
+        self.assertNotIn("Owner reviews by hand", pr_bot.flow_body("waiting", "c" * 40, now="t"))
+        self.assertIn("🔶 Owner reviews by hand", pr_bot.flow_body("owner", "c" * 40, now="t"))
+        self.assertIn("🔶 Coding agent fixes", pr_bot.flow_body("changes", "c" * 40, now="t"))
+        self.assertIn("❌ Tests run", pr_bot.flow_body("tests_failed", "c" * 40, now="t"))
+
+    def test_the_build_starting_marks_tests_running(self):
+        decision = {"number": 4, "head_sha": "e" * 40, "author_id": 1, "action": "started"}
+        calls = []
+
+        def api(method, path, body=None, ok=None):
+            calls.append((method, path, body))
+            if path == "pulls/4":
+                return 200, {"state": "open", "head": {"sha": "e" * 40}, "user": {"id": 1},
+                             "base": {"ref": "main", "repo": {"default_branch": "main"}}}
+            return 200, []
+        env = {"DECISION": __import__("base64").b64encode(json.dumps(decision).encode()).decode()}
+        with mock.patch.object(pr_bot, "api", api), mock.patch.dict(os.environ, env):
+            pr_bot.act()
+        posts = [b["body"] for m, p, b in calls if m == "POST" and p == "issues/4/comments"]
+        self.assertEqual(len(posts), 1)
+        self.assertIn("class tests current", posts[0])
+        self.assertFalse(any(m == "PUT" for m, _, _ in calls))
 
 
 class Render(unittest.TestCase):

@@ -14,10 +14,20 @@ build check finishes (see .github/workflows/pr-review.yml), so a pull request
 cannot change how it is judged. "act" also sets the pr-review commit status.
 
 The decision:
-- owner:    merged here once every check is green.
-- data from anyone else, with every fixed check clean: merged here once
-            every CI check is green, at the exact commit that was checked.
-- code from anyone else: labelled needs-owner. Never merged automatically.
+Every pull request goes through Claude's review. CI runs first; Claude reviews only
+once the checks are green, and leaves a comment that either lists what to fix (for the
+coding agent) or carries the ready-to-merge note for the exact head commit.
+
+- owner:    merged here once Claude's note says ready and every check is green.
+- data from anyone else, with every fixed check clean, and site code from
+            the owner's coding agent (templates, page scripts, styles, content,
+            data, tests): labelled needs-claude-review, and merged here only once
+            Claude's review comment says the exact head commit is ready to merge
+            and every CI check is green. Nothing of theirs merges before Claude
+            has reviewed it.
+- any other code from anyone else, and anything touching scripts, workflows,
+            the review setup, dependencies or the build config: labelled
+            needs-owner. Never merged automatically.
 - anything the pattern check or pr_policy.py stops: blocked or
   changes-requested.
 """
@@ -41,7 +51,7 @@ import pr_policy  # noqa: E402
 OWNER_LOGIN = "gnanaswaroop"
 MARKER = "<!-- pr-review-bot -->"
 LABELS = {"merge": "auto-merge", "owner": "needs-owner", "changes": "changes-requested", "blocked": "blocked",
-          "review": "needs-review"}
+          "review": "needs-review", "claude": "needs-claude-review"}
 REQUIRED_CHECKS = {"build-and-check-links", "e2e", "analyze"}
 OWN_CHECK_PREFIX = "pr-review"
 FINE = {"success", "neutral", "skipped"}
@@ -67,24 +77,174 @@ def decide(who, draft, pattern_ok, policy):
     if who == "owner":
         if policy["problems"]:
             return "changes", list(policy["problems"])
-        return "merge", ["opened by the owner: merges once every check is green"]
+        return "claude", ["opened by the owner: merges once Claude's review says this exact commit is ready "
+                          "to merge and every check is green"]
     if policy["category"] == "code":
         files = policy["code_files"]
-        if who == "known" and not policy["problems"] and all(LOW_RISK.match(f) and not LOW_RISK_EXCLUDED.search(f) for f in files):
-            return "merge", ["styling or page text only, from the owner's coding agent: merges once every check is green"]
+        if who == "known" and not policy["problems"] and all(
+                claude_reviewable(f) or (LOW_RISK.match(f) and not LOW_RISK_EXCLUDED.search(f)) for f in files):
+            return "claude", ["site code from the owner's coding agent: merges once Claude's review passes this exact "
+                              "commit and every check is green: " + ", ".join(files[:8])
+                              + (" and more" if len(files) > 8 else "")]
         reasons = ["changes code or config, so the owner decides: " + ", ".join(files[:8])
                    + (" and more" if len(files) > 8 else "")]
         return "owner", reasons + list(policy["problems"])
     if policy["problems"]:
         return "changes", list(policy["problems"])
-    return "merge", ["data only and every fixed check is clean: merges once CI is green"]
+    return "claude", ["data only and every fixed check is clean: merges once Claude's review says this exact "
+                      "commit is ready to merge and CI is green"]
 
 
-# Low-risk files that the owner's coding agent may merge on green checks: stylesheets
-# and Markdown pages. Templates, JavaScript, scripts, tests, dependencies, workflows
-# and the review setup stay with the owner, and so does anything from an unknown account.
+# Stylesheets and Markdown pages: with the site code below, what the owner's coding agent
+# may merge once Claude's review passes it. Scripts, dependencies, workflows, the build
+# config and the review setup stay with the owner, and so does code from an unknown account.
 LOW_RISK = re.compile(r"^(?:assets/css/[A-Za-z0-9_./-]+\.css|content/[A-Za-z0-9_./-]+\.md|[A-Za-z0-9_-]+\.md)$")
 LOW_RISK_EXCLUDED = re.compile(r"(?:^|/)\.\.?(?:/|$)")
+
+
+# Site code the owner's coding agent may merge once Claude's review has passed the exact
+# commit: templates, page scripts, styles, content, data and the end-to-end tests. Anything
+# outside these folders, the build config (hugo.toml and the like), dependencies, and the
+# review setup (.github/, scripts/, rule files) stay with the owner.
+CLAUDE_REVIEWABLE = re.compile(r"^(?:layouts|assets|content|data|i18n|archetypes|static|tests)/[A-Za-z0-9_./-]+$")
+OWNER_KEPT = re.compile(r"(?i)^static/(?:CNAME|_headers|_redirects)$")
+
+
+def claude_reviewable(path):
+    return bool(CLAUDE_REVIEWABLE.match(path)) and not LOW_RISK_EXCLUDED.search(path) \
+        and not OWNER_KEPT.match(path) and not check_pr.PROTECTED.search(path) and not check_pr.DEPENDENCY.search(path)
+
+
+# Claude's verdict, left in its review comment on the pull request from the owner's account
+# (Claude posts through it with the Claude GitHub App): <!-- claude-review {"head_sha":
+# "<40 hex>", "verdict": "pass"} --> when ready to merge, or "changes" when not, with what to
+# fix in the comment's text for the coding agent. Only the newest note for the exact head
+# commit counts, so a new push waits for a new review.
+CLAUDE_NOTE = re.compile(r"<!--\s*claude-review\s+(\{[^<>]{0,300}\})\s*-->")
+
+
+def claude_notes(number):
+    """Every claude-review note the owner's account left on the pull request, oldest first,
+    as (head_sha, verdict). A note from any other account counts for nothing."""
+    notes = []
+    for page in range(1, 6):
+        _, comments = api("GET", f"issues/{number}/comments?per_page=100&page={page}")
+        for c in comments or []:
+            if (c.get("user") or {}).get("id") != pr_policy.OWNER_ID:
+                continue
+            for found in CLAUDE_NOTE.finditer(c.get("body") or ""):
+                try:
+                    note = json.loads(found.group(1))
+                except ValueError:
+                    continue
+                if isinstance(note, dict) and isinstance(note.get("head_sha"), str) \
+                        and note.get("verdict") in ("pass", "changes"):
+                    notes.append((note["head_sha"], note["verdict"]))
+        if not comments or len(comments) < 100:
+            break
+    return notes
+
+
+def claude_verdict(number, head):
+    """'pass', 'changes' or '' from the newest note for this exact commit. A note for an
+    older commit counts for nothing, so a push after a pass waits for a new review."""
+    latest = ""
+    for sha, verdict in claude_notes(number):
+        if sha == head:
+            latest = verdict
+    return latest
+
+
+# One status comment per pull request, edited in place as it moves through the review flow,
+# so anyone opening it sees where it stands and what comes next.
+STATUS_MARK = "<!-- pr-review-flow -->"
+FLOW_NODES = [
+    ("opened", "Pull request opened"),
+    ("tests", "Tests run and turn green"),
+    ("waiting", "Waiting for Claude's review (hourly)"),
+    ("review", "Claude reviews the latest commit"),
+    ("fix", "Coding agent fixes what the review asked"),
+    ("ready", "Ready note for this commit: merging on green"),
+    ("merged", "Merged"),
+    ("owner", "Owner reviews by hand"),
+]
+# stage -> (nodes done, current node, current is a failure, the line under the chart)
+FLOW_STAGES = {
+    "tests_running": ({"opened"}, "tests", False, "Tests are running on this commit."),
+    "tests_failed": ({"opened"}, "tests", True, "A check failed on this commit. The author fixes it and pushes again."),
+    "waiting": ({"opened", "tests"}, "waiting", False, "Checks are green. Claude reviews it in the next review cycle."),
+    "rereview": ({"opened", "tests"}, "waiting", False,
+                 "New commits since Claude's last review. Claude re-reviews the whole pull request at this commit "
+                 "in the next cycle, checking each earlier comment."),
+    "changes": ({"opened", "tests", "waiting", "review"}, "fix", False,
+                "Claude's review asked for changes on this commit. The coding agent fixes them, and the next push "
+                "goes back through tests and review."),
+    "blocked": ({"opened"}, "fix", True, "The automatic checks asked for changes. See the review comment."),
+    "ready": ({"opened", "tests", "waiting", "review"}, "ready", False,
+              "Claude's review says this commit is ready. It merges once every check is still green."),
+    "merged": ({"opened", "tests", "waiting", "review", "ready", "merged"}, "", False, "Merged."),
+    "owner": ({"opened"}, "owner", False,
+              "This changes scripts, workflows, the build or the review rules, so the owner reviews and merges it by hand."),
+}
+
+
+def flow_body(stage, head, note="", now=None):
+    """The status comment for a stage: a chart with the current step marked, a checklist,
+    the head commit and when it was last updated."""
+    done, current, failed, line = FLOW_STAGES[stage]
+    edges = ["  opened[Opened] --> tests[Tests green]", "  tests --> waiting[Waiting for review]",
+             "  waiting --> review[Claude reviews latest commit]", "  review -->|changes| fix[Coding agent fixes]",
+             "  fix -->|new commits| tests", "  review -->|ready| ready[Ready note]", "  ready --> merged[Merged]",
+             "  opened -.->|scripts, workflows, build| owner[Owner reviews]"]
+    chart = ["```mermaid", "flowchart LR", *edges,
+             "  classDef done fill:#d1fae5,stroke:#059669,color:#064e3b",
+             "  classDef current fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:3px",
+             "  classDef failed fill:#fee2e2,stroke:#dc2626,color:#7f1d1d,stroke-width:3px"]
+    if done:
+        chart.append("  class " + ",".join(n for n, _ in FLOW_NODES if n in done) + " done")
+    if current:
+        chart.append(f"  class {current} {'failed' if failed else 'current'}")
+    chart.append("```")
+    checks = []
+    for node, label in FLOW_NODES:
+        if node == "owner" and stage != "owner":
+            continue
+        if node in ("fix",) and stage not in ("changes", "blocked"):
+            continue
+        mark = "✅" if node in done else ("❌" if node == current and failed else ("🔶" if node == current else "⬜"))
+        checks.append(f"- {mark} {label}")
+    when = (now or time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()))
+    lines = [STATUS_MARK, "### Review status", "", line]
+    if note:
+        lines.append(f"\n{clean(note)}")
+    lines += ["", *chart, "", *checks, "", f"<sub>Latest commit `{head[:12]}`, updated {when}. "
+              "This comment is edited in place as the pull request moves.</sub>"]
+    return "\n".join(lines)
+
+
+def set_flow(number, stage, head, note=""):
+    """Creates the status comment, or edits the one this workflow already left."""
+    body = flow_body(stage, head, note)
+    _, comments = api("GET", f"issues/{number}/comments?per_page=100")
+    for c in comments or []:
+        if (c.get("user") or {}).get("login") == "github-actions[bot]" and STATUS_MARK in (c.get("body") or ""):
+            api("PATCH", f"issues/comments/{c['id']}", {"body": body})
+            return
+    api("POST", f"issues/{number}/comments", {"body": body})
+
+
+def wait_for_checks(number, head, run_id):
+    """('green'|'red'|'wait'|'moved', detail) once every check finishes, the time runs out,
+    or the pull request moves to another commit."""
+    deadline = time.time() + WAIT_SECONDS
+    while True:
+        state, detail = check_state(head, run_id)
+        if state != "wait" or time.time() > deadline:
+            return state, detail
+        time.sleep(30)
+        _, now = api("GET", f"pulls/{number}")
+        if not now or now["head"]["sha"] != head or now["state"] != "open":
+            return "moved", ""
 
 
 PROTECTED_RULE = "change to workflows, scripts or review rules"
@@ -181,12 +341,30 @@ def assess():
     GitHub token can act on even for a fork). The pull request is looked up by
     the commit the build ran on, so nothing from the event's own text is used."""
     env = os.environ
-    pr = find_pr(env["HEAD_SHA"])
+    if env.get("PR_NUMBER"):
+        # A claude-review note was left: look the pull request up by number and review
+        # its current head, so the note is weighed against the commit it names.
+        status, pr = api("GET", f"pulls/{int(env['PR_NUMBER'])}")
+        if status != 200 or not pr or pr.get("state") != "open":
+            pr = None
+    else:
+        pr = find_pr(env["HEAD_SHA"])
     out = env.get("GITHUB_OUTPUT")
     if not pr or pr["user"]["login"] == "dependabot[bot]":
         print("no open pull request to review at this commit")
         return 0
     number, head, base = pr["number"], pr["head"]["sha"], pr["base"]["sha"]
+    if env.get("EVENT_ACTION") == "requested":
+        # The build just started on a new or updated pull request: the act job marks its
+        # status comment "tests running". Nothing is read from the pull request's files.
+        if pr.get("draft"):
+            return 0
+        started = {"number": number, "head_sha": head, "author_id": pr["user"]["id"], "action": "started"}
+        if out:
+            with open(out, "a", encoding="utf-8") as fh:
+                fh.write("decision=" + base64.b64encode(json.dumps(started).encode()).decode() + "\n")
+        print(json.dumps(started))
+        return 0
     subprocess.run(["git", "fetch", "--no-tags", "-q", "origin", f"pull/{number}/head"], check=True)
     title, body = pr.get("title") or "", pr.get("body") or ""
     who = pr_policy.tier(pr["user"]["id"])
@@ -257,6 +435,7 @@ def pattern_line(line):
 def render(decision, outcome=""):
     action = decision["action"]
     head = {"merge": "Allowed to merge automatically", "owner": "Waiting for the owner",
+            "claude": "Waiting for Claude's review",
             "changes": "Changes needed before this can merge", "blocked": "Blocked",
             "skip": "Not reviewed yet", "review": "Checks passed: review comments to read first"}[action]
     state = json.dumps({"head_sha": decision["head_sha"], "action": action, "category": decision["category"],
@@ -306,6 +485,7 @@ STATUS_TEXT = {"merge": ("pending", "Waiting for CI before merging"),
                "review": ("success", "Checks passed; review comments to read before merging"),
                "merged": ("success", "Allowed to merge"),
                "owner": ("success", "Waiting for the owner"),
+               "claude": ("pending", "Waiting for Claude's review"),
                "changes": ("failure", "Changes needed"),
                "blocked": ("failure", "Blocked"),
                "stopped": ("failure", "Not merged: see the review comment")}
@@ -359,7 +539,26 @@ def act():
     action = decision["action"]
     if action == "skip":
         return 0
+    if action == "started":
+        set_flow(number, "tests_running", decision["head_sha"])
+        return 0
+    notes, verdict = [], ""
+    if action == "claude":
+        notes = claude_notes(number)
+        verdict = ""
+        for sha, said in notes:
+            if sha == decision["head_sha"]:
+                verdict = said
+        if verdict == "pass":
+            decision["reasons"] = decision["reasons"] + ["Claude's review passed this commit"]
+            action = decision["action"] = "merge"
+        elif verdict == "changes":
+            decision["reasons"] = decision["reasons"] + ["Claude's review asked for changes on this commit"]
     comments = upsert_comment(number, render(decision))
+    if action in ("owner", "changes", "blocked"):
+        set_flow(number, "blocked" if action in ("changes", "blocked") else "owner", decision["head_sha"])
+    elif action == "claude" and verdict == "changes":
+        set_flow(number, "changes", decision["head_sha"])
     set_label(number, action)
     set_status(decision["head_sha"], action)
     if action == "owner" and decision["tier"] != "owner":
@@ -378,9 +577,19 @@ def act():
         g_state, _, reviewed_before = gemini_state(number, head)
         if g_state == "wait" and reviewed_before:
             api("POST", f"issues/{number}/comments", {"body": "/gemini review"})
+    if action == "claude" and verdict != "changes":
+        # Waiting for Claude: once CI is green, say so on the pull request, once per commit.
+        # After a "changes" verdict on this very commit the coding agent has the next move.
+        state, _ = wait_for_checks(number, head, env.get("GITHUB_RUN_ID", ""))
+        if state == "green":
+            set_flow(number, "rereview" if any(sha != head for sha, _ in notes) else "waiting", head)
+        elif state == "red":
+            set_flow(number, "tests_failed", head)
+        return 0
     if action != "merge":
         return 0
 
+    set_flow(number, "ready", head)
     # The gate: every CI check green and, with Gemini on, its review of this commit
     # in with nothing marked high or critical.
     started, deadline = time.time(), time.time() + WAIT_SECONDS
@@ -412,6 +621,7 @@ def act():
         why = f"not merged: {detail}" if state == "red" else f"not merged: still waiting for {detail}"
         decision["action"] = "owner"
         upsert_comment(number, render(decision, why))
+        set_flow(number, "tests_failed" if state == "red" else "owner", head, why)
         set_label(number, "owner")
         set_status(head, "stopped")
         return 0
@@ -421,6 +631,7 @@ def act():
     if comments_left:
         decision["action"] = "review"
         upsert_comment(number, render(decision, f"not merged: {comments_left}, so Claude reads them first"))
+        set_flow(number, "waiting", head, f"{comments_left}: Claude reads them before it merges")
         set_label(number, "review")
         set_status(head, "review")
         return 0
@@ -429,6 +640,9 @@ def act():
                                            "body": "Approved by the automatic review."}, ok=(200, 422))
     status, result = api("PUT", f"pulls/{number}/merge", {"sha": head, "merge_method": "squash"})
     if status != 200:
+        _, now = api("GET", f"pulls/{number}")
+        if now and now.get("merged"):
+            return 0  # another run merged it first
         decision["action"] = "owner"
         upsert_comment(number, render(decision, f"GitHub refused the merge ({status}): "
                                                 f"{(result or {}).get('message', '')[:150]}"))
@@ -437,10 +651,11 @@ def act():
         return 0
     # A merge made with the Actions token starts no other workflow, so start the deploy.
     api("POST", "actions/workflows/hugo.yml/dispatches", {"ref": pr["base"]["ref"]})
+    set_flow(number, "merged", head)
     upsert_comment(number, render(decision, "merged, and the site deploy was started"
                                   + (f" ({gemini_note})" if gemini_note else "")))
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit({"assess": assess, "act": act}[sys.argv[1]]())
+    sys.exit({"assess": assess, "act": act, }[sys.argv[1]]())
