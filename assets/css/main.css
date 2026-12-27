@@ -554,6 +554,7 @@ html.map-full-open .split-map { position: static; }
    button itself fills the target. */
 @media (min-width: 760px) { .card-close::after { content: ""; position: absolute; inset: -3px; } }
 @media (max-width: 759px) { .card-close { width: var(--close-target); height: var(--close-target); } }
+.atlas-note { display: none; }
 .person-source { margin: var(--sp-12) 0 0; font-size: var(--fs-caption); color: var(--ink-3); }
 /* Everything that acts on this profile sits in one row: the LinkedIn link, Share,
    Edit profile and the two steps between profiles. One height, one radius, one border
@@ -808,6 +809,10 @@ html.card-open, html.card-open body { overflow: hidden; }
    which leaves the campus tile as the first thing after the heading. Desktop keeps it. */
 @media (max-width: 479px) {
   .hero figure.atlas { display: none; }
+  /* The map's own caption is hidden with the map, so the coverage number appears here
+     instead, as one quiet line under the tile rather than a second card. */
+  .atlas-note { display: block; margin: var(--sp-16) 0 0; font-size: var(--fs-caption); color: var(--ink-3); }
+  .atlas-note strong { color: var(--ink-2); font-weight: 600; }
 }
 
 /* A phone list, not a phone page per person: the name and its status on one
@@ -1138,6 +1143,9 @@ html.card-open, html.card-open body { overflow: hidden; }
    trimmed there: that scroll is the page being longer than the window. */
 body.home { min-height: 100vh; display: flex; flex-direction: column; }
 body.home main.wrap { flex: 1 0 auto; }
+/* On a phone the home page is short once the map is gone, so pinning the footer to the
+   bottom of the screen left a band of nothing between the disclaimer and the footer. */
+@media (max-width: 479px) { body.home main.wrap { flex: 0 0 auto; } }
 @media (min-width: 1024px) {
   body.home main.wrap { padding-top: var(--sp-16); }
   body.home .hero { margin-top: 0; }

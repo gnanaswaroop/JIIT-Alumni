@@ -41,5 +41,8 @@
       <a class="arrow-link" href="{{ .url | relURL }}" aria-label="Browse {{ .label }} {{ .year }}">Browse <span aria-hidden="true">&rarr;</span></a>
     </article>
 {{ end }}
+{{/* On a phone the map is hidden, and its coverage number lived inside the card. The
+     number travels on its own here rather than disappearing with the map. */}}
+<p class="atlas-note">Where people are: <strong>{{ $summary.counts.pinned }} of {{ $summary.counts.people }}</strong>, mapped from public profiles.</p>
 <p class="notice">{{ $home.unofficial }} See the <a href="https://www.jiit.ac.in/">official website of Jaypee Institute of Information Technology</a>.</p>
 {{ end }}
