@@ -6,7 +6,7 @@ disableKinds = ["taxonomy", "term", "RSS"]
 enableRobotsTXT = true
 
 [params]
-  description = "Public LinkedIn profiles of Jaypee Institute of Information Technology, Noida, alumni, by batch."
+  description = "Public LinkedIn profiles of Jaypee Institute of Information Technology alumni, by campus, batch and branch."
 
 [markup]
   [markup.goldmark.renderer]

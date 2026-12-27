@@ -16,12 +16,10 @@
 
 <section class="hero">
   <div>
-    {{/* The H1 names the batch the page is about, so it carries the institute, the
-         campus and the year a search result and a reader both need. With one batch
-         on the site, "every batch" describes a set of one. */}}
-    {{ $h1 := $home.title }}
-    {{ with $selection }}{{ $h1 = printf "%s %s alumni, by career and city" .label .year }}{{ end }}
-    <h1 class="display">{{ $h1 }}</h1>
+    {{/* The H1 is the site's own name, not one batch's: this page is the index for
+         every campus and every batch, so a year here would be wrong the moment a
+         second batch lands. The year stays on the batch page and in its tile. */}}
+    <h1 class="display">JIIT alumni, by career and city</h1>
     <p class="lede">{{ $home.intro }}</p>
   </div>
   <figure class="atlas">
