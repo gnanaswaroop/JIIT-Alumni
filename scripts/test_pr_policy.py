@@ -455,6 +455,33 @@ class ClaudeReviewGate(unittest.TestCase):
         self.assertFalse(self.merged(self.run_act([self.note("pass"), self.note("changes")])))
         self.assertTrue(self.merged(self.run_act([self.note("changes"), self.note("pass")])))
 
+    def waiting_posts(self, calls):
+        return [b["body"] for m, p, b in calls if m == "POST" and p == "issues/9/comments"
+                and b and "pr-review-waiting" in b["body"]]
+
+    def test_green_checks_with_no_review_post_one_waiting_comment(self):
+        posts = self.waiting_posts(self.run_act([]))
+        self.assertEqual(len(posts), 1)
+        self.assertIn("next review cycle", posts[0])
+        self.assertIn(self.HEAD[:12], posts[0])
+
+    def test_the_waiting_comment_is_posted_once_per_commit(self):
+        first = self.waiting_posts(self.run_act([]))[0]
+        posted = {"user": {"login": "github-actions[bot]", "id": 41898282}, "body": first}
+        self.assertEqual(self.waiting_posts(self.run_act([posted])), [])
+
+    def test_new_commits_after_a_review_say_a_re_review_is_due(self):
+        posts = self.waiting_posts(self.run_act([self.note("changes", head="d" * 40)]))
+        self.assertEqual(len(posts), 1)
+        self.assertIn("New commits since Claude's last review", posts[0])
+        self.assertIn("d" * 12, posts[0])
+        posts = self.waiting_posts(self.run_act([self.note("pass", head="d" * 40)]))
+        self.assertIn("re-reviews", posts[0])
+
+    def test_no_waiting_comment_while_checks_are_red_or_after_changes_on_this_commit(self):
+        self.assertEqual(self.waiting_posts(self.run_act([], checks=("red", "e2e ended failure"))), [])
+        self.assertEqual(self.waiting_posts(self.run_act([self.note("changes")])), [])
+
     def test_a_malformed_note_counts_for_nothing(self):
         bad = {"user": {"id": self.OWNER}, "body": '<!-- claude-review {"head_sha": oops} -->'}
         self.assertFalse(self.merged(self.run_act([bad])))

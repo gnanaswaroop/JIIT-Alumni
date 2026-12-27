@@ -123,11 +123,10 @@ def claude_reviewable(path):
 CLAUDE_NOTE = re.compile(r"<!--\s*claude-review\s+(\{[^<>]{0,300}\})\s*-->")
 
 
-def claude_verdict(number, head):
-    """'pass', 'changes' or '' from the newest claude-review note that the owner's account
-    left for this exact commit. A note from any other account, or for an older commit,
-    counts for nothing."""
-    latest = ""
+def claude_notes(number):
+    """Every claude-review note the owner's account left on the pull request, oldest first,
+    as (head_sha, verdict). A note from any other account counts for nothing."""
+    notes = []
     for page in range(1, 6):
         _, comments = api("GET", f"issues/{number}/comments?per_page=100&page={page}")
         for c in comments or []:
@@ -138,11 +137,66 @@ def claude_verdict(number, head):
                     note = json.loads(found.group(1))
                 except ValueError:
                     continue
-                if isinstance(note, dict) and note.get("head_sha") == head and note.get("verdict") in ("pass", "changes"):
-                    latest = note["verdict"]
+                if isinstance(note, dict) and isinstance(note.get("head_sha"), str) \
+                        and note.get("verdict") in ("pass", "changes"):
+                    notes.append((note["head_sha"], note["verdict"]))
         if not comments or len(comments) < 100:
             break
+    return notes
+
+
+def claude_verdict(number, head):
+    """'pass', 'changes' or '' from the newest note for this exact commit. A note for an
+    older commit counts for nothing, so a push after a pass waits for a new review."""
+    latest = ""
+    for sha, verdict in claude_notes(number):
+        if sha == head:
+            latest = verdict
     return latest
+
+
+# One comment per head commit while it waits for Claude, so the pull request shows activity
+# between review cycles without a new comment on every run.
+WAITING_MARK = "<!-- pr-review-waiting "
+
+
+def waiting_text(head, notes):
+    """The waiting comment for this head: a first review, or a re-review after new commits."""
+    state = json.dumps({"head_sha": head})
+    reviewed = [sha for sha, _ in notes if sha != head]
+    if reviewed:
+        line = (f"New commits since Claude's last review (of `{reviewed[-1][:12]}`). Checks are green on "
+                f"`{head[:12]}`, so Claude re-reviews the whole pull request at this commit in the next "
+                "review cycle (hourly): it checks that each earlier comment was addressed and looks for anything new.")
+    else:
+        line = (f"Checks are green on `{head[:12]}`. Waiting for Claude's next review cycle (hourly). "
+                "It merges once Claude's review says this commit is ready.")
+    return f"{WAITING_MARK}{state} -->\n### Waiting for the next review cycle\n\n{line}"
+
+
+def post_waiting(number, head, notes):
+    """Posts the waiting comment unless this workflow already posted one for this head."""
+    _, comments = api("GET", f"issues/{number}/comments?per_page=100")
+    for c in comments or []:
+        if (c.get("user") or {}).get("login") == "github-actions[bot]" \
+                and f'{WAITING_MARK}{json.dumps({"head_sha": head})} -->' in (c.get("body") or ""):
+            return False
+    api("POST", f"issues/{number}/comments", {"body": waiting_text(head, notes)})
+    return True
+
+
+def wait_for_checks(number, head, run_id):
+    """('green'|'red'|'wait'|'moved', detail) once every check finishes, the time runs out,
+    or the pull request moves to another commit."""
+    deadline = time.time() + WAIT_SECONDS
+    while True:
+        state, detail = check_state(head, run_id)
+        if state != "wait" or time.time() > deadline:
+            return state, detail
+        time.sleep(30)
+        _, now = api("GET", f"pulls/{number}")
+        if not now or now["head"]["sha"] != head or now["state"] != "open":
+            return "moved", ""
 
 
 PROTECTED_RULE = "change to workflows, scripts or review rules"
@@ -426,8 +480,13 @@ def act():
     action = decision["action"]
     if action == "skip":
         return 0
+    notes = []
     if action == "claude":
-        verdict = claude_verdict(number, decision["head_sha"])
+        notes = claude_notes(number)
+        verdict = ""
+        for sha, said in notes:
+            if sha == decision["head_sha"]:
+                verdict = said
         if verdict == "pass":
             decision["reasons"] = decision["reasons"] + ["Claude's review passed this commit"]
             action = decision["action"] = "merge"
@@ -452,6 +511,13 @@ def act():
         g_state, _, reviewed_before = gemini_state(number, head)
         if g_state == "wait" and reviewed_before:
             api("POST", f"issues/{number}/comments", {"body": "/gemini review"})
+    if action == "claude" and verdict != "changes":
+        # Waiting for Claude: once CI is green, say so on the pull request, once per commit.
+        # After a "changes" verdict on this very commit the coding agent has the next move.
+        state, _ = wait_for_checks(number, head, env.get("GITHUB_RUN_ID", ""))
+        if state == "green":
+            post_waiting(number, head, notes)
+        return 0
     if action != "merge":
         return 0
 
