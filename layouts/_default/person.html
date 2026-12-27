@@ -52,24 +52,24 @@
   {{/* This page draws the edit icon, and the sprite that defines it was only
        loaded for the layouts that draw rows, so the pencil came out blank. */}}
   {{ partial "icon-sprite.html" . }}
-  <p class="person-actions">
+  {{/* Everything that acts on this profile sits in one row: the LinkedIn link, Share,
+       Edit profile and the two steps to the profile before and after this one. They share
+       one height, one radius and one gap, so they read as one set instead of four pieces
+       in three styles. */}}
+  <div class="person-actions" role="group" aria-label="Profile actions">
     {{ if $p.profile_url }}{{ partial "linkedin.html" (dict "url" $p.profile_url) }}{{ end }}
     <button type="button" class="share" data-share data-share-url="{{ .Permalink }}" data-share-title="{{ $p.name }} · {{ $b.meta.title }}" data-share-text="{{ $p.name }}{{ with $role }} · {{ . }}{{ end }}{{ with $company }} · {{ . }}{{ end }}{{ with $location }} · {{ . }}{{ end }}"><svg class="share-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="3.6" r="2.1"/><circle cx="4" cy="8" r="2.1"/><circle cx="12" cy="12.4" r="2.1"/><path d="M5.9 6.9 10.1 4.6M5.9 9.1l4.2 2.3"/></g></svg><span>Share</span></button>
     {{/* The edit form below opens here, with the LinkedIn profile field first. */}}<a class="share editprofile" href="?edit=1#person-edit"><svg class="share-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#icon-edit"/></svg><span>Edit profile</span></a>
-  </p>
-  {{/* Moving between profiles without going back to the list every time. Back returns
-       to the list at this row, filters and all; Next moves to the next profile in the
-       order the list shows. Both are plain links, so they work before any script runs. */}}
-  {{ $idx := -1 }}
-  {{ range $i, $person := $people }}{{ if eq $person.slug $p.slug }}{{ $idx = $i }}{{ end }}{{ end }}
-  {{ $nextPerson := "" }}
-  {{ if and (ge $idx 0) (lt $idx (sub (len $people) 1)) }}{{ $nextPerson = index $people (add $idx 1) }}{{ end }}
-  {{/* Two steps, prev and next profile, as small chevron buttons with 44px targets and
-       labels for screen readers. The close control at the top of the card is the way back
-       to the list, so this strip never offers a second one. */}}
-  {{ $prevPerson := "" }}
-  {{ if gt $idx 0 }}{{ $prevPerson = index $people (sub $idx 1) }}{{ end }}
-  <nav class="person-nav" aria-label="Move between profiles" data-person-nav data-order-url="{{ $orderFile.RelPermalink }}">
+    {{/* Moving between profiles without going back to the list every time. Back returns
+         to the list at this row, filters and all; the steps move in the order the list
+         shows, and follow the reader's history when they came from another profile. */}}
+    {{ $idx := -1 }}
+    {{ range $i, $person := $people }}{{ if eq $person.slug $p.slug }}{{ $idx = $i }}{{ end }}{{ end }}
+    {{ $nextPerson := "" }}
+    {{ if and (ge $idx 0) (lt $idx (sub (len $people) 1)) }}{{ $nextPerson = index $people (add $idx 1) }}{{ end }}
+    {{ $prevPerson := "" }}
+    {{ if gt $idx 0 }}{{ $prevPerson = index $people (sub $idx 1) }}{{ end }}
+    <nav class="person-nav" aria-label="Move between profiles" data-person-nav data-order-url="{{ $orderFile.RelPermalink }}">
     {{ if $prevPerson }}
     <a class="nav-icon nav-prev" href="{{ printf "%s/%s/persons/%s/" $p.campus $p.batch $prevPerson.slug | relURL }}" data-nav-prev aria-label="Previous profile: {{ $prevPerson.name }}" title="Previous profile: {{ $prevPerson.name }}"><span aria-hidden="true">&lsaquo;</span></a>
     {{ else }}
@@ -80,7 +80,8 @@
     {{ else }}
     <span class="nav-icon nav-next is-disabled" data-nav-next-disabled aria-disabled="true" aria-label="No next profile" title="No next profile"><span aria-hidden="true">&rsaquo;</span></span>
     {{ end }}
-  </nav>
+    </nav>
+  </div>
   {{/* The directory's Edit link arrives here with ?edit=1, and the fields open on that.
        The values are the ones the page shows, so the form starts from what it says. */}}
   <section class="person-edit" id="person-edit" hidden
