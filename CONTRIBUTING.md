@@ -2,6 +2,8 @@
 
 Thank you for helping keep these directories correct. Everything here is public, so please read this before opening a pull request. The full list of things that are never accepted is in [REVIEW_RULES.md](REVIEW_RULES.md).
 
+If you change code, read [AGENTS.md](AGENTS.md) first: it sets the coding guidelines, the test rules and the checklist every review uses.
+
 ## To correct your own details
 
 You do not need a pull request. Use **Edit** or **Fix this info** on the site; it opens an email with your change.
