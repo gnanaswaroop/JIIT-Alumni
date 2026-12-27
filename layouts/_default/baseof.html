@@ -26,8 +26,10 @@
 {{- $canonical := replaceRE "^http://" "https://" .Permalink }}
 {{- $college := "" }}{{ with $cam.campus }}{{ $college = .name }}{{ end }}
 {{- if .IsHome }}
-  {{- $pageTitle = "JIIT Noida alumni directory: batches, branches and cities" }}
-  {{- $pageDesc = "Alumni of JIIT Noida (Jaypee Institute of Information Technology) by batch and branch: where they work, what they do and where they live, from public profiles." }}
+  {{- /* The home page is the index for every campus and every batch, so neither the
+         campus nor a year belongs in its title or description. */ -}}
+  {{- $pageTitle = "JIIT alumni directory: batches, branches and cities" }}
+  {{- $pageDesc = "Alumni of JIIT (Jaypee Institute of Information Technology), by campus, batch and branch: where they work, what they do and where they live, from public profiles." }}
 {{- else if and .Params.campus (not .Params.batch) }}
   {{- $pageTitle = printf "%s alumni by batch: every branch and every year" $cam.campus.label }}
   {{- $pageDesc = printf "Alumni directory of %s (%s), by graduating batch, from public profiles." $college $cam.campus.label }}
