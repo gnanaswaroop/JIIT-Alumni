@@ -346,24 +346,26 @@ def policy(category="data", problems=(), code_files=()):
 
 
 class Decide(unittest.TestCase):
-    def test_clean_data_from_anyone_merges(self):
-        for who in ("unknown", "known", "owner"):
-            self.assertEqual(pr_bot.decide(who, False, True, policy())[0], "merge")
+    def test_clean_data_from_anyone_waits_for_claude(self):
+        for who in ("owner", "unknown", "known"):
+            self.assertEqual(pr_bot.decide(who, False, True, policy())[0], "claude")
 
     def test_code_from_anyone_but_the_owner_never_merges(self):
         for who in ("unknown", "known"):
             self.assertEqual(pr_bot.decide(who, False, True, policy("code", code_files=["a.html"]))[0], "owner")
 
-    def test_the_coding_agent_merges_styling_and_page_text_on_green(self):
-        for files in (["assets/css/main.css"], ["content/about.md"], ["DESIGN-SYSTEM.md", "assets/css/main.css"]):
+    def test_the_coding_agents_site_code_waits_for_claude(self):
+        for files in (["assets/css/main.css"], ["content/about.md"], ["DESIGN-SYSTEM.md", "assets/css/main.css"],
+                      ["layouts/partials/head.html"], ["assets/js/search.js"], ["assets/css/main.css", "assets/js/app.js"],
+                      ["static/site.webmanifest"], ["tests/e2e/home.spec.js"], ["data/shared/branch_codes.json"]):
             with self.subTest(files=files):
-                self.assertEqual(pr_bot.decide("known", False, True, policy("code", code_files=files))[0], "merge")
+                self.assertEqual(pr_bot.decide("known", False, True, policy("code", code_files=files))[0], "claude")
                 self.assertEqual(pr_bot.decide("unknown", False, True, policy("code", code_files=files))[0], "owner")
 
-    def test_the_coding_agent_still_needs_the_owner_for_anything_riskier(self):
-        for files in (["layouts/partials/head.html"], ["assets/js/search.js"], ["package.json"],
-                      ["assets/css/main.css", "assets/js/app.js"], ["static/site.webmanifest"],
-                      ["tests/e2e/home.spec.js"], ["assets/css/../js/x.css"], ["content/../layouts/a.md"]):
+    def test_the_coding_agent_still_needs_the_owner_for_the_build_dependencies_and_setup(self):
+        for files in (["package.json"], ["hugo.toml"], ["playwright.config.js"], ["static/CNAME"], ["static/_headers"],
+                      ["layouts/a.html", "hugo.toml"], ["assets/js/vendor.min.js"], ["scripts/x.py"],
+                      [".github/workflows/hugo.yml"], ["Makefile"], ["assets/css/../js/x.css"], ["content/../layouts/a.md"]):
             with self.subTest(files=files):
                 self.assertEqual(pr_bot.decide("known", False, True, policy("code", code_files=files))[0], "owner")
 
@@ -389,13 +391,73 @@ class Decide(unittest.TestCase):
                     self.assertEqual(action, "owner")
                     self.assertIn("reviewed", reasons[0])
 
-    def test_owner_merges_on_green_but_not_a_script_without_tests(self):
-        self.assertEqual(pr_bot.decide("owner", False, True, policy("code", code_files=["layouts/a.html"]))[0], "merge")
+    def test_owner_waits_for_claude_but_not_a_script_without_tests(self):
+        self.assertEqual(pr_bot.decide("owner", False, True, policy("code", code_files=["layouts/a.html"]))[0], "claude")
         self.assertEqual(pr_bot.decide("owner", False, True, policy("code", code_files=["layouts/a.html"],
                                                                      problems=["no test"]))[0], "changes")
 
     def test_drafts_wait(self):
         self.assertEqual(pr_bot.decide("unknown", True, True, policy())[0], "skip")
+
+
+class ClaudeReviewGate(unittest.TestCase):
+    HEAD = "c" * 40
+    OWNER = pr_policy.OWNER_ID
+
+    def note(self, verdict, head=None, uid=None, extra="Looks fine."):
+        body = f'{extra}\n<!-- claude-review {{"head_sha": "{head or self.HEAD}", "verdict": "{verdict}"}} -->'
+        return {"user": {"id": self.OWNER if uid is None else uid}, "body": body}
+
+    def run_act(self, comments, checks=("green", "")):
+        decision = {"number": 9, "head_sha": self.HEAD, "author_id": 2, "tier": "known", "category": "code",
+                    "action": "claude", "reasons": ["site code"], "rows": {}, "check_pr": [],
+                    "text_hash": pr_bot.text_hash("t", "b"), "coderabbit": False, "gemini": False}
+        calls = []
+
+        def api(method, path, body=None, ok=None):
+            calls.append((method, path, body))
+            if path == "pulls/9":
+                return 200, {"state": "open", "title": "t", "body": "b", "head": {"sha": self.HEAD}, "user": {"id": 2},
+                             "base": {"ref": "main", "repo": {"default_branch": "main"}}}
+            if path.startswith("issues/9/comments") and method == "GET":
+                return 200, list(comments)
+            if path.startswith("pulls/9/reviews") or path.startswith("pulls/9/comments"):
+                return 200, []
+            return 200, []
+        env = {"DECISION": __import__("base64").b64encode(json.dumps(decision).encode()).decode(), "GEMINI_REVIEW": ""}
+        with mock.patch.object(pr_bot, "api", api), mock.patch.dict(os.environ, env), \
+                mock.patch.object(pr_bot, "check_state", lambda *a: checks), mock.patch.object(pr_bot.time, "sleep"):
+            pr_bot.act()
+        return calls
+
+    def merged(self, calls):
+        return any(m == "PUT" and p == "pulls/9/merge" for m, p, _ in calls)
+
+    def labelled(self, calls, name):
+        return any(p == "issues/9/labels" and b == {"labels": [name]} for _, p, b in calls)
+
+    def test_without_claudes_review_it_waits(self):
+        calls = self.run_act([])
+        self.assertFalse(self.merged(calls))
+        self.assertTrue(self.labelled(calls, "needs-claude-review"))
+
+    def test_a_pass_for_this_commit_from_the_owners_account_merges_on_green(self):
+        self.assertTrue(self.merged(self.run_act([self.note("pass")])))
+
+    def test_a_pass_still_waits_for_green_checks(self):
+        self.assertFalse(self.merged(self.run_act([self.note("pass")], checks=("red", "e2e ended failure"))))
+
+    def test_a_pass_from_another_account_or_for_an_older_commit_counts_for_nothing(self):
+        self.assertFalse(self.merged(self.run_act([self.note("pass", uid=370952657)])))
+        self.assertFalse(self.merged(self.run_act([self.note("pass", head="d" * 40)])))
+
+    def test_the_newest_verdict_for_the_commit_decides(self):
+        self.assertFalse(self.merged(self.run_act([self.note("pass"), self.note("changes")])))
+        self.assertTrue(self.merged(self.run_act([self.note("changes"), self.note("pass")])))
+
+    def test_a_malformed_note_counts_for_nothing(self):
+        bad = {"user": {"id": self.OWNER}, "body": '<!-- claude-review {"head_sha": oops} -->'}
+        self.assertFalse(self.merged(self.run_act([bad])))
 
 
 class Render(unittest.TestCase):

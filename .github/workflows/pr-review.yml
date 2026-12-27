@@ -1,10 +1,17 @@
 name: PR review
 
 # Checks every pull request against fixed rules and merges the ones
-# REVIEW_RULES.md allows, once every CI check is green: the owner's, and anyone
-# else's only when it changes data alone and passes check_pr.py and
-# pr_policy.py. Code from anyone but the owner always waits for the owner.
+# REVIEW_RULES.md allows, once every CI check is green and Claude's review
+# comment carries a ready-to-merge note for the exact head commit: the owner's,
+# anyone's data that passes check_pr.py and pr_policy.py, and the coding
+# agent's site code. Scripts, workflows, the build config and dependencies, and
+# any other code from anyone but the owner, always wait for the owner.
 # No AI key is held here: Claude's model review runs outside GitHub.
+#
+# The coding agent's site code (templates, page scripts, styles, content, data,
+# tests) merges once Claude's review has passed the exact head commit: Claude
+# leaves a claude-review note in a comment from the owner's account, which starts
+# this workflow again through issue_comment.
 #
 # It starts when "PR build and link check" finishes for a pull request. A
 # workflow_run runs this file and scripts/ as they are on main, so a pull request
@@ -19,17 +26,24 @@ on:
   workflow_run:
     workflows: ["PR build and link check"]
     types: [completed]
+  # Only a comment from the owner's account carrying a claude-review note goes on
+  # to the jobs; issue_comment also runs this file from main.
+  issue_comment:
+    types: [created, edited]
 
 permissions: {}
 
 concurrency:
-  group: pr-review-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+  group: pr-review-${{ github.event.issue.number || format('{0}-{1}', github.event.workflow_run.head_repository.full_name, github.event.workflow_run.head_branch) }}
   cancel-in-progress: true
 
 jobs:
   assess:
     name: pr-review / assess
-    if: github.event.workflow_run.event == 'pull_request'
+    if: >-
+      (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request') ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+       github.event.comment.user.id == 447830 && contains(github.event.comment.body, 'claude-review'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -48,6 +62,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          PR_NUMBER: ${{ github.event_name == 'issue_comment' && github.event.issue.number || '' }}
         run: python3 -I scripts/pr_bot.py assess
 
   act:

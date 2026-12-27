@@ -14,10 +14,20 @@ build check finishes (see .github/workflows/pr-review.yml), so a pull request
 cannot change how it is judged. "act" also sets the pr-review commit status.
 
 The decision:
-- owner:    merged here once every check is green.
-- data from anyone else, with every fixed check clean: merged here once
-            every CI check is green, at the exact commit that was checked.
-- code from anyone else: labelled needs-owner. Never merged automatically.
+Every pull request goes through Claude's review. CI runs first; Claude reviews only
+once the checks are green, and leaves a comment that either lists what to fix (for the
+coding agent) or carries the ready-to-merge note for the exact head commit.
+
+- owner:    merged here once Claude's note says ready and every check is green.
+- data from anyone else, with every fixed check clean, and site code from
+            the owner's coding agent (templates, page scripts, styles, content,
+            data, tests): labelled needs-claude-review, and merged here only once
+            Claude's review comment says the exact head commit is ready to merge
+            and every CI check is green. Nothing of theirs merges before Claude
+            has reviewed it.
+- any other code from anyone else, and anything touching scripts, workflows,
+            the review setup, dependencies or the build config: labelled
+            needs-owner. Never merged automatically.
 - anything the pattern check or pr_policy.py stops: blocked or
   changes-requested.
 """
@@ -41,7 +51,7 @@ import pr_policy  # noqa: E402
 OWNER_LOGIN = "gnanaswaroop"
 MARKER = "<!-- pr-review-bot -->"
 LABELS = {"merge": "auto-merge", "owner": "needs-owner", "changes": "changes-requested", "blocked": "blocked",
-          "review": "needs-review"}
+          "review": "needs-review", "claude": "needs-claude-review"}
 REQUIRED_CHECKS = {"build-and-check-links", "e2e", "analyze"}
 OWN_CHECK_PREFIX = "pr-review"
 FINE = {"success", "neutral", "skipped"}
@@ -67,24 +77,72 @@ def decide(who, draft, pattern_ok, policy):
     if who == "owner":
         if policy["problems"]:
             return "changes", list(policy["problems"])
-        return "merge", ["opened by the owner: merges once every check is green"]
+        return "claude", ["opened by the owner: merges once Claude's review says this exact commit is ready "
+                          "to merge and every check is green"]
     if policy["category"] == "code":
         files = policy["code_files"]
-        if who == "known" and not policy["problems"] and all(LOW_RISK.match(f) and not LOW_RISK_EXCLUDED.search(f) for f in files):
-            return "merge", ["styling or page text only, from the owner's coding agent: merges once every check is green"]
+        if who == "known" and not policy["problems"] and all(
+                claude_reviewable(f) or (LOW_RISK.match(f) and not LOW_RISK_EXCLUDED.search(f)) for f in files):
+            return "claude", ["site code from the owner's coding agent: merges once Claude's review passes this exact "
+                              "commit and every check is green: " + ", ".join(files[:8])
+                              + (" and more" if len(files) > 8 else "")]
         reasons = ["changes code or config, so the owner decides: " + ", ".join(files[:8])
                    + (" and more" if len(files) > 8 else "")]
         return "owner", reasons + list(policy["problems"])
     if policy["problems"]:
         return "changes", list(policy["problems"])
-    return "merge", ["data only and every fixed check is clean: merges once CI is green"]
+    return "claude", ["data only and every fixed check is clean: merges once Claude's review says this exact "
+                      "commit is ready to merge and CI is green"]
 
 
-# Low-risk files that the owner's coding agent may merge on green checks: stylesheets
-# and Markdown pages. Templates, JavaScript, scripts, tests, dependencies, workflows
-# and the review setup stay with the owner, and so does anything from an unknown account.
+# Stylesheets and Markdown pages: with the site code below, what the owner's coding agent
+# may merge once Claude's review passes it. Scripts, dependencies, workflows, the build
+# config and the review setup stay with the owner, and so does code from an unknown account.
 LOW_RISK = re.compile(r"^(?:assets/css/[A-Za-z0-9_./-]+\.css|content/[A-Za-z0-9_./-]+\.md|[A-Za-z0-9_-]+\.md)$")
 LOW_RISK_EXCLUDED = re.compile(r"(?:^|/)\.\.?(?:/|$)")
+
+
+# Site code the owner's coding agent may merge once Claude's review has passed the exact
+# commit: templates, page scripts, styles, content, data and the end-to-end tests. Anything
+# outside these folders, the build config (hugo.toml and the like), dependencies, and the
+# review setup (.github/, scripts/, rule files) stay with the owner.
+CLAUDE_REVIEWABLE = re.compile(r"^(?:layouts|assets|content|data|i18n|archetypes|static|tests)/[A-Za-z0-9_./-]+$")
+OWNER_KEPT = re.compile(r"(?i)^static/(?:CNAME|_headers|_redirects)$")
+
+
+def claude_reviewable(path):
+    return bool(CLAUDE_REVIEWABLE.match(path)) and not LOW_RISK_EXCLUDED.search(path) \
+        and not OWNER_KEPT.match(path) and not check_pr.PROTECTED.search(path) and not check_pr.DEPENDENCY.search(path)
+
+
+# Claude's verdict, left in its review comment on the pull request from the owner's account
+# (Claude posts through it with the Claude GitHub App): <!-- claude-review {"head_sha":
+# "<40 hex>", "verdict": "pass"} --> when ready to merge, or "changes" when not, with what to
+# fix in the comment's text for the coding agent. Only the newest note for the exact head
+# commit counts, so a new push waits for a new review.
+CLAUDE_NOTE = re.compile(r"<!--\s*claude-review\s+(\{[^<>]{0,300}\})\s*-->")
+
+
+def claude_verdict(number, head):
+    """'pass', 'changes' or '' from the newest claude-review note that the owner's account
+    left for this exact commit. A note from any other account, or for an older commit,
+    counts for nothing."""
+    latest = ""
+    for page in range(1, 6):
+        _, comments = api("GET", f"issues/{number}/comments?per_page=100&page={page}")
+        for c in comments or []:
+            if (c.get("user") or {}).get("id") != pr_policy.OWNER_ID:
+                continue
+            for found in CLAUDE_NOTE.finditer(c.get("body") or ""):
+                try:
+                    note = json.loads(found.group(1))
+                except ValueError:
+                    continue
+                if isinstance(note, dict) and note.get("head_sha") == head and note.get("verdict") in ("pass", "changes"):
+                    latest = note["verdict"]
+        if not comments or len(comments) < 100:
+            break
+    return latest
 
 
 PROTECTED_RULE = "change to workflows, scripts or review rules"
@@ -181,7 +239,14 @@ def assess():
     GitHub token can act on even for a fork). The pull request is looked up by
     the commit the build ran on, so nothing from the event's own text is used."""
     env = os.environ
-    pr = find_pr(env["HEAD_SHA"])
+    if env.get("PR_NUMBER"):
+        # A claude-review note was left: look the pull request up by number and review
+        # its current head, so the note is weighed against the commit it names.
+        status, pr = api("GET", f"pulls/{int(env['PR_NUMBER'])}")
+        if status != 200 or not pr or pr.get("state") != "open":
+            pr = None
+    else:
+        pr = find_pr(env["HEAD_SHA"])
     out = env.get("GITHUB_OUTPUT")
     if not pr or pr["user"]["login"] == "dependabot[bot]":
         print("no open pull request to review at this commit")
@@ -257,6 +322,7 @@ def pattern_line(line):
 def render(decision, outcome=""):
     action = decision["action"]
     head = {"merge": "Allowed to merge automatically", "owner": "Waiting for the owner",
+            "claude": "Waiting for Claude's review",
             "changes": "Changes needed before this can merge", "blocked": "Blocked",
             "skip": "Not reviewed yet", "review": "Checks passed: review comments to read first"}[action]
     state = json.dumps({"head_sha": decision["head_sha"], "action": action, "category": decision["category"],
@@ -306,6 +372,7 @@ STATUS_TEXT = {"merge": ("pending", "Waiting for CI before merging"),
                "review": ("success", "Checks passed; review comments to read before merging"),
                "merged": ("success", "Allowed to merge"),
                "owner": ("success", "Waiting for the owner"),
+               "claude": ("pending", "Waiting for Claude's review"),
                "changes": ("failure", "Changes needed"),
                "blocked": ("failure", "Blocked"),
                "stopped": ("failure", "Not merged: see the review comment")}
@@ -359,6 +426,13 @@ def act():
     action = decision["action"]
     if action == "skip":
         return 0
+    if action == "claude":
+        verdict = claude_verdict(number, decision["head_sha"])
+        if verdict == "pass":
+            decision["reasons"] = decision["reasons"] + ["Claude's review passed this commit"]
+            action = decision["action"] = "merge"
+        elif verdict == "changes":
+            decision["reasons"] = decision["reasons"] + ["Claude's review asked for changes on this commit"]
     comments = upsert_comment(number, render(decision))
     set_label(number, action)
     set_status(decision["head_sha"], action)
@@ -429,6 +503,9 @@ def act():
                                            "body": "Approved by the automatic review."}, ok=(200, 422))
     status, result = api("PUT", f"pulls/{number}/merge", {"sha": head, "merge_method": "squash"})
     if status != 200:
+        _, now = api("GET", f"pulls/{number}")
+        if now and now.get("merged"):
+            return 0  # another run merged it first
         decision["action"] = "owner"
         upsert_comment(number, render(decision, f"GitHub refused the merge ({status}): "
                                                 f"{(result or {}).get('message', '')[:150]}"))
