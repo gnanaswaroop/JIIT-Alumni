@@ -20,7 +20,6 @@
          every campus and every batch, so a year here would be wrong the moment a
          second batch lands. The year stays on the batch page and in its tile. */}}
     <h1 class="display">JIIT alumni, by career and city</h1>
-    <p class="lede">{{ $home.intro }}</p>
   </div>
   <figure class="atlas">
     <figcaption class="atlas-head"><span>Where people are</span><span>{{ $summary.counts.pinned }} of {{ $summary.counts.people }} people</span></figcaption>
@@ -31,7 +30,6 @@
 
 <div class="section-head" id="browse">
   <h2 class="section-title">Browse by campus</h2>
-  <p class="eyebrow">{{ printf "%02d" (len $campuses) }} {{ if eq (len $campuses) 1 }}campus{{ else }}campuses{{ end }}</p>
 </div>
 {{ range $batches }}
     <article class="tile">
