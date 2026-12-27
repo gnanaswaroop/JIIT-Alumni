@@ -2340,8 +2340,11 @@ JIIT.personNav = function (root) {
         prev.addEventListener('click', function (event) {
             var fromProfile = false;
             try {
-                var ref = new URL(document.referrer || '', window.location.href);
-                fromProfile = ref.origin === window.location.origin && /\/persons\//.test(ref.pathname);
+                // An empty referrer must not count: new URL('') resolves to this page,
+                // which would read as another profile and send the reader backwards.
+                var raw = document.referrer || '';
+                var ref = new URL(raw, window.location.href);
+                fromProfile = !!raw && ref.origin === window.location.origin && /\/persons\//.test(ref.pathname);
             } catch (error) { fromProfile = false; }
             if (fromProfile && window.history.length > 1) {
                 event.preventDefault();
@@ -2401,11 +2404,20 @@ document.addEventListener('keydown', function (event) {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
     var t = event.target;
     if (t && t.closest && t.closest('input, textarea, select, [contenteditable]')) return;
+    // The list page opens a profile as a card over the list, and that card carries its
+    // own nav. Moving the page under an open card would take the reader out of the list
+    // with a full load, so the keys belong to the card while it is open.
+    if (document.documentElement.classList.contains('card-open')) return;
+    // A dialog owns the arrow keys for the same reason.
+    if (document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]:not([hidden])')) return;
     var nav = document.querySelector('[data-person-nav]');
     if (!nav) return;
     if (event.key === 'ArrowLeft') {
-        var back = nav.querySelector('[data-nav-back]');
-        if (back) { event.preventDefault(); window.location.href = back.getAttribute('href'); }
+        // The left step carries the reader's own history when they came from another
+        // profile, and that decision lives in the click handler, so press the link
+        // rather than reading its href and going there directly.
+        var prev = nav.querySelector('a[data-nav-prev]');
+        if (prev) { event.preventDefault(); prev.click(); }
     } else if (event.key === 'ArrowRight') {
         var next = nav.querySelector('a[data-nav-next]');
         if (next) { event.preventDefault(); window.location.href = next.getAttribute('href'); }
