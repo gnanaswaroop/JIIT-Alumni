@@ -314,8 +314,8 @@
     "name": "Abhishek Asthana",
     "name_note": "Their education entry names Uttar Pradesh Technical University (UPTU) rather than Jaypee: JIIT Noida was affiliated to UPTU until it became a deemed university in November 2004, so their profile records the affiliating university. They are counted in this batch on JIIT's own 2005 placement record, which lists an Abhishek Asthana, rather than on their profile, which cannot confirm it.",
     "name_inferred": false,
-    "role": "Senior Software and Security Architect",
-    "company": "Walmart Global Tech",
+    "role": "Senior Software Architect",
+    "company": "Pegasystems",
     "location": "Hyderabad, Telangana, India",
     "branch": "Information Technology",
     "branch_manual": "",
@@ -327,7 +327,7 @@
     "lng": 78.4772,
     "region_pin": false,
     "no_profile": false,
-    "caveat": "A public copy of their profile puts them at Walmart Global Tech from June 2021, in Hyderabad, with a Jaypee B.Tech from 2001 to 2005 filed under the Waknaghat campus. Their own profile, where the title here comes from, does not name an employer, so the company is taken from that copy and the title is left as their profile has it. The branch is from JIIT's own list of the 2001-2005 batch, which puts them under Information Technology; their profile does not state a branch.",
+    "caveat": "Read from their own LinkedIn profile through Bridgly on 27 December 2026: the current role and employer, every dated position and the Jaypee B.Tech. The title and employer the row carried before came from a public copy of the profile and are replaced by the profile read.",
     "sources": [
       {
         "label": "Public copy of their LinkedIn profile (RocketReach)",
@@ -345,24 +345,82 @@
     "branch_label": "Information Technology",
     "branch_group": "Information Technology",
     "career_status": "confirmed",
-    "current": null,
+    "current": {
+      "co": "Pegasystems",
+      "from": "2022-08"
+    },
     "timeline": [
       {
-        "kind": "education",
-        "co": "Jaypee Institute of Information Technology",
-        "qual": "B.Tech",
+        "kind": "work",
+        "co": "Pegasystems",
+        "qual": "Senior Architect",
         "field": "",
+        "from": "2022-08",
+        "to": "now"
+      },
+      {
+        "kind": "work",
+        "co": "Walmart Global Tech India",
+        "qual": "Staff Engineer",
+        "field": "",
+        "from": "2021-06",
+        "to": "2023-02"
+      },
+      {
+        "kind": "work",
+        "co": "Blue Yonder",
+        "qual": "Staff Software Engineer II",
+        "field": "",
+        "from": "2021-04",
+        "to": "2021-06"
+      },
+      {
+        "kind": "work",
+        "co": "Blue Yonder",
+        "qual": "Senior Technical Architect",
+        "field": "",
+        "from": "2016-03",
+        "to": "2021-04"
+      },
+      {
+        "kind": "work",
+        "co": "Blue Yonder",
+        "qual": "Project Lead, Flowcasting",
+        "field": "",
+        "from": "2014-07",
+        "to": "2016-02"
+      },
+      {
+        "kind": "work",
+        "co": "Oracle India Pvt Ltd",
+        "qual": "Senior Member of Technical Staff",
+        "field": "",
+        "from": "2006-12",
+        "to": "2014-06"
+      },
+      {
+        "kind": "work",
+        "co": "Tata Consultancy Services",
+        "qual": "ASE-T",
+        "field": "",
+        "from": "2006-01",
+        "to": "2006-11"
+      },
+      {
+        "kind": "education",
+        "co": "Jaypee University of Information Technology",
+        "qual": "B.Tech",
+        "field": "Information Technology",
         "from": "2001",
         "to": "2005",
-        "source": "record",
-        "closing": true
+        "source": "profile"
       }
     ],
-  "updated_at": "2026-12-22T15:00:53+05:30",
-  "status": "verified",
-  "status_label": "Verified",
-  "last_source": "JIIT's list of the 2001-2005 batch, name and branch (official record)"
- },
+    "updated_at": "2026-12-22T15:00:53+05:30",
+    "status": "verified",
+    "status_label": "Verified",
+    "last_source": "JIIT's list of the 2001-2005 batch, name and branch (official record)"
+  },
   {
     "id": "7vh0tkghfi",
     "name": "Abhishek Bhardwaj",
@@ -4937,42 +4995,125 @@
     "name": "Atul Singh",
     "name_note": "",
     "name_inferred": false,
-    "role": "Digital & business transformation leader",
-    "company": "Not stated on the record",
+    "role": "Client Partner",
+    "company": "Tata Consultancy Services",
     "location": "San Antonio, Texas, United States",
     "branch": "Information Technology",
     "branch_manual": "",
     "branch_source": "profile",
     "profile_url": "https://www.linkedin.com/in/atul-singh-60648930",
-    "photo_url": "",
-    "photo_source": "profile-link",
+    "photo_url": "/photos/zfncjv176t.jpg",
+    "photo_source": "licdn",
     "lat": 29.4252,
     "lng": -98.4946,
     "region_pin": false,
     "no_profile": false,
-    "caveat": "",
+    "caveat": "Read from their own LinkedIn profile through Bridgly on 27 December 2026. The profile carries two Client Partner entries at Tata Consultancy Services, December 2020 to June 2026 and August 2023 to now; both are recorded as the profile shows them.",
     "sources": [],
     "branch_label": "Information Technology",
     "branch_group": "Information Technology",
     "career_status": "confirmed",
-    "current": null,
+    "current": {
+      "co": "Tata Consultancy Services",
+      "from": "2023-08"
+    },
     "timeline": [
       {
+        "kind": "work",
+        "co": "Tata Consultancy Services",
+        "qual": "Client Partner",
+        "field": "",
+        "from": "2023-08",
+        "to": "now"
+      },
+      {
+        "kind": "work",
+        "co": "Tata Consultancy Services",
+        "qual": "Client Partner",
+        "field": "",
+        "from": "2020-12",
+        "to": "2026-06"
+      },
+      {
+        "kind": "work",
+        "co": "Tata Consultancy Services",
+        "qual": "Business Relationship Manager",
+        "field": "",
+        "from": "2018-07",
+        "to": "2020-11"
+      },
+      {
+        "kind": "work",
+        "co": "Tata Consultancy Services",
+        "qual": "Engagement Manager",
+        "field": "",
+        "from": "2017-02",
+        "to": "2018-06"
+      },
+      {
+        "kind": "work",
+        "co": "Tata Consultancy Services",
+        "qual": "IT Service Delivery Manager/ Technical Program Manager",
+        "field": "",
+        "from": "2014-05",
+        "to": "2017-03"
+      },
+      {
+        "kind": "work",
+        "co": "Tata Consultancy Services",
+        "qual": "Technical Project Manager / Sr. Data Architect",
+        "field": "",
+        "from": "2011-07",
+        "to": "2014-05"
+      },
+      {
+        "kind": "work",
+        "co": "Tata Consultancy Services",
+        "qual": "Designer/ Tech Lead",
+        "field": "",
+        "from": "2008-02",
+        "to": "2011-06"
+      },
+      {
+        "kind": "work",
+        "co": "Tata Consultancy Services",
+        "qual": "ETL Developer",
+        "field": "",
+        "from": "2007-07",
+        "to": "2008-01"
+      },
+      {
+        "kind": "work",
+        "co": "Tata Consultancy Services",
+        "qual": "ETL Tester",
+        "field": "",
+        "from": "2006-02",
+        "to": "2007-07"
+      },
+      {
         "kind": "education",
-        "co": "Jaypee Institute of Information Technology",
-        "qual": "B.Tech",
+        "co": "The Ohio State University Fisher College of Business",
+        "qual": "Executive Program",
+        "field": "",
+        "from": "2022",
+        "to": "2022",
+        "source": "profile"
+      },
+      {
+        "kind": "education",
+        "co": "Jaypee Institute Of Information Technology",
+        "qual": "B-Tech",
         "field": "Information Technology",
         "from": "2001",
         "to": "2005",
-        "source": "record",
-        "closing": true
+        "source": "profile"
       }
     ],
-  "updated_at": "2026-12-21T15:57:41+05:30",
-  "status": "verified",
-  "status_label": "Verified",
-  "last_source": ""
- },
+    "updated_at": "2026-12-21T15:57:41+05:30",
+    "status": "verified",
+    "status_label": "Verified",
+    "last_source": ""
+  },
   {
     "id": "nge8wbzedo",
     "name": "Avijit Nanda",
@@ -5708,70 +5849,104 @@
   "last_source": ""
  },
   {
-  "id": "mft7t867c3",
-  "name": "Charuni Verma",
-  "name_note": "Their LinkedIn profile is in the name Charuni Verma, the surname they use now. The row carried Charuni Srivastava, the name JIIT's own alumni network gives, until it took the profile's name on 23 December 2026; /noida/2005/persons/charuni-srivastava/ redirects here.",
-  "also_known_as": [
-    "Charuni Srivastava"
-  ],
-  "name_inferred": false,
-  "role": "Associate Operation Manager",
-  "company": "Cognizant",
-  "location": "Bangalore, India",
-  "branch": "Electronics and Communication",
-  "branch_manual": "",
-  "branch_source": "institution",
-  "branch_label": "Electronics and Communication",
-  "branch_group": "Electronics and Electrical",
-  "profile_url": "https://www.linkedin.com/in/charuni-verma-01884916/",
-  "photo_url": "/photos/mft7t867c3.jpg",
-  "photo_source": "licdn",
-  "lat": 12.9629,
-  "lng": 77.5775,
-  "region_pin": false,
-  "no_profile": false,
-  "caveat": "The batch comes from JIIT's alumni network card. The branch is from JIIT's own list of the 2001-2005 batch, which carries them as Charuni Verma under Electronics and Communication. Their LinkedIn profile is now on record here and is the source for their career from here on; the role and employer the row carries, Associate Operation Manager at Cognizant, come from the earlier record, and no work history is on file.",
-  "sources": [
-    {
-      "label": "JIIT alumni network card",
-      "url": "https://jiit.almaconnect.com/profiles/charuni-srivastava-1"
+    "id": "mft7t867c3",
+    "name": "Charuni Verma",
+    "name_note": "Their LinkedIn profile is in the name Charuni Verma, the surname they use now. The row carried Charuni Srivastava, the name JIIT's own alumni network gives, until it took the profile's name on 23 December 2026; /noida/2005/persons/charuni-srivastava/ redirects here.",
+    "also_known_as": [
+      "Charuni Srivastava"
+    ],
+    "name_inferred": false,
+    "role": "Lead Platform Architect",
+    "company": "Mastercard",
+    "location": "Ireland",
+    "branch": "Electronics and Communication",
+    "branch_manual": "",
+    "branch_source": "institution",
+    "branch_label": "Electronics and Communication",
+    "branch_group": "Electronics and Electrical",
+    "profile_url": "https://www.linkedin.com/in/charuni-verma-01884916/",
+    "photo_url": "/photos/mft7t867c3.jpg",
+    "photo_source": "licdn",
+    "lat": 12.9629,
+    "lng": 77.5775,
+    "region_pin": false,
+    "no_profile": false,
+    "caveat": "Read from their own LinkedIn profile through Bridgly on 27 December 2026: the current role, every dated position and the Jaypee B.Tech, whose branch the profile states in its own wording. The profile gives no years against the degree, so the 2001 to 2005 span is the batch record, not the profile.",
+    "sources": [
+      {
+        "label": "JIIT alumni network card",
+        "url": "https://jiit.almaconnect.com/profiles/charuni-srivastava-1"
+      },
+      {
+        "label": "JIIT's list of the 2001-2005 batch, name and branch (official record)",
+        "url": null
+      },
+      {
+        "label": "LinkedIn profile",
+        "url": "https://www.linkedin.com/in/charuni-verma-01884916/"
+      }
+    ],
+    "career_status": "confirmed",
+    "current": {
+      "co": "Mastercard",
+      "from": "2025-06"
     },
-    {
-      "label": "JIIT's list of the 2001-2005 batch, name and branch (official record)",
-      "url": null
-    },
-    {
-      "label": "LinkedIn profile",
-      "url": "https://www.linkedin.com/in/charuni-verma-01884916/"
-    }
-  ],
-  "career_status": "record",
-  "current": null,
-  "timeline": [
-    {
-      "kind": "record",
-      "co": "Cognizant Technology Solutions",
-      "qual": "",
-      "field": "",
-      "from": "",
-      "to": ""
-    },
-    {
-      "kind": "education",
-      "co": "Jaypee Institute of Information Technology",
-      "qual": "B.Tech",
-      "field": "",
-      "from": "2001",
-      "to": "2005",
-      "source": "record",
-      "closing": true
-    }
-  ],
-  "updated_at": "2026-12-23T18:10:00+05:30",
-  "status": "verified",
-  "status_label": "Verified",
-  "last_source": "LinkedIn profile"
-},
+    "timeline": [
+      {
+        "kind": "work",
+        "co": "Mastercard",
+        "qual": "Lead Platform Architect",
+        "field": "",
+        "from": "2025-06",
+        "to": "now"
+      },
+      {
+        "kind": "work",
+        "co": "Dell EMC",
+        "qual": "Consultant IT Architecture",
+        "field": "",
+        "from": "2019-10",
+        "to": "2025-03"
+      },
+      {
+        "kind": "work",
+        "co": "Dell EMC",
+        "qual": "Principal Software Engineer",
+        "field": "",
+        "from": "2015-09",
+        "to": "2019-10"
+      },
+      {
+        "kind": "work",
+        "co": "Amadeus Software",
+        "qual": "Team Lead",
+        "field": "",
+        "from": "2014-01",
+        "to": "2015-12"
+      },
+      {
+        "kind": "work",
+        "co": "Cognizant Technology Solutions",
+        "qual": "Associate Operation Manager",
+        "field": "",
+        "from": "2008-02",
+        "to": "2014-06"
+      },
+      {
+        "kind": "education",
+        "co": "Jaypee University of Information Technology",
+        "qual": "B.Tech",
+        "field": "Electrical, Electronic and Communications Engineering Technology/Technician",
+        "from": "2001",
+        "to": "2005",
+        "source": "profile"
+      }
+    ],
+    "updated_at": "2026-12-23T18:10:00+05:30",
+    "status": "verified",
+    "status_label": "Verified",
+    "last_source": "LinkedIn profile"
+  },
   {
     "id": "hm16ncw83e",
     "name": "Chhavi Agarwal",
@@ -6741,8 +6916,8 @@
     "name": "Divya Kaushik",
     "name_note": "",
     "name_inferred": false,
-    "role": "CRM",
-    "company": "Uber",
+    "role": "",
+    "company": "Not stated on the record",
     "location": "Fremont, California, United States",
     "branch": "Information Technology",
     "branch_manual": "",
@@ -6754,7 +6929,7 @@
     "lng": -121.9886,
     "region_pin": false,
     "no_profile": false,
-    "caveat": "",
+    "caveat": "Read from their own LinkedIn profile through Bridgly on 27 December 2026. The profile shows every position, and the Uber role the row carried as current ended in June 2025, so no current role is recorded; the profile shows none either. The earlier title on the row came from a public copy of the profile.",
     "sources": [
       {
         "label": "JIIT campus placement page, 2005 batch (archived)",
@@ -6769,27 +6944,88 @@
     "branch_group": "Information Technology",
     "out_of_date_note": "2005 record, not current",
     "career_status": "confirmed",
-    "current": {
-      "co": "Uber",
-      "from": ""
-    },
+    "current": null,
     "timeline": [
+      {
+        "kind": "work",
+        "co": "Uber",
+        "qual": "CRM Marketing Technology Manager",
+        "field": "",
+        "from": "2020-04",
+        "to": "2025-06"
+      },
+      {
+        "kind": "work",
+        "co": "Shutterfly, Inc.",
+        "qual": "CRM Technology Manager",
+        "field": "",
+        "from": "2017-08",
+        "to": "2018-06"
+      },
+      {
+        "kind": "work",
+        "co": "Shutterfly Inc.",
+        "qual": "Associate CRM Technology Manager",
+        "field": "",
+        "from": "2013-09",
+        "to": "2017-07"
+      },
+      {
+        "kind": "work",
+        "co": "Capital One Financial",
+        "qual": "Marketing Data Analyst",
+        "field": "",
+        "from": "2011-08",
+        "to": "2013-03"
+      },
+      {
+        "kind": "work",
+        "co": "Blue Water Media",
+        "qual": "Digital Marketing Intern",
+        "field": "",
+        "from": "2010-09",
+        "to": "2011-03"
+      },
+      {
+        "kind": "work",
+        "co": "Infosys Technologies Limited",
+        "qual": "Technology Consultant",
+        "field": "",
+        "from": "2008-01",
+        "to": "2009-07"
+      },
+      {
+        "kind": "work",
+        "co": "Infosys Technologies Limited",
+        "qual": "Software Engineer",
+        "field": "",
+        "from": "2005-08",
+        "to": "2007-12"
+      },
+      {
+        "kind": "education",
+        "co": "The George Washington University - School of Business",
+        "qual": "MBA",
+        "field": "Marketing",
+        "from": "2009",
+        "to": "2011",
+        "source": "profile"
+      },
       {
         "kind": "education",
         "co": "Jaypee Institute of Information Technology",
         "qual": "B.Tech",
-        "field": "IT",
+        "field": "Information Technology",
         "from": "2001",
         "to": "2005",
-        "source": "record",
-        "closing": true
+        "source": "profile"
       }
     ],
-  "updated_at": "2026-12-23T17:40:00+05:30",
-  "status": "verified",
-  "status_label": "Verified",
-  "last_source": "https://www.linkedin.com/in/divyakmktg/"
- },
+    "updated_at": "2026-12-23T17:40:00+05:30",
+    "status": "verified",
+    "status_label": "Verified",
+    "last_source": "https://www.linkedin.com/in/divyakmktg/"
+  },
   {
     "id": "r70kht7i3c",
     "name": "Dr. Pratika Dayal",
@@ -6910,8 +7146,8 @@
     "name": "Dr. Rishabh Jain",
     "name_note": "",
     "name_inferred": false,
-    "role": "PhD, computational neuroscience",
-    "company": "University of Southern California",
+    "role": "Senior Data Scientist, RWE Clinical Trials",
+    "company": "Walgreens Boots Alliance",
     "location": "United States",
     "branch": "Computer Science",
     "branch_manual": "",
@@ -6923,7 +7159,7 @@
     "lng": -98.5795,
     "region_pin": true,
     "no_profile": false,
-    "caveat": "Unconfirmed source: the only record is an old copy of JIIT's alumni table, which lists them as 2005 with a PhD in computational neuroscience at USC. The institute's current alumni page no longer carries them. A third-party directory (CareerGuide, on its JIIT Noida page) lists a Dr. Rishabh Jain with a PhD in computational neuroscience among JIIT Noida alumni, which places the name at the institute but does not date the degree or tie it to the 2005 batch. A Seattle profile, 'Rishabh Jain, PhD', matches the field and has USC ties. They are counted here on that old copy alone, and this caveat stays on the row. JIIT's own list of the 2001-2005 batch carries Rishabh Jain under Computer Science, which is the first record that dates the name to this batch. The profile link was confirmed by the list's owner on 25 December 2026. The profile carries no display picture, so the row has none.",
+    "caveat": "Read from their own LinkedIn profile through Social Fetch on 27 December 2026: the current role, all eight positions and the two schools. Where the profile gives only a year, only the year is recorded. The profile lists no Jaypee degree, so the Jaypee B.Tech on the row still rests on the batch record. The profile carries no display picture.",
     "sources": [
       {
         "label": "JIIT alumni page (current, does not list them)",
@@ -6944,33 +7180,100 @@
     ],
     "branch_label": "Computer Science",
     "branch_group": "Computer Science",
-    "career_status": "record",
-    "current": null,
+    "career_status": "confirmed",
+    "current": {
+      "co": "Walgreens Boots Alliance",
+      "from": "2022-12"
+    },
     "timeline": [
       {
-        "kind": "record",
-        "co": "University of Southern California",
-        "qual": "",
+        "kind": "work",
+        "co": "Walgreens Boots Alliance",
+        "qual": "Senior Data Scientist, RWE Clinical Trials",
         "field": "",
-        "from": "",
-        "to": ""
+        "from": "2022-12",
+        "to": "now"
+      },
+      {
+        "kind": "work",
+        "co": "Verana Health",
+        "qual": "Senior Data Scientist",
+        "field": "",
+        "from": "2020-01",
+        "to": "2022-12"
+      },
+      {
+        "kind": "work",
+        "co": "Insight Data Science",
+        "qual": "Data Science Fellow",
+        "field": "",
+        "from": "2019-06",
+        "to": "2019-11"
+      },
+      {
+        "kind": "work",
+        "co": "UW Medicine",
+        "qual": "Research Engineer / Scientist",
+        "field": "",
+        "from": "2016",
+        "to": "2017"
+      },
+      {
+        "kind": "work",
+        "co": "University of Southern California",
+        "qual": "Graduate Teaching Assistant",
+        "field": "",
+        "from": "2011",
+        "to": "2015"
+      },
+      {
+        "kind": "work",
+        "co": "University of Southern California",
+        "qual": "Graduate Research Assistant",
+        "field": "",
+        "from": "2007",
+        "to": "2016"
+      },
+      {
+        "kind": "work",
+        "co": "Indian Institute of Science",
+        "qual": "Project Assistant",
+        "field": "",
+        "from": "2005",
+        "to": "2006"
+      },
+      {
+        "kind": "work",
+        "co": "EPFL",
+        "qual": "Intern",
+        "field": "",
+        "from": "2005",
+        "to": "2005"
       },
       {
         "kind": "education",
-        "co": "Jaypee Institute of Information Technology",
-        "qual": "B.Tech",
-        "field": "",
-        "from": "2001",
-        "to": "2005",
-        "source": "record",
-        "closing": true
+        "co": "University of Southern California",
+        "qual": "Doctor of Philosophy (PhD)",
+        "field": "Computational Neuroscience",
+        "from": "",
+        "to": "",
+        "source": "profile"
+      },
+      {
+        "kind": "education",
+        "co": "Ecole polytechnique fédérale de Lausanne",
+        "qual": "Undergraduate Thesis",
+        "field": "Neuroscience",
+        "from": "",
+        "to": "",
+        "source": "profile"
       }
     ],
-  "updated_at": "2026-12-22T15:00:53+05:30",
-  "status": "verified",
-  "status_label": "Verified",
-  "last_source": "LinkedIn profile"
- },
+    "updated_at": "2026-12-22T15:00:53+05:30",
+    "status": "verified",
+    "status_label": "Verified",
+    "last_source": "LinkedIn profile"
+  },
   {
     "id": "sx3p47wsja",
     "name": "Dushyant Maheshwari",
