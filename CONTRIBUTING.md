@@ -2,6 +2,8 @@
 
 Thank you for helping keep these directories correct. Everything here is public, so please read this before opening a pull request. The full list of things that are never accepted is in [REVIEW_RULES.md](REVIEW_RULES.md).
 
+If you change code, read [AGENTS.md](AGENTS.md) first: it sets the coding guidelines, the test rules and the checklist every review uses. If you add or update a person, read [DATA-GUIDELINES.md](DATA-GUIDELINES.md): one pull request per profile, and what a profile needs to be Verified.
+
 ## To correct your own details
 
 You do not need a pull request. Use **Edit** or **Fix this info** on the site; it opens an email with your change.
@@ -72,6 +74,26 @@ Some reviews are done by AI agents. Do not put instructions meant for them anywh
 2. Build locally with `hugo --minify`.
 3. Run `python scripts/check_pr.py origin/main HEAD`.
 4. If you change a script in `scripts/`, add or update its test in `scripts/test_*.py`.
+
+## How a pull request moves through review
+
+Every pull request gets one status comment that shows where it is on this chart. [AGENTS.md](AGENTS.md) explains each step.
+
+```mermaid
+flowchart TD
+  opened[Pull request opened] --> tests{Tests run: green?}
+  tests -->|failed| fixci[Author fixes and pushes]
+  fixci --> tests
+  tests -->|green| waiting[Status comment: waiting for Claude's review]
+  waiting --> review[Claude reviews the latest commit, hourly]
+  review -->|changes| fix[Coding agent fixes each comment and pushes]
+  fix --> tests
+  review -->|ready| ready[Ready note for this exact commit]
+  ready --> gate{Checks still green and no new commits?}
+  gate -->|new commits| tests
+  gate -->|yes| merged[PR review merges it and starts the deploy]
+  opened -.->|scripts, workflows, build or rules| owner[Owner reviews and merges by hand]
+```
 
 ## What merges on its own
 

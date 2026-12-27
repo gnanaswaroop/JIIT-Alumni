@@ -1,0 +1,50 @@
+# Data contribution guidelines
+
+How to add or update a person so their profile is complete and can become **Verified**. This is for coding agents and people alike. [DATA-NOTES.md](DATA-NOTES.md) explains every field, and [CONTRIBUTING.md](CONTRIBUTING.md) lists what must never go in. Claude's review checks data pull requests against this page.
+
+## One pull request per profile
+
+- Each pull request adds or updates **one person**. Their row in `alumni.json`, plus their photo if there is one, and nothing else.
+- Name the person in the title, like "Update Shweta Ahlawat: career and photo".
+- Fill in the profile checklist from the pull request template, marking each item as available or missing.
+- A pull request that changes several people, or mixes data with code, gets a "changes" review asking to split it. The one exception is a fix that has to touch many rows at once, like renaming a field, which goes to the owner.
+
+## What makes a profile Verified
+
+`scripts/stamp_updated.py` sets `status` from the row itself, so never set it by hand. A row is **Verified** only when all three of these hold:
+
+| # | Required | Field | Counts when |
+|---|---|---|---|
+| 1 | LinkedIn profile | `profile_url` | A `https://www.linkedin.com/in/...` address for this person. Not a search, a company page or a profile viewer site |
+| 2 | Branch | `branch` (with `branch_group`, `branch_source`) | Not empty |
+| 3 | Up-to-date career | `role` (with `company`, `current`) **or** `timeline` and `career_status` | Either a current role that isn't a placeholder such as "Not stated on the profile", **or** a job history read from their own profile (`career_status` `confirmed`) whose last job has ended with a real date (`YYYY-MM` or `YYYY`), with nothing still `now` |
+
+Anything less is **Not verified**. A LinkedIn link on its own isn't enough. A current job isn't required: a confirmed history whose last job has ended counts.
+
+## What makes a profile complete
+
+These don't change the Verified status, but they make the profile complete. Fill in each one that the person's own LinkedIn profile shows, and say in the checklist which are missing.
+
+| Item | Fields | Rule |
+|---|---|---|
+| Photo | `photo_url`, `photo_source`, `static/photos/<id>.jpg` | Only the image on the profile the row links to, with metadata removed. Otherwise leave `photo_source` at `profile-link` and show initials |
+| Career history | `timeline` entries with `kind` `work`, `career_status` | Every job with `co`, `qual`, `from`, `to`, newest first. `confirmed` only when read from their own profile |
+| Other education | `timeline` entries with `kind` `education` | Degrees beyond the JIIT B.Tech, with `source` `profile` |
+| Location | `location`, `lat`, `lng`, `region_pin` | City, state or region, and country only. The pin is the centre of that city or region, at most four decimals. `region_pin` is `true` for an area |
+| Current job | `role`, `company`, `current` | As the profile states it. Leave them empty when the last job has ended |
+| Other names | `also_known_as`, `name_note` | Only names the person has publicly used |
+| Sources | `sources` | Links backing anything that doesn't come from the profile alone |
+| Out of date note | `out_of_date_note` | Only when the headline company is the 2005 placement and not the current job |
+
+## How to work on a profile
+
+1. Start from the person's LinkedIn profile as it reads now. LinkedIn is the source. Use a public copy only for what the profile itself doesn't show, and never a profile viewer site.
+2. Make targeted edits to that one row. Don't reformat or reorder the file.
+3. Check the identity before adding a photo or a career: a namesake with a similar profile address is the most common mistake.
+4. Commit the data change, then run `python3 scripts/stamp_updated.py` and commit what it writes for that row only.
+5. Run `python3 scripts/check_pr.py origin/main HEAD` and `python3 -I scripts/test_stamp_updated.py`.
+6. Open the pull request with the template's profile checklist filled in.
+
+## Never
+
+Never add phone numbers, street or postal addresses, personal email addresses, dates of birth, ID numbers, family or health details, or people-finder links. Never guess a month, a day or anyone's gender. The full list is in [CONTRIBUTING.md](CONTRIBUTING.md) and [REVIEW_RULES.md](REVIEW_RULES.md).
