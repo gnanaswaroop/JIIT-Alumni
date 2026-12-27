@@ -2332,11 +2332,25 @@ JIIT.personNav = function (root) {
     if (!nav || nav.getAttribute('data-nav-ready')) return;
     nav.setAttribute('data-nav-ready', '1');
     var search = window.location.search || '';
-    var back = nav.querySelector('[data-nav-back]');
-    if (back && search) {
-        // The row anchor has to stay last: a query after the # is part of the fragment.
-        var parts = back.getAttribute('href').split('#');
-        back.setAttribute('href', parts[0] + search + (parts[1] ? '#' + parts[1] : ''));
+    // One step back along the profiles the reader actually visited. When they arrived
+    // from the list instead, the link follows the profile before this one in the list's
+    // own order, which is the order they were reading.
+    var prev = nav.querySelector('a[data-nav-prev]');
+    if (prev) {
+        prev.addEventListener('click', function (event) {
+            var fromProfile = false;
+            try {
+                // An empty referrer must not count: new URL('') resolves to this page,
+                // which would read as another profile and send the reader backwards.
+                var raw = document.referrer || '';
+                var ref = new URL(raw, window.location.href);
+                fromProfile = !!raw && ref.origin === window.location.origin && /\/persons\//.test(ref.pathname);
+            } catch (error) { fromProfile = false; }
+            if (fromProfile && window.history.length > 1) {
+                event.preventDefault();
+                window.history.back();
+            }
+        });
     }
     var params = new URLSearchParams(search);
     var query = (params.get('q') || '').trim().toLowerCase();
@@ -2344,7 +2358,8 @@ JIIT.personNav = function (root) {
     var stale = params.get('stale') || '';
     if (!query && !branch && !stale) return; // unfiltered: the order the page was built with is the list's order
     var here = window.location.pathname;
-    fetch('/data/people-order.json').then(function (response) {
+    var orderUrl = nav.getAttribute('data-order-url') || '/data/people-order.json';
+    fetch(orderUrl).then(function (response) {
         return response.ok ? response.json() : null;
     }).then(function (list) {
         if (!list) return;
@@ -2356,23 +2371,31 @@ JIIT.personNav = function (root) {
         });
         var index = -1;
         for (var i = 0; i < visible.length; i++) { if (visible[i].u === here) { index = i; break; } }
-        if (index === -1) return; // not in the filtered set: leave the built link alone rather than guess
-        var link = nav.querySelector('a[data-nav-next]');
-        if (index + 1 < visible.length) {
-            if (link) link.setAttribute('href', visible[index + 1].u + search);
-        } else if (link) {
-            // Built node by node rather than copied as markup: the step is two words and
-            // an arrow, and nothing here should ever be able to carry more than that.
+        if (index === -1) return; // not in the filtered set: leave the built links alone rather than guess
+        // Built node by node rather than copied as markup: a chevron and a label, and
+        // nothing here should ever be able to carry more than that.
+        function disable(node, kind, label) {
             var span = document.createElement('span');
-            span.className = 'nav-step nav-next is-disabled';
-            span.setAttribute('data-nav-next-disabled', '');
+            span.className = 'nav-icon ' + kind + ' is-disabled';
+            span.setAttribute('data-nav-' + (kind === 'nav-prev' ? 'prev' : 'next') + '-disabled', '');
             span.setAttribute('aria-disabled', 'true');
-            span.appendChild(document.createTextNode('Next '));
-            var arrow = document.createElement('span');
-            arrow.setAttribute('aria-hidden', 'true');
-            arrow.textContent = '\u2192';
-            span.appendChild(arrow);
-            link.replaceWith(span);
+            span.setAttribute('aria-label', label);
+            span.setAttribute('title', label);
+            var chevron = document.createElement('span');
+            chevron.setAttribute('aria-hidden', 'true');
+            chevron.textContent = kind === 'nav-prev' ? '\u2039' : '\u203A';
+            span.appendChild(chevron);
+            node.replaceWith(span);
+        }
+        var nextLink = nav.querySelector('a[data-nav-next]');
+        if (nextLink) {
+            if (index + 1 < visible.length) nextLink.setAttribute('href', visible[index + 1].u + search);
+            else disable(nextLink, 'nav-next', 'No next profile');
+        }
+        var prevLink = nav.querySelector('a[data-nav-prev]');
+        if (prevLink) {
+            if (index > 0) prevLink.setAttribute('href', visible[index - 1].u + search);
+            else disable(prevLink, 'nav-prev', 'No previous profile');
         }
     }).catch(function () {});
 };
@@ -2381,11 +2404,20 @@ document.addEventListener('keydown', function (event) {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
     var t = event.target;
     if (t && t.closest && t.closest('input, textarea, select, [contenteditable]')) return;
+    // The list page opens a profile as a card over the list, and that card carries its
+    // own nav. Moving the page under an open card would take the reader out of the list
+    // with a full load, so the keys belong to the card while it is open.
+    if (document.documentElement.classList.contains('card-open')) return;
+    // A dialog owns the arrow keys for the same reason.
+    if (document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]:not([hidden])')) return;
     var nav = document.querySelector('[data-person-nav]');
     if (!nav) return;
     if (event.key === 'ArrowLeft') {
-        var back = nav.querySelector('[data-nav-back]');
-        if (back) { event.preventDefault(); window.location.href = back.getAttribute('href'); }
+        // The left step carries the reader's own history when they came from another
+        // profile, and that decision lives in the click handler, so press the link
+        // rather than reading its href and going there directly.
+        var prev = nav.querySelector('a[data-nav-prev]');
+        if (prev) { event.preventDefault(); prev.click(); }
     } else if (event.key === 'ArrowRight') {
         var next = nav.querySelector('a[data-nav-next]');
         if (next) { event.preventDefault(); window.location.href = next.getAttribute('href'); }

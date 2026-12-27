@@ -106,11 +106,16 @@
          left thin. */ -}}
   {{- $hasWork := false }}
   {{- range $.Params.timeline }}{{ if eq .kind "work" }}{{ $hasWork = true }}{{ end }}{{ end }}
+  {{- /* Where the degree line came from. The JIIT batch list supplies it on most rows,
+         so "education from public profiles" is only true when a profile read it. */ -}}
+  {{- $eduFromProfile := false }}
+  {{- range $.Params.timeline }}{{ if and (eq .kind "education") (or (eq .source "profile") (eq .source "profile-experience")) }}{{ $eduFromProfile = true }}{{ end }}{{ end }}
   {{- if $job }}
     {{- $long := printf "%s studied %s at %s, graduating in %s. %s." $.Params.name $branchText $campusName $batch $job }}
     {{- $short := printf "%s, %s %s, %s. %s." $.Params.name $cam.campus.label $batch $branchText $job }}
     {{- $bare := printf "%s, %s %s. %s." $.Params.name $cam.campus.label $batch $job }}
-    {{- $steady := " Career and education from public profiles." }}
+    {{- $steady := " Career from a public profile, degree from the batch list." }}
+    {{- if $eduFromProfile }}{{ $steady = " Career and education from public profiles." }}{{ end }}
     {{- if lt (strings.RuneCount $short) 120 }}{{ $short = printf "%s%s" $short $steady }}{{ end }}
     {{- if lt (strings.RuneCount $bare) 120 }}{{ $bare = printf "%s%s" $bare $steady }}{{ end }}
     {{- if le (strings.RuneCount $long) 160 }}{{ $pageDesc = $long }}
