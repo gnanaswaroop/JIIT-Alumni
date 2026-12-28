@@ -120,7 +120,7 @@ test('the profile header keeps the identity together and changes photo size at 6
   await expect(head.locator(':scope > .kicker')).toBeVisible();
   await expect(head.locator('.identity-row h1')).toBeVisible();
   await expect(head.locator(':scope > .meta-block .branch')).toBeVisible();
-  await expect(photo).toHaveCSS('width', '56px');
+  await expect(photo).toHaveCSS('width', '48px');
   await page.setViewportSize({ width: 641, height: 800 });
   await expect(photo).toHaveCSS('width', '76px');
 });
@@ -272,6 +272,79 @@ test('the updated stamp abbreviates the month and spells it out for a screen rea
     await expect(stamp.locator('time > .visually-hidden')).toHaveText(/^\d{1,2} [A-Z][a-z]{2,8} \d{4}, \d{1,2}:\d{2} [AP]M$/);
     await expect(stamp).toContainText('updated');
   }
+});
+
+// The identity block on a phone was tall enough that the career started 62 per cent down
+// the screen. It is tightened now, and the first career stop has to land on the first screen.
+test('the phone identity block leaves the career on the first screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/noida/2005/persons/anurag-banerjee/');
+  const career = await page.locator('.career-block').boundingBox();
+  expect(career.y).toBeLessThan(500);
+  const first = await page.locator('.career-stop').first().boundingBox();
+  expect(first.y + first.height).toBeLessThan(844);
+  // Nothing was dropped from the block to get there.
+  await expect(page.locator('.person-head .kicker')).toBeVisible();
+  await expect(page.locator('.identity-row h1')).toBeVisible();
+  await expect(page.locator('.meta-block .branch')).toBeVisible();
+  await expect(page.locator('.person-head .detail').first()).toBeVisible();
+  await expect(page.locator('.person-head .status')).toBeVisible();
+});
+
+// Crumbs, the footer link and the skip link are inline text, so their tap targets were only
+// as tall as a line. Each is at least 24px now.
+test('the crumbs, the footer link and the skip link are 24px tall', async ({ page }) => {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/noida/2005/persons/anurag-banerjee/');
+    for (const link of await page.locator('.crumbs a').all()) {
+      const box = await link.boundingBox();
+      expect(box.height).toBeGreaterThanOrEqual(24);
+    }
+    const foot = await page.locator('.foot-link').boundingBox();
+    expect(foot.height).toBeGreaterThanOrEqual(24);
+    await page.keyboard.press('Tab');
+    const skip = await page.evaluate(() => {
+      const el = document.activeElement;
+      const b = el.getBoundingClientRect();
+      return { h: Math.round(b.height), text: el.textContent.trim() };
+    });
+    expect(skip.text).toMatch(/skip/i);
+    expect(skip.h).toBeGreaterThanOrEqual(24);
+  }
+});
+
+// The Verified chip carried the same muted grey as the date beside it. It carries the
+// accent now, in both themes, so the status reads apart from the timestamp. Contrast was
+// measured in the pull request: 10.18 to 1 in light and 9.12 to 1 in dark.
+test('the verified chip carries the accent in both themes', async ({ page }) => {
+  await page.goto('/noida/2005/persons/anurag-banerjee/');
+  const chip = page.locator('.person-head .status');
+  await expect(chip).toHaveText(/Verified/);
+  const read = async () => page.evaluate(() => {
+    const el = document.querySelector('.person-head .status');
+    const date = document.querySelector('.person-head .detail.updated');
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+    const probe = document.createElement('span');
+    probe.style.color = accent;
+    document.body.appendChild(probe);
+    const accentRgb = getComputedStyle(probe).color;
+    probe.remove();
+    return {
+      chip: getComputedStyle(el).color,
+      accentRgb,
+      weight: getComputedStyle(el).fontWeight,
+      dateColor: getComputedStyle(date).color,
+    };
+  });
+  const light = await read();
+  expect(light.chip).toBe(light.accentRgb);
+  expect(light.chip).not.toBe(light.dateColor);
+  expect(Number(light.weight)).toBeGreaterThanOrEqual(600);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  const dark = await read();
+  expect(dark.chip).toBe(dark.accentRgb);
+  expect(dark.chip).not.toBe(light.chip);
 });
 
 // A browser behind India, so a date taken from the visitor's clock would fail.
