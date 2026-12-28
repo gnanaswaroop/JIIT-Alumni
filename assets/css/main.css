@@ -610,10 +610,8 @@ html.map-full-open .split-map { position: static; }
 /* The edit form opens from an anchor jump; keep it clear of the pinned bar. */
 .person-edit { scroll-margin-top: calc(var(--target-min) + var(--sp-16, 16px)); }
 .person-card .person-bar { background: var(--surface); }
-.person-actions { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; margin: 0.85rem 0 var(--sp-16, 16px); }
-.person-actions .plink { font-size: var(--fs-body); }
 .person-nav { display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; margin: 0; }
-.person-actions .share,
+.person-bar .share,
 .person-nav .nav-icon {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
   height: var(--target-min); min-height: var(--target-min); padding: 0 0.6rem; margin: 0;
@@ -622,20 +620,14 @@ html.map-full-open .split-map { position: static; }
   background: var(--surface); color: var(--ink-2);
   text-decoration: none; cursor: pointer; -webkit-appearance: none; appearance: none;
 }
-.person-actions a.share { text-decoration: none; }
-.person-actions .share:hover, .person-nav .nav-icon:hover { border-color: var(--ink-2); color: var(--ink); }
-.person-actions .share:focus-visible, .person-nav .nav-icon:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.person-bar a.share { text-decoration: none; }
+.person-bar .share:hover, .person-nav .nav-icon:hover { border-color: var(--ink-2); color: var(--ink); }
+.person-bar .share:focus-visible, .person-nav .nav-icon:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .person-nav .nav-icon { width: var(--target-min); padding: 0; font-size: 18px; }
 /* Icons drawn at the same weight inside the buttons: a 13px pencil in a 44px square read
    as a speck next to the 20px chevrons. */
-.person-actions .share-icon { width: 16px; height: 16px; }
+.person-bar .share-icon { width: 16px; height: 16px; }
 .person-nav .nav-icon.is-disabled { opacity: 0.45; cursor: not-allowed; border-style: dashed; }
-/* Below 400px the labels come off before the row breaks: five 44px buttons fit a 320
-   screen with room to spare, and every one keeps its name for a screen reader. */
-@media (max-width: 479px) {
-  .person-actions .share { width: var(--target-min); padding: 0; }
-  .person-actions .share > span { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
-}
 .share { display: inline-flex; align-items: center; gap: 0.4rem; font: inherit; font-size: var(--fs-body); line-height: 1; padding: 0.45rem 0.75rem; min-height: 44px; font-weight: 600; border-radius: var(--r-md); border: 1px solid var(--control-line); background: var(--surface); color: var(--ink-2); cursor: pointer; text-decoration: none; }
 .share:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .share-icon { width: 13px; height: 13px; flex: none; }
