@@ -1780,6 +1780,7 @@ initFind(document);
         initFixInfo(body);
         initLightbox(body);
         JIIT.personNav(body);
+        JIIT.barName(body);
         var close = body.querySelector('[data-card-close]');
         if (close && close.focus) close.focus();
     }
@@ -2424,10 +2425,30 @@ document.addEventListener('keydown', function (event) {
     }
 });
 
+// The name of the person, shown under the bar once their identity block has scrolled
+// out of the way. The line is drawn under the bar rather than added to its row, so the
+// bar keeps its height and the list never shifts when it appears.
+JIIT.barName = function (root) {
+    var scope = root || document;
+    var label = scope.querySelector('[data-bar-name]');
+    var head = scope.querySelector('.person-head');
+    if (!label || !head || typeof IntersectionObserver !== 'function') return;
+    var bar = label.parentNode;
+    if (!bar || bar.getAttribute('data-name-ready')) return;
+    bar.setAttribute('data-name-ready', '1');
+    new IntersectionObserver(function (entries) {
+        var entry = entries[entries.length - 1];
+        // Only once it has gone off the top: still below the fold is not "scrolled past".
+        var gone = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+        bar.classList.toggle('is-name-visible', gone);
+    }, { threshold: 0 }).observe(head);
+};
+
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { JIIT.personNav(document); });
+    document.addEventListener('DOMContentLoaded', function () { JIIT.personNav(document); JIIT.barName(document); });
 } else {
     JIIT.personNav(document);
+    JIIT.barName(document);
 }
 
 // A profile opened from the list carries the list's filter with it, so Back lands on

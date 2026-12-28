@@ -556,13 +556,62 @@ html.map-full-open .split-map { position: static; }
 @media (max-width: 759px) { .card-close { width: var(--close-target); height: var(--close-target); } }
 .atlas-note { display: none; }
 .person-source { margin: var(--sp-12) 0 0; font-size: var(--fs-caption); color: var(--ink-3); }
-/* Everything that acts on this profile sits in one row: the LinkedIn link, Share,
-   Edit profile and the two steps between profiles. One height, one radius, one border
-   and one gap, so they read as a set rather than four pieces in three styles. */
-.person-actions { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; margin: 0.85rem 0 var(--sp-16, 16px); }
-.person-actions .plink { font-size: var(--fs-body); }
+/* The two controls that act on the person, the LinkedIn link and Share, sit in one row
+   under the identity block: one height, one radius, one border and one gap, so they read
+   as a set rather than two pieces in two styles. */
+/* Back, Edit and the two steps between profiles live in one bar above the identity
+   block instead of inside the card. The bar is the same height on every profile and it
+   pins to the top while a long career list scrolls under it, so the controls are in the
+   same place whether a person has three stops or thirteen. LinkedIn and Share stay with
+   the identity block, since they act on the person rather than on the list. */
+.person-bar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; flex-wrap: nowrap; align-items: center; gap: 4px;
+  margin: 0 0 var(--sp-12);
+  padding: var(--sp-8) 0;
+  background: var(--page);
+  border-bottom: 1px solid var(--hairline);
+}
+/* Every control in the bar is icon-only, with its label kept for screen readers and a
+   title on the two that a glyph alone could leave a reader guessing about. */
+.person-bar .linkedin > span,
+.person-bar button.share > span,
+.person-bar .editprofile > span {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+/* Nothing in the bar shrinks: every control keeps its full tap target at 390. */
+.person-bar > * { flex: none; }
+.person-bar .linkedin,
+.person-bar button.share { width: var(--target-min); padding: 0; justify-content: center; }
+.person-bar .share.editprofile { width: var(--target-min); padding: 0; justify-content: center; }
+/* Still in flow, but positioned, so the 3px tap-target inset the close button grows
+   with ::after stays on the button instead of covering the rest of the bar. */
+.person-bar .card-close { position: relative; top: auto; right: auto; width: var(--target-min); height: var(--target-min); }
+/* The name of the person, drawn under the bar once their identity block has scrolled
+   away, so a reader deep in a long career list still knows whose list it is. It is
+   absolute rather than a second row, so the bar keeps its height and nothing jumps
+   under the finger when it appears. A long name is cut with an ellipsis, never wrapped. */
+.person-bar-name {
+  position: absolute; left: 0; right: 0; top: 100%;
+  display: none;
+  padding: var(--sp-6) 0;
+  background: var(--page);
+  border-bottom: 1px solid var(--hairline);
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.person-bar.is-name-visible .person-bar-name { display: block; }
+.person-card .person-bar-name { background: var(--surface); }
+/* The steps and the way out sit at the other end, set off from the person's own controls. */
+.person-bar .person-nav { margin-left: auto; padding-left: var(--sp-8); border-left: 1px solid var(--hairline); }
+.person-bar .share { min-height: var(--target-min); }
+/* The edit form opens from an anchor jump; keep it clear of the pinned bar. */
+.person-edit { scroll-margin-top: calc(var(--target-min) + var(--sp-16, 16px)); }
+.person-card .person-bar { background: var(--surface); }
 .person-nav { display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; margin: 0; }
-.person-actions .share,
+.person-bar .share,
 .person-nav .nav-icon {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
   height: var(--target-min); min-height: var(--target-min); padding: 0 0.6rem; margin: 0;
@@ -571,20 +620,14 @@ html.map-full-open .split-map { position: static; }
   background: var(--surface); color: var(--ink-2);
   text-decoration: none; cursor: pointer; -webkit-appearance: none; appearance: none;
 }
-.person-actions a.share { text-decoration: none; }
-.person-actions .share:hover, .person-nav .nav-icon:hover { border-color: var(--ink-2); color: var(--ink); }
-.person-actions .share:focus-visible, .person-nav .nav-icon:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.person-bar a.share { text-decoration: none; }
+.person-bar .share:hover, .person-nav .nav-icon:hover { border-color: var(--ink-2); color: var(--ink); }
+.person-bar .share:focus-visible, .person-nav .nav-icon:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .person-nav .nav-icon { width: var(--target-min); padding: 0; font-size: 18px; }
 /* Icons drawn at the same weight inside the buttons: a 13px pencil in a 44px square read
    as a speck next to the 20px chevrons. */
-.person-actions .share-icon { width: 16px; height: 16px; }
+.person-bar .share-icon { width: 16px; height: 16px; }
 .person-nav .nav-icon.is-disabled { opacity: 0.45; cursor: not-allowed; border-style: dashed; }
-/* Below 400px the labels come off before the row breaks: five 44px buttons fit a 320
-   screen with room to spare, and every one keeps its name for a screen reader. */
-@media (max-width: 479px) {
-  .person-actions .share { width: var(--target-min); padding: 0; }
-  .person-actions .share > span { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
-}
 .share { display: inline-flex; align-items: center; gap: 0.4rem; font: inherit; font-size: var(--fs-body); line-height: 1; padding: 0.45rem 0.75rem; min-height: 44px; font-weight: 600; border-radius: var(--r-md); border: 1px solid var(--control-line); background: var(--surface); color: var(--ink-2); cursor: pointer; text-decoration: none; }
 .share:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .share-icon { width: 13px; height: 13px; flex: none; }
@@ -640,9 +683,11 @@ html.lightbox-open { overflow: hidden; }
 }
 @keyframes lightbox-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes lightbox-pop { from { transform: scale(0.96); } to { transform: none; } }
-.person-card { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-start; justify-content: center; padding: var(--sp-28) var(--sp-16); overflow: auto; background: var(--scrim); }
+/* The gap above the panel is the panel's own margin rather than padding on the scroll
+   box, so the profile's bar pins to the top of the card and nothing shows above it. */
+.person-card { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-start; justify-content: center; padding: 0 var(--sp-16); overflow: auto; background: var(--scrim); }
 .person-card[hidden] { display: none; }
-.person-card-panel { position: relative; width: 100%; max-width: 760px; margin: auto; background: var(--surface); color: var(--ink); border: 1px solid var(--hairline); border-radius: var(--r-lg); box-shadow: var(--shadow-card); padding: var(--sp-24) var(--sp-28) var(--sp-20); }
+.person-card-panel { position: relative; width: 100%; max-width: 760px; margin: var(--sp-28) auto; background: var(--surface); color: var(--ink); border: 1px solid var(--hairline); border-radius: var(--r-lg); box-shadow: var(--shadow-card); padding: var(--sp-24) var(--sp-28) var(--sp-20); }
 .person-card-body .person { max-width: none; }
 .card-loading { margin: var(--sp-40) 0; text-align: center; color: var(--ink-3); }
 html.card-open, html.card-open body { overflow: hidden; }
@@ -702,10 +747,9 @@ html.card-open, html.card-open body { overflow: hidden; }
   .person-photo-wrap.is-verified::after { width: 12px; height: 12px; right: -3px; bottom: -3px; }
   .career-stop { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); padding: var(--sp-12) var(--sp-16); }
   .person-card { padding: 0; }
-  .person-card-panel { border: 0; border-radius: 0; min-height: 100%; padding: var(--sp-12) var(--sp-12) var(--sp-16); }
-  /* A phone card is taller than the screen, so the way out leaves the panel and
-     stays in the corner of the screen while the card scrolls under it. */
-  .person-card .card-close { position: fixed; top: var(--sp-10); right: var(--sp-10); z-index: 3; }
+  .person-card-panel { border: 0; border-radius: 0; min-height: 100%; margin: 0; padding: var(--sp-12) var(--sp-12) var(--sp-16); }
+  /* A phone card is taller than the screen, so the bar pins to the top of the card and
+     the profile scrolls under it, the same way it does on the page. */
 }
 
 /* Stats. */

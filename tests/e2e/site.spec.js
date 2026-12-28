@@ -125,6 +125,91 @@ test('the profile header keeps the identity together and changes photo size at 6
   await expect(photo).toHaveCSS('width', '76px');
 });
 
+// The controls that act on a profile used to sit inside the card, after the identity
+// block, so a long career list pushed them down and a reader had to scroll back up to
+// reach them. They now live in one bar above the identity block that pins to the top.
+test('the profile navigation holds one place on a long profile and a short one', async ({ page }) => {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 820 });
+    const tops = [];
+    for (const slug of ['anurag-banerjee', 'gourav-agarwal']) {
+      await page.goto(`/noida/2005/persons/${slug}/`);
+      const bar = page.locator('.person-bar');
+      await expect(bar).toBeVisible();
+      // Back, Edit and the two steps between profiles are in the bar.
+      await expect(bar.locator('[data-card-close]')).toBeVisible();
+      await expect(bar.locator('.editprofile')).toBeVisible();
+      await expect(bar.locator('[data-nav-prev], [data-nav-prev-disabled]')).toHaveCount(1);
+      await expect(bar.locator('[data-nav-next], [data-nav-next-disabled]')).toHaveCount(1);
+      // LinkedIn and Share act on the person, so they sit with Edit profile in the bar.
+      await expect(bar.locator('[data-share]')).toBeVisible();
+      await expect(bar.locator('.linkedin')).toBeVisible();
+      // The bar sits above the identity block and does not cover it.
+      const barBox = await bar.boundingBox();
+      const headBox = await page.locator('.person-head').boundingBox();
+      expect(barBox.y + barBox.height).toBeLessThanOrEqual(headBox.y + 1);
+      // It is opaque, so a career entry cannot show through it once it pins.
+      const alpha = await bar.evaluate((el) => {
+        const bg = getComputedStyle(el).backgroundColor;
+        const m = bg.match(/rgba?\(([^)]+)\)/);
+        return m ? (m[1].split(',')[3] === undefined ? 1 : Number(m[1].split(',')[3])) : 0;
+      });
+      expect(alpha).toBe(1);
+      tops.push(Math.round(barBox.y));
+      // It stays where it is while the career list scrolls under it.
+      await page.evaluate(() => window.scrollTo(0, 900));
+      await expect.poll(async () => Math.round((await bar.boundingBox()).y)).toBe(0);
+      await expect(bar.locator('[data-nav-next], [data-nav-next-disabled]')).toBeInViewport();
+      await page.evaluate(() => window.scrollTo(0, 0));
+    }
+    // The same y on a thirteen-stop profile and a short one, so the reader can click the
+    // same place twice.
+    expect(Math.abs(tops[0] - tops[1])).toBeLessThanOrEqual(1);
+  }
+});
+
+test('the profile card keeps the navigation in reach while its list scrolls', async ({ page }) => {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto('/noida/2005/');
+    await page.locator('#list .person-link').first().click();
+    const card = page.locator('#person-card');
+    await expect(card).toBeVisible();
+    const bar = card.locator('.person-bar');
+    await expect(bar.locator('.editprofile')).toBeVisible();
+    await card.evaluate((el) => { el.scrollTop = 600; });
+    // The bar pins to the top of the card, with nothing of the profile showing above it.
+    await expect.poll(async () => Math.round((await bar.boundingBox()).y)).toBe(0);
+    await expect(bar.locator('.editprofile')).toBeInViewport();
+    await expect(card.locator('[data-card-close]')).toBeInViewport();
+    await page.keyboard.press('Escape');
+  }
+});
+
+// The bar names the person once their identity block has scrolled away, so a reader deep
+// in a long career list knows whose list it is without scrolling back up.
+test('the bar names the person once the identity block has scrolled away', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto('/noida/2005/persons/anurag-banerjee/');
+  const bar = page.locator('.person-bar');
+  const name = bar.locator('.person-bar-name');
+  await expect(name).toBeHidden();
+  const restHeight = await bar.evaluate((el) => Math.round(el.getBoundingClientRect().height));
+  await page.evaluate(() => window.scrollTo(0, 700));
+  await expect(name).toBeVisible();
+  await expect(name).toHaveText('Anurag Banerjee');
+  // The line is drawn under the bar, so the bar keeps its height and nothing jumps
+  // under the reader while the list scrolls.
+  expect(await bar.evaluate((el) => Math.round(el.getBoundingClientRect().height))).toBe(restHeight);
+  await expect.poll(async () => Math.round((await bar.boundingBox()).y)).toBe(0);
+  // A long name is cut with an ellipsis rather than wrapped or shrunk.
+  await expect(name).toHaveCSS('text-overflow', 'ellipsis');
+  await expect(name).toHaveCSS('white-space', 'nowrap');
+  // Coming back to the top puts it away again.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(name).toBeHidden();
+});
+
 // A browser behind India, so a date taken from the visitor's clock would fail.
 test.describe('events', () => {
   test.use({ timezoneId: 'America/Los_Angeles' });
@@ -354,7 +439,7 @@ for (const width of [1440, 360]) {
     const m = await form.evaluate((el) => {
       const box = (n) => n.getBoundingClientRect();
       const f = box(el);
-      const others = [...document.querySelectorAll('.person-head, .person-actions, .career, h1, .crumbs')]
+      const others = [...document.querySelectorAll('.person-head, .person-bar, .career, h1, .crumbs')]
         .filter((n) => n.offsetParent !== null).map(box);
       const hits = others.filter((b) => b.width > 0 && !(f.bottom <= b.top + 1 || f.top >= b.bottom - 1 ||
         f.right <= b.left + 1 || f.left >= b.right - 1));
