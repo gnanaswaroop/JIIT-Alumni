@@ -15963,7 +15963,7 @@
     "name": "Rohit Rawat",
     "name_note": "",
     "name_inferred": false,
-    "role": "Staff Software Development Engineer in Test",
+    "role": "Principal Software Development Engineer in Test",
     "company": "Ancestry",
     "location": "Lehi, Utah, United States",
     "branch": "Information Technology",
@@ -15976,7 +15976,7 @@
     "lng": -111.8508,
     "region_pin": false,
     "no_profile": false,
-    "caveat": "The profile link on record was a different man: it shows a DIT University degree from 2001 to 2005 and a University of Texas at Dallas master's, not Jaypee. That link has been cleared. What is left is the 2005 batch record and a public copy of a profile under this name, which gives a Jaypee B.Tech from 2001 to 2005, Staff Software Development Engineer in Test at Ancestry from March 2018, and Lehi, Utah. Until 26 December 2026 no profile URL was published here, so the row rested on the name, the batch and that copy. The profile link was added on 26 December 2026 from a correction submitted for this row and confirmed by the list's owner the same day. That profile labels its campus as the Waknaghat Jaypee university rather than JIIT Noida; the owner ruled that the two are the same institution for this purpose, so the difference is recorded here and is not treated as a mismatch. The branch is from JIIT's own list of the 2001-2005 batch, which puts them under Information Technology.",
+    "caveat": "The profile link on record was a different man: it shows a DIT University degree from 2001 to 2005 and a University of Texas at Dallas master's, not Jaypee. That link has been cleared. What is left is the 2005 batch record and a public copy of a profile under this name, which gives a Jaypee B.Tech from 2001 to 2005, Staff Software Development Engineer in Test at Ancestry from March 2018, and Lehi, Utah. Until 26 December 2026 no profile URL was published here, so the row rested on the name, the batch and that copy. The profile link was added on 26 December 2026 from a correction submitted for this row and confirmed by the list's owner the same day. That profile labels its campus as the Waknaghat Jaypee university rather than JIIT Noida; the owner ruled that the two are the same institution for this purpose, so the difference is recorded here and is not treated as a mismatch. The branch is from JIIT's own list of the 2001-2005 batch, which puts them under Information Technology. Read from that profile through Bridgly on 28 December 2026: Principal Software Development Engineer in Test at Ancestry since March 2023, in Lehi, Utah, with eleven dated positions back to July 2005 and the Jaypee B.Tech in Information Technology from 2001 to 2005. Some of the older positions overlap in the profile (NIIT Technologies 2006 to 2010 alongside British Airways 2008 to 2009, and ING Vysya Life Insurance in 2006), and they are recorded as the profile shows them.",
     "sources": [
       {
         "label": "Batch record",
@@ -15997,21 +15997,112 @@
     ],
     "branch_label": "Information Technology",
     "branch_group": "Information Technology",
-    "career_status": "record",
-    "current": null,
+    "career_status": "confirmed",
+    "current": {
+      "co": "Ancestry",
+      "from": "2023-03"
+    },
     "timeline": [
+      {
+        "kind": "work",
+        "co": "Ancestry",
+        "qual": "Principal Software Development Engineer in Test",
+        "field": "",
+        "from": "2023-03",
+        "to": "now"
+      },
+      {
+        "kind": "work",
+        "co": "Ancestry",
+        "qual": "Staff Software Development Engineer in Test",
+        "field": "",
+        "from": "2020-03",
+        "to": "2023-02"
+      },
+      {
+        "kind": "work",
+        "co": "Ancestry",
+        "qual": "Senior Software Development Engineer Test",
+        "field": "",
+        "from": "2018-03",
+        "to": "2020-02"
+      },
+      {
+        "kind": "work",
+        "co": "Kaiser Permanente",
+        "qual": "Software Development Engineer In Test",
+        "field": "",
+        "from": "2016-07",
+        "to": "2018-03"
+      },
+      {
+        "kind": "work",
+        "co": "American Express",
+        "qual": "Technical Test Lead",
+        "field": "",
+        "from": "2011-04",
+        "to": "2016-07"
+      },
+      {
+        "kind": "work",
+        "co": "Pitney Bowes Software",
+        "qual": "Senior QA Engineer",
+        "field": "",
+        "from": "2010-02",
+        "to": "2011-04"
+      },
+      {
+        "kind": "work",
+        "co": "NIIT-Technologies Ltd",
+        "qual": "Senior Test Engineer",
+        "field": "",
+        "from": "2009-02",
+        "to": "2010-01"
+      },
+      {
+        "kind": "work",
+        "co": "NIIT Technologies Limited",
+        "qual": "Sr. Test Engineer",
+        "field": "",
+        "from": "2006-05",
+        "to": "2010-01"
+      },
+      {
+        "kind": "work",
+        "co": "British Airways",
+        "qual": "Senior Test Engineer",
+        "field": "",
+        "from": "2008-07",
+        "to": "2009-02"
+      },
+      {
+        "kind": "work",
+        "co": "ING Vysya Life Insurance",
+        "qual": "Software Developer",
+        "field": "",
+        "from": "2006-05",
+        "to": "2006-11"
+      },
+      {
+        "kind": "work",
+        "co": "Interactive Education Ltd.",
+        "qual": "Developer",
+        "field": "",
+        "from": "2005-07",
+        "to": "2006-05"
+      },
       {
         "kind": "education",
         "co": "Jaypee Institute of Information Technology",
         "qual": "B.Tech",
-        "field": "",
+        "field": "Information Technology",
         "from": "2001",
         "to": "2005",
-        "source": "record",
+        "source": "profile",
         "closing": true
       }
     ],
-  "updated_at": "2026-12-22T15:00:53+05:30",
+  "updated_at": "2026-12-28T10:08:00+05:30",
   "status": "verified",
   "status_label": "Verified",
   "last_source": "LinkedIn profile"
