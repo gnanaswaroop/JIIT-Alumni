@@ -179,7 +179,7 @@ body { margin: 0; background: var(--page); color: var(--ink); font-family: var(-
 a { color: var(--accent); }
 a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .skip { position: absolute; left: -9999px; }
-.skip:focus { left: var(--sp-8); top: var(--sp-8); z-index: 80; background: var(--surface); padding: var(--sp-8) var(--sp-12); }
+.skip:focus { left: var(--sp-8); top: var(--sp-8); z-index: 80; background: var(--surface); padding: var(--sp-6) var(--sp-12); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 .muted { color: var(--ink-3); }
 
@@ -244,8 +244,13 @@ h1.display { font-size: var(--fs-hero); line-height: 1.12; }
 .no-js-note { display: none; }
 html:not(.js) .no-js-note { display: block; }
 .note { margin: var(--sp-6) 0 0; font-size: var(--fs-caption); line-height: 1.45; color: var(--ink-3); text-wrap: pretty; }
-.crumbs { margin: 0 0 var(--sp-16); font-size: var(--fs-caption); }
-.crumbs a { text-decoration: none; }
+/* Every crumb and the footer's link are inline text, so their tap target is only as tall
+   as the line. A little vertical padding takes them past the 24px minimum without moving
+   the words or the row's rhythm; the crumbs' own bottom margin comes down by the same
+   amount so the page below does not shift. */
+.crumbs { margin: 0 0 var(--sp-6); font-size: var(--fs-caption); }
+.crumbs a { display: inline-block; padding: var(--sp-4) 0; text-decoration: none; }
+.site-footer a { display: inline-block; padding: var(--sp-4) 0; }
 .crumbs [aria-current] { font-weight: 600; }
 .crumb-sep { margin: 0 var(--sp-10); color: var(--ink-3); }
 
@@ -545,6 +550,11 @@ html.map-full-open .split-map { position: static; }
 .person-head .branch { margin: 0 0 var(--sp-6); font-size: var(--fs-body); }
 .person-head .detail { font-size: var(--fs-body); }
 .person-head .detail.muted { font-size: var(--fs-body); }
+/* The status is the one thing in this line a reader should be able to trust at a glance, so
+   it carries the accent and a heavier weight instead of the muted grey it shared with the
+   date beside it. Both themes keep the accent above AA on the block's own background. */
+.person-head .status { font-weight: 600; color: var(--ink-3); }
+.person-head .status-verified { color: var(--accent); }
 .branch-label { display: inline-block; font-size: var(--fs-caption); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin-right: 0.35rem; }
 .branch-value { color: var(--ink-2); }
 .card-close { position: absolute; top: var(--sp-10); right: var(--sp-10); z-index: 2; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--r-round); border: 1px solid var(--control-line); background: var(--surface); color: var(--ink-2); font-size: var(--fs-small); line-height: 1; text-decoration: none; cursor: pointer; }
@@ -739,11 +749,17 @@ html.card-open, html.card-open body { overflow: hidden; }
 .career-stop:last-child { border-bottom: 0; }
 .career-stop::before, .career-stop::after { display: none; }
 @media (max-width: 640px) {
-  .person-head { --profile-photo-size: 56px; --profile-photo-radius: var(--r-photo-narrow); padding: var(--sp-16) var(--sp-16); }
-  .person-head .kicker { min-height: 24px; }
-  .identity-row { gap: var(--sp-12); margin-bottom: var(--sp-12); }
+  /* The identity block is tightened so the career starts higher: the photo is smaller,
+     the gaps between the parts are one step down, and the meta lines sit closer. Nothing
+     in the block is dropped and no line is cut. */
+  .person-head { --profile-photo-size: 48px; --profile-photo-radius: var(--r-photo-narrow); padding: var(--sp-12) var(--sp-16); }
+  .person-head .kicker { min-height: 0; margin-bottom: var(--sp-8); }
+  .identity-row { gap: var(--sp-10); margin-bottom: var(--sp-8); }
   .identity-row h1 { font-size: var(--fs-name-narrow); line-height: 1.1; }
-  .meta-block { padding-top: var(--sp-12); }
+  .person-head .detail { line-height: 1.4; }
+  .meta-block { padding-top: var(--sp-8); }
+  .career-block { margin-top: var(--sp-16); }
+  .crumbs { margin-bottom: var(--sp-8); }
   .person-photo-wrap.is-verified::after { width: 12px; height: 12px; right: -3px; bottom: -3px; }
   .career-stop { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); padding: var(--sp-12) var(--sp-16); }
   .person-card { padding: 0; }
