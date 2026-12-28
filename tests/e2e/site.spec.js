@@ -141,8 +141,9 @@ test('the profile navigation holds one place on a long profile and a short one',
       await expect(bar.locator('.editprofile')).toBeVisible();
       await expect(bar.locator('[data-nav-prev], [data-nav-prev-disabled]')).toHaveCount(1);
       await expect(bar.locator('[data-nav-next], [data-nav-next-disabled]')).toHaveCount(1);
-      // LinkedIn and Share act on the person, so they stay with the identity block.
-      await expect(page.locator('.person-actions [data-share]')).toBeVisible();
+      // LinkedIn and Share act on the person, so they sit with Edit profile in the bar.
+      await expect(bar.locator('[data-share]')).toBeVisible();
+      await expect(bar.locator('.linkedin')).toBeVisible();
       // The bar sits above the identity block and does not cover it.
       const barBox = await bar.boundingBox();
       const headBox = await page.locator('.person-head').boundingBox();
@@ -414,7 +415,7 @@ for (const width of [1440, 360]) {
     const m = await form.evaluate((el) => {
       const box = (n) => n.getBoundingClientRect();
       const f = box(el);
-      const others = [...document.querySelectorAll('.person-head, .person-actions, .career, h1, .crumbs')]
+      const others = [...document.querySelectorAll('.person-head, .person-bar, .career, h1, .crumbs')]
         .filter((n) => n.offsetParent !== null).map(box);
       const hits = others.filter((b) => b.width > 0 && !(f.bottom <= b.top + 1 || f.top >= b.bottom - 1 ||
         f.right <= b.left + 1 || f.left >= b.right - 1));

@@ -33,8 +33,13 @@
 {{ if and (ge $idx 0) (lt $idx (sub (len $people) 1)) }}{{ $nextPerson = index $people (add $idx 1) }}{{ end }}
 {{ $prevPerson := "" }}
 {{ if gt $idx 0 }}{{ $prevPerson = index $people (sub $idx 1) }}{{ end }}
+{{ $role := $p.role }}{{ $company := $p.company }}{{ if or (hasPrefix $role "Not stated") (hasPrefix $role "Not shown") (hasPrefix $role "Not named") }}{{ $role = "" }}{{ end }}{{ if or (hasPrefix $company "Not stated") (hasPrefix $company "Not shown") (hasPrefix $company "Not named") }}{{ $company = "" }}{{ end }}{{ $location := $p.location }}{{ if or (hasPrefix $location "Not stated") (hasPrefix $location "Not shown") (hasPrefix $location "Not named") }}{{ $location = "" }}{{ end }}
 <article class="person">
   <div class="person-bar" role="group" aria-label="Profile navigation">
+    {{/* The two controls that act on this person, then Edit profile: all of them act on this row,
+         while the steps at the other end move between rows. */}}
+    {{ if $p.profile_url }}{{ partial "linkedin.html" (dict "url" $p.profile_url) }}{{ end }}
+    <button type="button" class="share" aria-label="Share this profile" data-share data-share-url="{{ .Permalink }}" data-share-title="{{ $p.name }} · {{ $b.meta.title }}" data-share-text="{{ $p.name }}{{ with $role }} · {{ . }}{{ end }}{{ with $company }} · {{ . }}{{ end }}{{ with $location }} · {{ . }}{{ end }}"><svg class="share-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="3.6" r="2.1"/><circle cx="4" cy="8" r="2.1"/><circle cx="12" cy="12.4" r="2.1"/><path d="M5.9 6.9 10.1 4.6M5.9 9.1l4.2 2.3"/></g></svg><span>Share</span></button>
     {{/* The edit form below opens here, with the LinkedIn profile field first. */}}
     <a class="share editprofile" href="?edit=1#person-edit"><svg class="share-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#icon-edit"/></svg><span>Edit profile</span></a>
     {{/* Moving between profiles without going back to the list every time. Back returns
@@ -65,7 +70,7 @@
         <span class="branch-value">{{ with $p.course_label }}{{ . }} · {{ end }}{{ with $p.branch_group }}{{ partial "branch-label.html" . }}{{ else }}<span class="muted">not recorded</span>{{ end }}</span>
         
       </p>
-      {{ $role := $p.role }}{{ $company := $p.company }}{{ if or (hasPrefix $role "Not stated") (hasPrefix $role "Not shown") (hasPrefix $role "Not named") }}{{ $role = "" }}{{ end }}{{ if or (hasPrefix $company "Not stated") (hasPrefix $company "Not shown") (hasPrefix $company "Not named") }}{{ $company = "" }}{{ end }}{{ $location := $p.location }}{{ if or (hasPrefix $location "Not stated") (hasPrefix $location "Not shown") (hasPrefix $location "Not named") }}{{ $location = "" }}{{ end }}{{/* Role and company sit on their own lines. A dot between them was fine on a
+{{/* Role and company sit on their own lines. A dot between them was fine on a
          wide screen, but on a phone it landed at the end of a line and read as a
          full stop, so the company looked like a new sentence. */}}
       {{ if and $role $company }}<p class="detail">{{ $role }}</p>
@@ -79,13 +84,6 @@
   {{/* This page draws the edit icon, and the sprite that defines it was only
        loaded for the layouts that draw rows, so the pencil came out blank. */}}
   {{ partial "icon-sprite.html" . }}
-  {{/* LinkedIn and Share act on this person rather than on the list, so they stay here with
-       the identity block, in one row that shares a height, a radius and a gap. Back, Edit and
-       the steps between profiles are in the bar above, where they never move. */}}
-  <div class="person-actions" role="group" aria-label="Profile actions">
-    {{ if $p.profile_url }}{{ partial "linkedin.html" (dict "url" $p.profile_url) }}{{ end }}
-    <button type="button" class="share" data-share data-share-url="{{ .Permalink }}" data-share-title="{{ $p.name }} · {{ $b.meta.title }}" data-share-text="{{ $p.name }}{{ with $role }} · {{ . }}{{ end }}{{ with $company }} · {{ . }}{{ end }}{{ with $location }} · {{ . }}{{ end }}"><svg class="share-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="3.6" r="2.1"/><circle cx="4" cy="8" r="2.1"/><circle cx="12" cy="12.4" r="2.1"/><path d="M5.9 6.9 10.1 4.6M5.9 9.1l4.2 2.3"/></g></svg><span>Share</span></button>
-  </div>
   {{/* The directory's Edit link arrives here with ?edit=1, and the fields open on that.
        The values are the ones the page shows, so the form starts from what it says. */}}
   <section class="person-edit" id="person-edit" hidden
