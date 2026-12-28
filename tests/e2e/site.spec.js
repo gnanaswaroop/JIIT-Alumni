@@ -195,6 +195,12 @@ test('the bar names the person once the identity block has scrolled away', async
   const name = bar.locator('.person-bar-name');
   await expect(name).toBeHidden();
   const restHeight = await bar.evaluate((el) => Math.round(el.getBoundingClientRect().height));
+  // The name line leaving the screen is enough: the bar is not empty through the first
+  // screenful of scrolling while the rest of the identity block is still in view.
+  await page.evaluate(() => window.scrollTo(0, 320));
+  await expect(name).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(name).toBeHidden();
   await page.evaluate(() => window.scrollTo(0, 700));
   await expect(name).toBeVisible();
   await expect(name).toHaveText('Anurag Banerjee');
