@@ -1,0 +1,6 @@
+{{- /* The two- or three-letter form of a branch group, wherever the full name would take
+       more room than it earns: the phone identity block and the phone list row. The group
+       value stays the key, as it does for the label. A group with no code here keeps its
+       full name rather than being given one. */ -}}
+{{- $codes := site.Data.shared.branch_codes | default dict -}}
+{{- return (index $codes . | default "") -}}

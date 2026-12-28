@@ -70,7 +70,7 @@
     </div>
     <div class="meta-block">
       <p class="branch"><span class="branch-label">Branch</span>
-        <span class="branch-value">{{ with $p.course_label }}{{ . }} · {{ end }}{{ with $p.branch_group }}{{ partial "branch-label.html" . }}{{ else }}<span class="muted">not recorded</span>{{ end }}</span>
+        <span class="branch-value">{{ with $p.course_label }}{{ . }} · {{ end }}{{ with $p.branch_group }}{{ $full := partial "branch-label.html" . }}{{ $code := partial "branch-code.html" . }}{{ if $code }}<abbr title="{{ $full }}">{{ $code }}</abbr>{{ else }}{{ $full }}{{ end }}{{ else }}<span class="muted">not recorded</span>{{ end }}</span>
         
       </p>
 {{/* Role and company sit on their own lines. A dot between them was fine on a
