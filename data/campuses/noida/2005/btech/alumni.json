@@ -15097,22 +15097,22 @@
     "name": "Rajeev Ranjan",
     "name_note": "JIIT's own alumni network records them as B.Tech at Jaypee Institute of Information Technology, Noida, 2001 - 2005.",
     "name_inferred": false,
-    "role": "Product Owner and Architect",
-    "company": "SAP Labs India",
-    "location": "Bangalore, India",
+    "role": "Product Manager - CX Preferred Success",
+    "company": "SAP",
+    "location": "West Chester, Pennsylvania, United States",
     "branch": "Electronics and Communication",
     "branch_manual": "",
     "branch_source": "institution",
     "branch_label": "Electronics and Communication",
     "branch_group": "Electronics and Electrical",
     "profile_url": "https://www.linkedin.com/in/rajranjan/",
-    "photo_url": "",
-    "photo_source": "profile-link",
+    "photo_url": "/photos/a0wdl2d50x.jpg",
+    "photo_source": "licdn",
     "lat": 12.9629,
     "lng": 77.5775,
     "region_pin": false,
     "no_profile": false,
-    "caveat": "Institution-side record: the batch comes from JIIT's alumni network card, not from a profile. The branch is from JIIT's own list of the 2001-2005 batch, which puts them under Electronics and Communication. The LinkedIn profile on the row was confirmed as theirs by a classmate on 25 December 2026.",
+    "caveat": "Institution-side record: the batch comes from JIIT's alumni network card, not from a profile. The branch is from JIIT's own list of the 2001-2005 batch, which puts them under Electronics and Communication. The LinkedIn profile on the row was confirmed as theirs by a classmate on 25 December 2026. Read from their own public LinkedIn profile through Bridgly on 28 December 2026: Product Manager - CX Preferred Success at SAP since June 2023, in West Chester, Pennsylvania, and every dated position back to February 2005, which starts at HCL Technology rather than the SAP Labs India line the placement record carried. The profile's education section gives the Jaypee B-Tech in Electronics and Communication Engineering from 2001 to 2005. The photo is the one that profile serves to a signed-out visitor, downloaded on 28 December 2026 at 800 by 800 with its metadata stripped.",
     "sources": [
       {
         "label": "JIIT alumni network card",
@@ -15123,32 +15123,99 @@
         "url": null
       }
     ],
-    "career_status": "record",
-    "current": null,
+    "career_status": "confirmed",
+    "current": {
+      "co": "SAP",
+      "from": "2023-06"
+    },
     "timeline": [
       {
-        "kind": "record",
-        "co": "SAP Labs India",
-        "qual": "",
+        "kind": "work",
+        "co": "SAP",
+        "qual": "Product Manager - CX Preferred Success",
         "field": "",
-        "from": "",
-        "to": ""
+        "from": "2023-06",
+        "to": "now"
+      },
+      {
+        "kind": "work",
+        "co": "SAP",
+        "qual": "SAP Preferred Success, Functional Specialist",
+        "field": "",
+        "from": "2019-04",
+        "to": "2023-07"
+      },
+      {
+        "kind": "work",
+        "co": "SAP Labs India",
+        "qual": "Development Manager, Architect, Product Owner",
+        "field": "",
+        "from": "2018-04",
+        "to": "2019-04"
+      },
+      {
+        "kind": "work",
+        "co": "SAP Labs India",
+        "qual": "Development Architect, Product Owner",
+        "field": "",
+        "from": "2014-04",
+        "to": "2018-03"
+      },
+      {
+        "kind": "work",
+        "co": "SAP Labs India",
+        "qual": "Associate Architect",
+        "field": "",
+        "from": "2012-04",
+        "to": "2014-03"
+      },
+      {
+        "kind": "work",
+        "co": "SAP Labs India",
+        "qual": "Principal Software Engineer",
+        "field": "",
+        "from": "2010-04",
+        "to": "2012-03"
+      },
+      {
+        "kind": "work",
+        "co": "SAP Labs India",
+        "qual": "Senior Software Engineer",
+        "field": "",
+        "from": "2008-04",
+        "to": "2010-03"
+      },
+      {
+        "kind": "work",
+        "co": "SAP Labs India",
+        "qual": "Development Specialist",
+        "field": "",
+        "from": "2007-02",
+        "to": "2008-03"
+      },
+      {
+        "kind": "work",
+        "co": "HCL Technology",
+        "qual": "SAP Netweaver Consultant",
+        "field": "",
+        "from": "2005-02",
+        "to": "2006-08"
       },
       {
         "kind": "education",
         "co": "Jaypee Institute of Information Technology",
         "qual": "B.Tech",
-        "field": "",
+        "field": "Electronics and Communication Engineering",
         "from": "2001",
         "to": "2005",
-        "source": "record",
+        "source": "profile",
         "closing": true
       }
     ],
-  "updated_at": "2026-12-22T15:00:53+05:30",
+  "updated_at": "2026-12-28T10:08:00+05:30",
   "status": "verified",
   "status_label": "Verified",
-  "last_source": "JIIT's list of the 2001-2005 batch, name and branch (official record)"
+  "last_source": "LinkedIn profile"
  },
   {
     "id": "9omjyx7qef",
