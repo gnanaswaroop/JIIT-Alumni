@@ -39,9 +39,9 @@
     {{/* The two controls that act on this person, then Edit profile: all of them act on this row,
          while the steps at the other end move between rows. */}}
     {{ if $p.profile_url }}{{ partial "linkedin.html" (dict "url" $p.profile_url) }}{{ end }}
-    <button type="button" class="share" aria-label="Share this profile" data-share data-share-url="{{ .Permalink }}" data-share-title="{{ $p.name }} · {{ $b.meta.title }}" data-share-text="{{ $p.name }}{{ with $role }} · {{ . }}{{ end }}{{ with $company }} · {{ . }}{{ end }}{{ with $location }} · {{ . }}{{ end }}"><svg class="share-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="3.6" r="2.1"/><circle cx="4" cy="8" r="2.1"/><circle cx="12" cy="12.4" r="2.1"/><path d="M5.9 6.9 10.1 4.6M5.9 9.1l4.2 2.3"/></g></svg><span>Share</span></button>
+    <button type="button" class="share" aria-label="Share this profile" title="Share this profile" data-share data-share-url="{{ .Permalink }}" data-share-title="{{ $p.name }} · {{ $b.meta.title }}" data-share-text="{{ $p.name }}{{ with $role }} · {{ . }}{{ end }}{{ with $company }} · {{ . }}{{ end }}{{ with $location }} · {{ . }}{{ end }}"><svg class="share-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="3.6" r="2.1"/><circle cx="4" cy="8" r="2.1"/><circle cx="12" cy="12.4" r="2.1"/><path d="M5.9 6.9 10.1 4.6M5.9 9.1l4.2 2.3"/></g></svg><span>Share</span></button>
     {{/* The edit form below opens here, with the LinkedIn profile field first. */}}
-    <a class="share editprofile" href="?edit=1#person-edit"><svg class="share-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#icon-edit"/></svg><span>Edit profile</span></a>
+    <a class="share editprofile" href="?edit=1#person-edit" aria-label="Edit this profile" title="Edit this profile"><svg class="share-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#icon-edit"/></svg><span>Edit profile</span></a>
     {{/* Moving between profiles without going back to the list every time. Back returns
          to the list at this row, filters and all; the steps move in the order the list
          shows, and follow the reader's history when they came from another profile. */}}
