@@ -3777,7 +3777,7 @@
   {
     "id": "wntpedmhdr",
     "name": "Anupam Rastogi",
-    "name_note": "Their education entry shows a Jaypee B.Tech in Electronics and Communication with no years visible in the public record, plus a PGDMIT from IMT Ghaziabad in 2014-15. No public source shows those years, so the batch cannot be confirmed from the profile; they are on JIIT's 2005 placement list for this batch, which is why they are counted here. The surname is completed from that same placement page, which lists Anupam Rastogi in Electronics and Communication, shortlisted with Quark, and from their own profile address, which reads rastogianupam.",
+    "name_note": "Their profile shows a Jaypee B.Tech in Electronics and Communication, 2001-2005, plus a PGDMIT from IMT Ghaziabad in 2014-15. The degree years match the 2005 batch, and JIIT's 2005 placement list carries them in Electronics and Communication, which is why they are counted here; the profile files the Jaypee degree under LinkedIn's Jaypee University of Information Technology page rather than the JIIT Noida one. The surname is completed from that same placement page, which lists Anupam Rastogi in Electronics and Communication, shortlisted with Quark, and from their own profile address, which reads rastogianupam.",
     "name_inferred": true,
     "role": "Director of Product Management",
     "company": "Tavant",
@@ -3813,18 +3813,10 @@
       {
         "kind": "work",
         "co": "Tavant",
-        "qual": "Director of Product Management",
-        "field": "",
-        "from": "2024-01",
-        "to": "2024-11"
-      },
-      {
-        "kind": "work",
-        "co": "Tavant",
-        "qual": "Associate Director - Product & Innovation",
+        "qual": "Associate Director - Product",
         "field": "",
         "from": "2021-07",
-        "to": "2023-12"
+        "to": "2024-11"
       },
       {
         "kind": "work",
@@ -3845,7 +3837,7 @@
       {
         "kind": "work",
         "co": "DXC Technology",
-        "qual": "Engineering",
+        "qual": "Technical Architect",
         "field": "",
         "from": "2010-05",
         "to": "2016-10"
@@ -3894,10 +3886,10 @@
         "closing": true
       }
     ],
-  "updated_at": "2026-12-21T19:54:04+05:30",
+  "updated_at": "2026-12-28T11:04:00+05:30",
   "status": "verified",
   "status_label": "Verified",
-  "last_source": ""
+  "last_source": "LinkedIn profile"
  },
   {
     "id": "cd0as5c21l",
