@@ -26,6 +26,10 @@
     {{ partial "atlas.html" $summary }}
     <p class="atlas-foot"><span>Locations listed in public profiles</span><a href="{{ $selection.url | relURL }}" aria-label="Browse the {{ $selection.label }} {{ $selection.year }} batch">Browse <span aria-hidden="true">&#8595;</span></a></p>
   </figure>
+  {{/* The coverage number as the map's caption on a phone, where the block that used to
+       carry it inside the card is now a strip. Hidden on a wide screen, where the map's
+       own head already says it. */}}
+  <p class="atlas-note">Where people are: <strong>{{ $summary.counts.pinned }} of {{ $summary.counts.people }}</strong>, mapped from public profiles.</p>
 </section>
 
 <div class="section-head" id="browse">
@@ -41,8 +45,5 @@
       <a class="arrow-link" href="{{ .url | relURL }}" aria-label="Browse {{ .label }} {{ .year }}">Browse <span aria-hidden="true">&rarr;</span></a>
     </article>
 {{ end }}
-{{/* On a phone the map is hidden, and its coverage number lived inside the card. The
-     number travels on its own here rather than disappearing with the map. */}}
-<p class="atlas-note">Where people are: <strong>{{ $summary.counts.pinned }} of {{ $summary.counts.people }}</strong>, mapped from public profiles.</p>
 <p class="notice">{{ $home.unofficial }} See the <a href="https://www.jiit.ac.in/">official website of Jaypee Institute of Information Technology</a>.</p>
 {{ end }}
