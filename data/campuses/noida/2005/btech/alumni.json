@@ -4097,7 +4097,7 @@
     "lng": 77.5946,
     "region_pin": false,
     "no_profile": false,
-    "caveat": "Their own profile is linked here: it reads Senior Principal Engineer at Aegis Preflight in Bengaluru and states Jaypee University of Information Technology, 2001 to 2005, so the batch rests on the profile itself rather than on a copy. A recommendation on that profile from their former manager in Oracle Advertising corroborates the Oracle years, which the row records as ending in June 2026 when the Aegis role began. The 2005 placement page lists them under Electronics and Communications as shortlisted by Hughes Escorts, Gurgaon, and by Essel Shyam Communication Ltd.",
+    "caveat": "Their own profile is linked here: it reads Senior Principal Engineer at Aegis Preflight in Bengaluru and states Jaypee University of Information Technology, 2001 to 2005, so the batch rests on the profile itself rather than on a copy. A recommendation on that profile from their former manager in Oracle Advertising corroborates the Oracle years, which the row records as ending in June 2026 when the Aegis role began. The profile itself still lists that Oracle role as open-ended; the row does not carry that, because Aegis Preflight is the employer from July 2026 and one person is not shown with two current employers. The 2005 placement page lists them under Electronics and Communications as shortlisted by Hughes Escorts, Gurgaon, and by Essel Shyam Communication Ltd.",
     "sources": [
       {
         "label": "Public copy of the LinkedIn profile (RocketReach)",
@@ -4141,6 +4141,38 @@
         "to": "2021-06"
       },
       {
+        "kind": "work",
+        "co": "Oracle",
+        "qual": "Principal Software Engineer",
+        "field": "",
+        "from": "2014-08",
+        "to": "2018-06"
+      },
+      {
+        "kind": "work",
+        "co": "Oracle",
+        "qual": "Senior Application Engineer",
+        "field": "",
+        "from": "2011-04",
+        "to": "2014-07"
+      },
+      {
+        "kind": "work",
+        "co": "Tata Consultancy Services",
+        "qual": "IT Analyst",
+        "field": "",
+        "from": "2010-12",
+        "to": "2011-04"
+      },
+      {
+        "kind": "work",
+        "co": "1E",
+        "qual": "Team Lead",
+        "field": "",
+        "from": "2008-05",
+        "to": "2010-12"
+      },
+      {
         "kind": "education",
         "co": "Jaypee Institute of Information Technology",
         "qual": "B.Tech",
@@ -4151,10 +4183,10 @@
         "closing": true
       }
     ],
-  "updated_at": "2026-12-21T23:14:26+05:30",
+  "updated_at": "2026-12-28T12:36:00+05:30",
   "status": "verified",
   "status_label": "Verified",
-  "last_source": ""
+  "last_source": "LinkedIn profile"
  },
   {
     "id": "ef3wbb5gvn",
