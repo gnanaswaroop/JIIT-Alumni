@@ -20584,7 +20584,7 @@
     "photo_url": "",
     "photo_source": "profile-link",
     "no_profile": false,
-    "caveat": "The 2005 placement page lists this student under Computer Science as placed with Accenture. Their LinkedIn profile is now on record here and is the primary source for their career from here on; the role, employer and city the row carries come from a public copy of that profile whose education dates render wrongly, so the row rests on the work history and the placement record rather than on those dates. No work history entries are on file yet.",
+    "caveat": "The 2005 placement page lists this student under Computer Science as placed with Accenture. Their LinkedIn profile is now on record here and is the primary source for their career from here on; the role, employer and city the row carries come from a public copy of that profile whose education dates render wrongly, so the row rests on the work history and the placement record rather than on those dates. Read from that profile through Bridgly on 28 December 2026: Software Development Engineer III at Amazon since October 2015, in Seattle, Washington, four dated positions back to June 2005 at Accenture, a Cornell M.Eng in Computer Science from 2007 to 2008 and the Jaypee B.Tech in Computer Science from 2001 to 2005. The profile carries no photo, so the row still shows initials.",
     "sources": [
       {
         "label": "JIIT campus placement page, 2005 batch (archived)",
@@ -20601,15 +20601,51 @@
     "lng": -122.3321,
     "region_pin": false,
     "career_status": "confirmed",
-    "current": null,
+    "current": {
+      "co": "Amazon",
+      "from": "2015-10"
+    },
     "timeline": [
       {
-        "kind": "record",
-        "co": "Accenture",
-        "qual": "",
+        "kind": "work",
+        "co": "Amazon",
+        "qual": "Software Development Engineer III",
         "field": "",
-        "from": "",
-        "to": ""
+        "from": "2015-10",
+        "to": "now"
+      },
+      {
+        "kind": "work",
+        "co": "Amazon",
+        "qual": "SDE II",
+        "field": "",
+        "from": "2011-07",
+        "to": "2015-10"
+      },
+      {
+        "kind": "work",
+        "co": "Bloomberg",
+        "qual": "Financial Software Developer (R&D)",
+        "field": "",
+        "from": "2008-06",
+        "to": "2011-07"
+      },
+      {
+        "kind": "work",
+        "co": "Accenture",
+        "qual": "Software Engineer",
+        "field": "",
+        "from": "2005-06",
+        "to": "2007-06"
+      },
+      {
+        "kind": "education",
+        "co": "Cornell University",
+        "qual": "M.Eng",
+        "field": "Computer Science",
+        "from": "2007",
+        "to": "2008",
+        "source": "profile"
       },
       {
         "kind": "education",
@@ -20618,14 +20654,14 @@
         "field": "Computer Science",
         "from": "2001",
         "to": "2005",
-        "source": "record",
+        "source": "profile",
         "closing": true
       }
     ],
-  "updated_at": "2026-12-23T17:08:33+05:30",
-  "status": "unverified",
-  "status_label": "Not verified",
-  "last_source": "osint"
+  "updated_at": "2026-12-28T10:08:00+05:30",
+  "status": "verified",
+  "status_label": "Verified",
+  "last_source": "LinkedIn profile"
  },
   {
     "id": "322zbdjqwu",
