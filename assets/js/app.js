@@ -2431,17 +2431,21 @@ document.addEventListener('keydown', function (event) {
 JIIT.barName = function (root) {
     var scope = root || document;
     var label = scope.querySelector('[data-bar-name]');
-    var head = scope.querySelector('.person-head');
-    if (!label || !head || typeof IntersectionObserver !== 'function') return;
+    var name = scope.querySelector('.person-head h1');
+    if (!label || !name || typeof IntersectionObserver !== 'function') return;
     var bar = label.parentNode;
     if (!bar || bar.getAttribute('data-name-ready')) return;
     bar.setAttribute('data-name-ready', '1');
+    // The name line leaving the screen is what puts the name in the bar, not the whole
+    // identity block leaving it: waiting for the block left the bar empty through the
+    // first screenful of scrolling. The root is shortened by the bar's own height, so the
+    // name counts as gone once it has slid under the bar rather than at the very top.
+    var barHeight = Math.round(bar.getBoundingClientRect().height) || 0;
     new IntersectionObserver(function (entries) {
         var entry = entries[entries.length - 1];
-        // Only once it has gone off the top: still below the fold is not "scrolled past".
-        var gone = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+        var gone = !entry.isIntersecting && entry.boundingClientRect.bottom <= barHeight;
         bar.classList.toggle('is-name-visible', gone);
-    }, { threshold: 0 }).observe(head);
+    }, { threshold: 0, rootMargin: '-' + barHeight + 'px 0px 0px 0px' }).observe(name);
 };
 
 if (document.readyState === 'loading') {
