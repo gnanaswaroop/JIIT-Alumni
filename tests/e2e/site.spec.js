@@ -92,6 +92,37 @@ test('a profile opened from the full screen map can be used and closed', async (
   expect(problems).toEqual([]);
 });
 
+// The close button sat in the bar as a circle, filled and ringed, because opening the card
+// put focus on it. Beside the share and edit buttons, which are rounded squares, it read as
+// pressed. It now keeps their shape and their resting fill, and the card takes the focus.
+test('the close button matches the bar controls and takes no focus when the card opens', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/noida/2005/');
+  await page.locator('#list .person-link').first().click();
+  const card = page.locator('#person-card');
+  await expect(card.locator('.person')).toBeVisible();
+  const close = card.locator('[data-card-close]');
+  await expect(card.locator('.person-card-panel')).toBeFocused();
+  await expect(close).not.toBeFocused();
+  const share = card.locator('.person-bar .share').first();
+  await expect(close).toHaveCSS('border-top-left-radius', '8px');
+  const backgrounds = await Promise.all([
+    close.evaluate((el) => getComputedStyle(el).backgroundColor),
+    share.evaluate((el) => getComputedStyle(el).backgroundColor),
+  ]);
+  expect(backgrounds[0]).toBe(backgrounds[1]);
+  // A keyboard reader still gets a ring on the X.
+  for (let i = 0; i < 8 && !(await close.evaluate((el) => el === document.activeElement)); i++) {
+    await page.keyboard.press('Tab');
+  }
+  await expect(close).toBeFocused();
+  const outline = await close.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return cs.outlineStyle + ' ' + cs.outlineWidth;
+  });
+  expect(outline).toBe('solid 2px');
+});
+
 test('control transitions respect reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/noida/2005/');
