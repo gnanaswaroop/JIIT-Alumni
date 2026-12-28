@@ -556,9 +556,30 @@ html.map-full-open .split-map { position: static; }
 @media (max-width: 759px) { .card-close { width: var(--close-target); height: var(--close-target); } }
 .atlas-note { display: none; }
 .person-source { margin: var(--sp-12) 0 0; font-size: var(--fs-caption); color: var(--ink-3); }
-/* Everything that acts on this profile sits in one row: the LinkedIn link, Share,
-   Edit profile and the two steps between profiles. One height, one radius, one border
-   and one gap, so they read as a set rather than four pieces in three styles. */
+/* The two controls that act on the person, the LinkedIn link and Share, sit in one row
+   under the identity block: one height, one radius, one border and one gap, so they read
+   as a set rather than two pieces in two styles. */
+/* Back, Edit and the two steps between profiles live in one bar above the identity
+   block instead of inside the card. The bar is the same height on every profile and it
+   pins to the top while a long career list scrolls under it, so the controls are in the
+   same place whether a person has three stops or thirteen. LinkedIn and Share stay with
+   the identity block, since they act on the person rather than on the list. */
+.person-bar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; gap: 6px;
+  margin: 0 0 var(--sp-12);
+  padding: var(--sp-8) 0;
+  background: var(--page);
+  border-bottom: 1px solid var(--hairline);
+}
+/* Still in flow, but positioned, so the 3px tap-target inset the close button grows
+   with ::after stays on the button instead of covering the rest of the bar. */
+.person-bar .card-close { position: relative; top: auto; right: auto; }
+.person-bar .person-nav { margin-left: auto; }
+.person-bar .share { min-height: var(--target-min); }
+/* The edit form opens from an anchor jump; keep it clear of the pinned bar. */
+.person-edit { scroll-margin-top: calc(var(--target-min) + var(--sp-16, 16px)); }
+.person-card .person-bar { background: var(--surface); }
 .person-actions { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; margin: 0.85rem 0 var(--sp-16, 16px); }
 .person-actions .plink { font-size: var(--fs-body); }
 .person-nav { display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; margin: 0; }
@@ -640,9 +661,11 @@ html.lightbox-open { overflow: hidden; }
 }
 @keyframes lightbox-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes lightbox-pop { from { transform: scale(0.96); } to { transform: none; } }
-.person-card { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-start; justify-content: center; padding: var(--sp-28) var(--sp-16); overflow: auto; background: var(--scrim); }
+/* The gap above the panel is the panel's own margin rather than padding on the scroll
+   box, so the profile's bar pins to the top of the card and nothing shows above it. */
+.person-card { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-start; justify-content: center; padding: 0 var(--sp-16); overflow: auto; background: var(--scrim); }
 .person-card[hidden] { display: none; }
-.person-card-panel { position: relative; width: 100%; max-width: 760px; margin: auto; background: var(--surface); color: var(--ink); border: 1px solid var(--hairline); border-radius: var(--r-lg); box-shadow: var(--shadow-card); padding: var(--sp-24) var(--sp-28) var(--sp-20); }
+.person-card-panel { position: relative; width: 100%; max-width: 760px; margin: var(--sp-28) auto; background: var(--surface); color: var(--ink); border: 1px solid var(--hairline); border-radius: var(--r-lg); box-shadow: var(--shadow-card); padding: var(--sp-24) var(--sp-28) var(--sp-20); }
 .person-card-body .person { max-width: none; }
 .card-loading { margin: var(--sp-40) 0; text-align: center; color: var(--ink-3); }
 html.card-open, html.card-open body { overflow: hidden; }
@@ -702,10 +725,9 @@ html.card-open, html.card-open body { overflow: hidden; }
   .person-photo-wrap.is-verified::after { width: 12px; height: 12px; right: -3px; bottom: -3px; }
   .career-stop { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); padding: var(--sp-12) var(--sp-16); }
   .person-card { padding: 0; }
-  .person-card-panel { border: 0; border-radius: 0; min-height: 100%; padding: var(--sp-12) var(--sp-12) var(--sp-16); }
-  /* A phone card is taller than the screen, so the way out leaves the panel and
-     stays in the corner of the screen while the card scrolls under it. */
-  .person-card .card-close { position: fixed; top: var(--sp-10); right: var(--sp-10); z-index: 3; }
+  .person-card-panel { border: 0; border-radius: 0; min-height: 100%; margin: 0; padding: var(--sp-12) var(--sp-12) var(--sp-16); }
+  /* A phone card is taller than the screen, so the bar pins to the top of the card and
+     the profile scrolls under it, the same way it does on the page. */
 }
 
 /* Stats. */

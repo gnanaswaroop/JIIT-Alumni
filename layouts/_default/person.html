@@ -25,8 +25,35 @@
 {{ $orderFile := resources.FromString $orderPath (partial "people-order.html" (dict "campus" $p.campus "batch" $p.batch "people" $people) | jsonify) }}
 {{ $orderFile.Publish }}
 {{ partial "crumbs.html" (slice (dict "label" "All batches" "url" site.BaseURL) (dict "label" $cam.campus.label "url" (printf "%s/" $p.campus | relURL)) (dict "label" $p.batch "url" (printf "%s/%s/" $p.campus $p.batch | relURL)) (dict "label" "Profile")) }}
+{{/* Where this profile sits in the list it was opened from, so the steps to the profile
+     before and after it can be built above the identity block. */}}
+{{ $idx := -1 }}
+{{ range $i, $person := $people }}{{ if eq $person.slug $p.slug }}{{ $idx = $i }}{{ end }}{{ end }}
+{{ $nextPerson := "" }}
+{{ if and (ge $idx 0) (lt $idx (sub (len $people) 1)) }}{{ $nextPerson = index $people (add $idx 1) }}{{ end }}
+{{ $prevPerson := "" }}
+{{ if gt $idx 0 }}{{ $prevPerson = index $people (sub $idx 1) }}{{ end }}
 <article class="person">
-  <a class="card-close" href="{{ printf "%s/%s/" $p.campus $p.batch | relURL }}" data-card-close aria-label="Close and return to the list"><svg class="card-close-icon" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2 2L10 10M10 2L2 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>
+  <div class="person-bar" role="group" aria-label="Profile navigation">
+    <a class="card-close" href="{{ printf "%s/%s/" $p.campus $p.batch | relURL }}" data-card-close aria-label="Close and return to the list"><svg class="card-close-icon" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2 2L10 10M10 2L2 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>
+    {{/* The edit form below opens here, with the LinkedIn profile field first. */}}
+    <a class="share editprofile" href="?edit=1#person-edit"><svg class="share-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#icon-edit"/></svg><span>Edit profile</span></a>
+    {{/* Moving between profiles without going back to the list every time. Back returns
+         to the list at this row, filters and all; the steps move in the order the list
+         shows, and follow the reader's history when they came from another profile. */}}
+    <nav class="person-nav" aria-label="Move between profiles" data-person-nav data-order-url="{{ $orderFile.RelPermalink }}">
+    {{ if $prevPerson }}
+    <a class="nav-icon nav-prev" href="{{ printf "%s/%s/persons/%s/" $p.campus $p.batch $prevPerson.slug | relURL }}" data-nav-prev aria-label="Previous profile: {{ $prevPerson.name }}" title="Previous profile: {{ $prevPerson.name }}"><span aria-hidden="true">&lsaquo;</span></a>
+    {{ else }}
+    <span class="nav-icon nav-prev is-disabled" data-nav-prev-disabled aria-disabled="true" aria-label="No previous profile" title="No previous profile"><span aria-hidden="true">&lsaquo;</span></span>
+    {{ end }}
+    {{ if $nextPerson }}
+    <a class="nav-icon nav-next" href="{{ printf "%s/%s/persons/%s/" $p.campus $p.batch $nextPerson.slug | relURL }}" data-nav-next aria-label="Next profile: {{ $nextPerson.name }}" title="Next profile: {{ $nextPerson.name }}"><span aria-hidden="true">&rsaquo;</span></a>
+    {{ else }}
+    <span class="nav-icon nav-next is-disabled" data-nav-next-disabled aria-disabled="true" aria-label="No next profile" title="No next profile"><span aria-hidden="true">&rsaquo;</span></span>
+    {{ end }}
+    </nav>
+  </div>
   <header class="person-head">
     <p class="kicker">{{ $cam.campus.label }} / Batch of {{ $p.batch }}</p>
     <div class="identity-row">
@@ -52,35 +79,12 @@
   {{/* This page draws the edit icon, and the sprite that defines it was only
        loaded for the layouts that draw rows, so the pencil came out blank. */}}
   {{ partial "icon-sprite.html" . }}
-  {{/* Everything that acts on this profile sits in one row: the LinkedIn link, Share,
-       Edit profile and the two steps to the profile before and after this one. They share
-       one height, one radius and one gap, so they read as one set instead of four pieces
-       in three styles. */}}
+  {{/* LinkedIn and Share act on this person rather than on the list, so they stay here with
+       the identity block, in one row that shares a height, a radius and a gap. Back, Edit and
+       the steps between profiles are in the bar above, where they never move. */}}
   <div class="person-actions" role="group" aria-label="Profile actions">
     {{ if $p.profile_url }}{{ partial "linkedin.html" (dict "url" $p.profile_url) }}{{ end }}
     <button type="button" class="share" data-share data-share-url="{{ .Permalink }}" data-share-title="{{ $p.name }} · {{ $b.meta.title }}" data-share-text="{{ $p.name }}{{ with $role }} · {{ . }}{{ end }}{{ with $company }} · {{ . }}{{ end }}{{ with $location }} · {{ . }}{{ end }}"><svg class="share-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="3.6" r="2.1"/><circle cx="4" cy="8" r="2.1"/><circle cx="12" cy="12.4" r="2.1"/><path d="M5.9 6.9 10.1 4.6M5.9 9.1l4.2 2.3"/></g></svg><span>Share</span></button>
-    {{/* The edit form below opens here, with the LinkedIn profile field first. */}}<a class="share editprofile" href="?edit=1#person-edit"><svg class="share-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#icon-edit"/></svg><span>Edit profile</span></a>
-    {{/* Moving between profiles without going back to the list every time. Back returns
-         to the list at this row, filters and all; the steps move in the order the list
-         shows, and follow the reader's history when they came from another profile. */}}
-    {{ $idx := -1 }}
-    {{ range $i, $person := $people }}{{ if eq $person.slug $p.slug }}{{ $idx = $i }}{{ end }}{{ end }}
-    {{ $nextPerson := "" }}
-    {{ if and (ge $idx 0) (lt $idx (sub (len $people) 1)) }}{{ $nextPerson = index $people (add $idx 1) }}{{ end }}
-    {{ $prevPerson := "" }}
-    {{ if gt $idx 0 }}{{ $prevPerson = index $people (sub $idx 1) }}{{ end }}
-    <nav class="person-nav" aria-label="Move between profiles" data-person-nav data-order-url="{{ $orderFile.RelPermalink }}">
-    {{ if $prevPerson }}
-    <a class="nav-icon nav-prev" href="{{ printf "%s/%s/persons/%s/" $p.campus $p.batch $prevPerson.slug | relURL }}" data-nav-prev aria-label="Previous profile: {{ $prevPerson.name }}" title="Previous profile: {{ $prevPerson.name }}"><span aria-hidden="true">&lsaquo;</span></a>
-    {{ else }}
-    <span class="nav-icon nav-prev is-disabled" data-nav-prev-disabled aria-disabled="true" aria-label="No previous profile" title="No previous profile"><span aria-hidden="true">&lsaquo;</span></span>
-    {{ end }}
-    {{ if $nextPerson }}
-    <a class="nav-icon nav-next" href="{{ printf "%s/%s/persons/%s/" $p.campus $p.batch $nextPerson.slug | relURL }}" data-nav-next aria-label="Next profile: {{ $nextPerson.name }}" title="Next profile: {{ $nextPerson.name }}"><span aria-hidden="true">&rsaquo;</span></a>
-    {{ else }}
-    <span class="nav-icon nav-next is-disabled" data-nav-next-disabled aria-disabled="true" aria-label="No next profile" title="No next profile"><span aria-hidden="true">&rsaquo;</span></span>
-    {{ end }}
-    </nav>
   </div>
   {{/* The directory's Edit link arrives here with ?edit=1, and the fields open on that.
        The values are the ones the page shows, so the form starts from what it says. */}}
