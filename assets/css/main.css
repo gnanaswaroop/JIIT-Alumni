@@ -536,8 +536,6 @@ html.map-full-open .split-map { position: static; }
 /* Person pages, and the same card opened over the list. */
 .person { position: relative; }
 .person-head { --profile-photo-size: 76px; --profile-photo-radius: var(--r-lg); padding: var(--sp-28); border-radius: var(--r-lg); background: var(--raised); }
-/* The Close button shares only the kicker line, not the identity or metadata. */
-.person-head .kicker { margin: 0 0 var(--sp-12); padding-inline-end: 40px; }
 .identity-row { display: flex; align-items: center; gap: var(--sp-16); margin-bottom: var(--sp-16); }
 .identity-row h1 { flex: 1; min-width: 0; margin: 0; font-size: var(--fs-name); overflow-wrap: break-word; }
 .meta-block { border-top: 1px solid var(--hairline); padding-top: var(--sp-12); overflow-wrap: anywhere; }
@@ -753,7 +751,6 @@ html.card-open, html.card-open body { overflow: hidden; }
      the gaps between the parts are one step down, and the meta lines sit closer. Nothing
      in the block is dropped and no line is cut. */
   .person-head { --profile-photo-size: 48px; --profile-photo-radius: var(--r-photo-narrow); padding: var(--sp-12) var(--sp-16); }
-  .person-head .kicker { min-height: 0; margin-bottom: var(--sp-8); }
   .identity-row { gap: var(--sp-10); margin-bottom: var(--sp-8); }
   .identity-row h1 { font-size: var(--fs-name-narrow); line-height: 1.1; }
   .person-head .detail { line-height: 1.4; }

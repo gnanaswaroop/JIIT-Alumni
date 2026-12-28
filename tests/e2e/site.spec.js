@@ -83,6 +83,8 @@ test('a profile opened from the full screen map can be used and closed', async (
   await link.click();
   const card = page.locator('#person-card');
   await expect(card.locator('.person')).toBeVisible();
+  // The card draws the same header as the page, so it carries no eyebrow line either.
+  await expect(card.locator('.person-head .kicker')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(card).toBeHidden();
   await expect(link).toBeFocused();
@@ -117,7 +119,6 @@ test('the profile header keeps the identity together and changes photo size at 6
   await page.goto('/noida/2005/persons/aakanksha-gagrani/');
   const head = page.locator('.person-head');
   const photo = head.locator('.identity-row .person-photo');
-  await expect(head.locator(':scope > .kicker')).toBeVisible();
   await expect(head.locator('.identity-row h1')).toBeVisible();
   await expect(head.locator(':scope > .meta-block .branch')).toBeVisible();
   await expect(photo).toHaveCSS('width', '48px');
@@ -289,8 +290,10 @@ test('the phone identity block leaves the career on the first screen', async ({ 
   expect(career.y).toBeLessThan(500);
   const first = await page.locator('.career-stop').first().boundingBox();
   expect(first.y + first.height).toBeLessThan(844);
-  // Nothing was dropped from the block to get there.
-  await expect(page.locator('.person-head .kicker')).toBeVisible();
+  // Nothing was dropped from the block to get there apart from the eyebrow line, which
+  // repeated the campus and batch the crumb trail above the block already shows.
+  await expect(page.locator('.person-head .kicker')).toHaveCount(0);
+  await expect(page.locator('nav.crumbs')).toContainText('JIIT Noida');
   await expect(page.locator('.identity-row h1')).toBeVisible();
   await expect(page.locator('.meta-block .branch')).toBeVisible();
   await expect(page.locator('.person-head .detail').first()).toBeVisible();
