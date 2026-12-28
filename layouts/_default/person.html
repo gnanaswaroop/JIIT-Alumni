@@ -58,6 +58,9 @@
     {{ end }}
     </nav>
     <a class="card-close" href="{{ printf "%s/%s/" $p.campus $p.batch | relURL }}" data-card-close aria-label="Close and return to the list"><svg class="card-close-icon" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2 2L10 10M10 2L2 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>
+    {{/* The name is drawn under the bar, not in its row, so the bar keeps one height and the
+         list never shifts when it appears. */}}
+    <span class="person-bar-name" data-bar-name aria-hidden="true">{{ $p.name }}</span>
   </div>
   <header class="person-head">
     <p class="kicker">{{ $cam.campus.label }} / Batch of {{ $p.batch }}</p>

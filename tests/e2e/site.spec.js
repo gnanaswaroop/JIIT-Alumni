@@ -186,6 +186,30 @@ test('the profile card keeps the navigation in reach while its list scrolls', as
   }
 });
 
+// The bar names the person once their identity block has scrolled away, so a reader deep
+// in a long career list knows whose list it is without scrolling back up.
+test('the bar names the person once the identity block has scrolled away', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto('/noida/2005/persons/anurag-banerjee/');
+  const bar = page.locator('.person-bar');
+  const name = bar.locator('.person-bar-name');
+  await expect(name).toBeHidden();
+  const restHeight = await bar.evaluate((el) => Math.round(el.getBoundingClientRect().height));
+  await page.evaluate(() => window.scrollTo(0, 700));
+  await expect(name).toBeVisible();
+  await expect(name).toHaveText('Anurag Banerjee');
+  // The line is drawn under the bar, so the bar keeps its height and nothing jumps
+  // under the reader while the list scrolls.
+  expect(await bar.evaluate((el) => Math.round(el.getBoundingClientRect().height))).toBe(restHeight);
+  await expect.poll(async () => Math.round((await bar.boundingBox()).y)).toBe(0);
+  // A long name is cut with an ellipsis rather than wrapped or shrunk.
+  await expect(name).toHaveCSS('text-overflow', 'ellipsis');
+  await expect(name).toHaveCSS('white-space', 'nowrap');
+  // Coming back to the top puts it away again.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(name).toBeHidden();
+});
+
 // A browser behind India, so a date taken from the visitor's clock would fail.
 test.describe('events', () => {
   test.use({ timezoneId: 'America/Los_Angeles' });
