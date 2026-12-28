@@ -20659,7 +20659,7 @@
     "lng": 77.209,
     "region_pin": false,
     "no_profile": false,
-    "caveat": "Institution-side record: the batch comes from JIIT's alumni network card, not from a profile. The branch is from JIIT's own list of the 2001-2005 batch, which puts them under Computer Science. The LinkedIn profile on the row was confirmed as theirs by a classmate on 25 December 2026.",
+    "caveat": "Institution-side record: the batch comes from JIIT's alumni network card, not from a profile. The branch is from JIIT's own list of the 2001-2005 batch, which puts them under Computer Science. The LinkedIn profile on the row was confirmed as theirs by a classmate on 25 December 2026. Read from that profile through Bridgly on 28 December 2026: BA Manager at EY since December 2021, in Noida, and eight dated positions back to February 2006. The profile's education section does not name Jaypee at all: it files a B.Tech in Computer Science from 2002 to 2005 under a school named Kendriya Vidyalaya, beside a 1999 to 2002 diploma, so the Jaypee B.Tech here stays the institution's record line and no degree from the profile is claimed.",
     "sources": [
       {
         "label": "JIIT alumni network card",
@@ -20670,16 +20670,75 @@
         "url": null
       }
     ],
-    "career_status": "record",
-    "current": null,
+    "career_status": "confirmed",
+    "current": {
+      "co": "EY",
+      "from": "2021-12"
+    },
     "timeline": [
       {
-        "kind": "record",
-        "co": "Mastek",
-        "qual": "",
+        "kind": "work",
+        "co": "EY",
+        "qual": "BA Manager",
         "field": "",
-        "from": "",
-        "to": ""
+        "from": "2021-12",
+        "to": "now"
+      },
+      {
+        "kind": "work",
+        "co": "Mastek",
+        "qual": "Associate Business Consultant",
+        "field": "",
+        "from": "2020-11",
+        "to": "2021-12"
+      },
+      {
+        "kind": "work",
+        "co": "PRO Unlimited",
+        "qual": "Implementation Consultant",
+        "field": "",
+        "from": "2020-07",
+        "to": "2020-11"
+      },
+      {
+        "kind": "work",
+        "co": "Mastek Ltd",
+        "qual": "Associate Business Consultant",
+        "field": "",
+        "from": "2018-01",
+        "to": "2020-05"
+      },
+      {
+        "kind": "work",
+        "co": "Mastek Ltd",
+        "qual": "Sr. Business Analyst",
+        "field": "",
+        "from": "2012-10",
+        "to": "2018-01"
+      },
+      {
+        "kind": "work",
+        "co": "HCL Technologies",
+        "qual": "Sr. Business Analyst",
+        "field": "",
+        "from": "2010-11",
+        "to": "2012-11"
+      },
+      {
+        "kind": "work",
+        "co": "CSC India Pvt Ltd",
+        "qual": "Business Analyst",
+        "field": "",
+        "from": "2006-12",
+        "to": "2010-11"
+      },
+      {
+        "kind": "work",
+        "co": "IFFCO Tokio General Insurance Co. Ltd.",
+        "qual": "Executive - Operations",
+        "field": "",
+        "from": "2006-02",
+        "to": "2006-12"
       },
       {
         "kind": "education",
@@ -20692,10 +20751,10 @@
         "closing": true
       }
     ],
-  "updated_at": "2026-12-22T15:00:53+05:30",
+  "updated_at": "2026-12-28T10:08:00+05:30",
   "status": "verified",
   "status_label": "Verified",
-  "last_source": "osint"
+  "last_source": "LinkedIn profile"
  },
   {
     "id": "u2803d2sqx",
