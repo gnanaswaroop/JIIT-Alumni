@@ -210,6 +210,38 @@ test('the bar names the person once the identity block has scrolled away', async
   await expect(name).toBeHidden();
 });
 
+// The home map used to disappear on a phone, taking the one thing that shows the batch is
+// spread across the world. It is back as a strip the width of the screen, with the coverage
+// number as its caption.
+test('the home map stays on a phone as a strip with its caption under it', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const atlas = page.locator('.hero figure.atlas');
+  await expect(atlas).toBeVisible();
+  const box = await atlas.boundingBox();
+  expect(box.height).toBeGreaterThan(120);
+  expect(box.height).toBeLessThan(240);
+  // It is on the first screen, not below the campus tiles.
+  expect(box.y + box.height).toBeLessThan(844);
+  const note = page.locator('.atlas-note');
+  await expect(note).toBeVisible();
+  const noteBox = await note.boundingBox();
+  expect(noteBox.y - (box.y + box.height)).toBeLessThan(40);
+  // The pins are drawn large enough to see at this width, though they are not controls.
+  const pin = await page.locator('.atlas .map .pin').first().boundingBox();
+  expect(pin.width).toBeGreaterThan(3);
+  // Turned sideways the strip is capped and centred rather than running the full width.
+  await page.setViewportSize({ width: 844, height: 390 });
+  const side = await atlas.boundingBox();
+  expect(side.width).toBeLessThanOrEqual(340);
+  expect(side.y + side.height).toBeLessThan(390);
+  // A wide screen keeps the full block, and the strip's caption stays out of the way.
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const wide = await atlas.boundingBox();
+  expect(wide.height).toBeGreaterThan(300);
+  await expect(page.locator('.atlas-note')).toBeHidden();
+});
+
 // A browser behind India, so a date taken from the visitor's clock would fail.
 test.describe('events', () => {
   test.use({ timezoneId: 'America/Los_Angeles' });
@@ -516,25 +548,24 @@ test('leaving a half-typed correction on a person page asks first', async ({ pag
 
 // The home page at a phone width and at a desktop width, read from the rendered page so a
 // media query that stops applying fails here instead of only showing up in a screenshot.
-test('the home page gives a phone the tile first and a desktop the map', async ({ page }) => {
-  // A phone: the tile, the only way into the data, is on the first screen, and the map card
-  // is not rendered at all, because its pins cannot be read or tapped at this width.
+test('the home page gives a phone the map strip and the tile, and a desktop the full map', async ({ page }) => {
+  // A phone: the map stays, as a strip, and the tile is still on the first screen under it.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
 
+  await expect(page.locator('.hero figure.atlas')).toBeVisible();
   const tile = page.locator('.tile').first();
   await expect(tile).toBeVisible();
   const tileBox = await tile.boundingBox();
   expect(tileBox.y + tileBox.height).toBeLessThanOrEqual(844);
-  await expect(page.locator('.hero figure.atlas')).toBeHidden();
 
-  // The map took its coverage count with it, so the count stands on its own under the tile.
+  // The strip carries no head or foot, so the coverage number is its caption underneath.
   const note = page.locator('.atlas-note');
   await expect(note).toHaveCount(1);
   await expect(note).toBeVisible();
   await expect(note).toHaveText(/\d+ of \d+, mapped from public profiles/);
 
-  // One way into the batch on a phone: the tile's. The map's Browse went with the map.
+  // One way into the batch on a phone: the tile's. The strip is not a control.
   const visibleBrowse = page.locator('a:visible').filter({ hasText: /^\s*Browse/ });
   await expect(visibleBrowse).toHaveCount(1);
   await expect(visibleBrowse.first()).toHaveAttribute('href', /\/noida\/2005\/$/);
