@@ -1781,8 +1781,12 @@ initFind(document);
         initLightbox(body);
         JIIT.personNav(body);
         JIIT.barName(body);
-        var close = body.querySelector('[data-card-close]');
-        if (close && close.focus) close.focus();
+        // Focus goes to the card itself, not to the close button. Focusing the button drew
+        // its focus state on a card that had only just been tapped open, so the X looked
+        // pressed and filled while the buttons beside it did not. The panel is a focusable
+        // dialog, so a keyboard reader still lands inside the card and Tab reaches the X.
+        var panel = modal.querySelector('.person-card-panel');
+        if (panel && panel.focus) panel.focus({ preventScroll: true });
     }
 
     function load(href) {
