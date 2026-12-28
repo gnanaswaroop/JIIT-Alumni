@@ -242,6 +242,25 @@ test('the home map stays on a phone as a strip with its caption under it', async
   await expect(page.locator('.atlas-note')).toBeHidden();
 });
 
+// The branch is shown as its code, the way the batch names it, and the full name stays
+// reachable in the title so nothing is lost for a screen reader or a hover.
+test('the identity block shows the branch as its code', async ({ page }) => {
+  const people = [
+    ['aarti-panwar', 'ECE', 'Electronics and Communication'],
+    ['aakanksha-gagrani', 'CSE', 'Computer Science'],
+    ['abhishek-asthana', 'IT', 'Information Technology'],
+  ];
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [slug, code, full] of people) {
+      await page.goto(`/noida/2005/persons/${slug}/`);
+      const abbr = page.locator('.branch-value abbr');
+      await expect(abbr).toHaveText(code);
+      await expect(abbr).toHaveAttribute('title', full);
+    }
+  }
+});
+
 // A browser behind India, so a date taken from the visitor's clock would fail.
 test.describe('events', () => {
   test.use({ timezoneId: 'America/Los_Angeles' });
