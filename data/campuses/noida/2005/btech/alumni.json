@@ -15073,22 +15073,22 @@
     "name": "Rajeev Ranjan",
     "name_note": "JIIT's own alumni network records them as B.Tech at Jaypee Institute of Information Technology, Noida, 2001 - 2005.",
     "name_inferred": false,
-    "role": "Product Owner and Architect",
-    "company": "SAP Labs India",
-    "location": "Bangalore, India",
+    "role": "Product Manager - CX Preferred Success",
+    "company": "SAP",
+    "location": "West Chester, Pennsylvania, United States",
     "branch": "Electronics and Communication",
     "branch_manual": "",
     "branch_source": "institution",
     "branch_label": "Electronics and Communication",
     "branch_group": "Electronics and Electrical",
     "profile_url": "https://www.linkedin.com/in/rajranjan/",
-    "photo_url": "",
-    "photo_source": "profile-link",
+    "photo_url": "/photos/a0wdl2d50x.jpg",
+    "photo_source": "licdn",
     "lat": 12.9629,
     "lng": 77.5775,
     "region_pin": false,
     "no_profile": false,
-    "caveat": "Institution-side record: the batch comes from JIIT's alumni network card, not from a profile. The branch is from JIIT's own list of the 2001-2005 batch, which puts them under Electronics and Communication. The LinkedIn profile on the row was confirmed as theirs by a classmate on 25 December 2026.",
+    "caveat": "Institution-side record: the batch comes from JIIT's alumni network card, not from a profile. The branch is from JIIT's own list of the 2001-2005 batch, which puts them under Electronics and Communication. The LinkedIn profile on the row was confirmed as theirs by a classmate on 25 December 2026. Read from their own public LinkedIn profile through Bridgly on 28 December 2026: Product Manager - CX Preferred Success at SAP since June 2023, in West Chester, Pennsylvania, and every dated position back to February 2005, which starts at HCL Technology rather than the SAP Labs India line the placement record carried. The profile's education section gives the Jaypee B-Tech in Electronics and Communication Engineering from 2001 to 2005. The photo is the one that profile serves to a signed-out visitor, downloaded on 28 December 2026 at 800 by 800 with its metadata stripped.",
     "sources": [
       {
         "label": "JIIT alumni network card",
@@ -15099,32 +15099,99 @@
         "url": null
       }
     ],
-    "career_status": "record",
-    "current": null,
+    "career_status": "confirmed",
+    "current": {
+      "co": "SAP",
+      "from": "2023-06"
+    },
     "timeline": [
       {
-        "kind": "record",
-        "co": "SAP Labs India",
-        "qual": "",
+        "kind": "work",
+        "co": "SAP",
+        "qual": "Product Manager - CX Preferred Success",
         "field": "",
-        "from": "",
-        "to": ""
+        "from": "2023-06",
+        "to": "now"
+      },
+      {
+        "kind": "work",
+        "co": "SAP",
+        "qual": "SAP Preferred Success, Functional Specialist",
+        "field": "",
+        "from": "2019-04",
+        "to": "2023-07"
+      },
+      {
+        "kind": "work",
+        "co": "SAP Labs India",
+        "qual": "Development Manager, Architect, Product Owner",
+        "field": "",
+        "from": "2018-04",
+        "to": "2019-04"
+      },
+      {
+        "kind": "work",
+        "co": "SAP Labs India",
+        "qual": "Development Architect, Product Owner",
+        "field": "",
+        "from": "2014-04",
+        "to": "2018-03"
+      },
+      {
+        "kind": "work",
+        "co": "SAP Labs India",
+        "qual": "Associate Architect",
+        "field": "",
+        "from": "2012-04",
+        "to": "2014-03"
+      },
+      {
+        "kind": "work",
+        "co": "SAP Labs India",
+        "qual": "Principal Software Engineer",
+        "field": "",
+        "from": "2010-04",
+        "to": "2012-03"
+      },
+      {
+        "kind": "work",
+        "co": "SAP Labs India",
+        "qual": "Senior Software Engineer",
+        "field": "",
+        "from": "2008-04",
+        "to": "2010-03"
+      },
+      {
+        "kind": "work",
+        "co": "SAP Labs India",
+        "qual": "Development Specialist",
+        "field": "",
+        "from": "2007-02",
+        "to": "2008-03"
+      },
+      {
+        "kind": "work",
+        "co": "HCL Technology",
+        "qual": "SAP Netweaver Consultant",
+        "field": "",
+        "from": "2005-02",
+        "to": "2006-08"
       },
       {
         "kind": "education",
         "co": "Jaypee Institute of Information Technology",
         "qual": "B.Tech",
-        "field": "",
+        "field": "Electronics and Communication Engineering",
         "from": "2001",
         "to": "2005",
-        "source": "record",
+        "source": "profile",
         "closing": true
       }
     ],
-  "updated_at": "2026-12-22T15:00:53+05:30",
+  "updated_at": "2026-12-28T10:08:00+05:30",
   "status": "verified",
   "status_label": "Verified",
-  "last_source": "JIIT's list of the 2001-2005 batch, name and branch (official record)"
+  "last_source": "LinkedIn profile"
  },
   {
     "id": "9omjyx7qef",
@@ -15872,7 +15939,7 @@
     "name": "Rohit Rawat",
     "name_note": "",
     "name_inferred": false,
-    "role": "Staff Software Development Engineer in Test",
+    "role": "Principal Software Development Engineer in Test",
     "company": "Ancestry",
     "location": "Lehi, Utah, United States",
     "branch": "Information Technology",
@@ -15885,7 +15952,7 @@
     "lng": -111.8508,
     "region_pin": false,
     "no_profile": false,
-    "caveat": "The profile link on record was a different man: it shows a DIT University degree from 2001 to 2005 and a University of Texas at Dallas master's, not Jaypee. That link has been cleared. What is left is the 2005 batch record and a public copy of a profile under this name, which gives a Jaypee B.Tech from 2001 to 2005, Staff Software Development Engineer in Test at Ancestry from March 2018, and Lehi, Utah. Until 26 December 2026 no profile URL was published here, so the row rested on the name, the batch and that copy. The profile link was added on 26 December 2026 from a correction submitted for this row and confirmed by the list's owner the same day. That profile labels its campus as the Waknaghat Jaypee university rather than JIIT Noida; the owner ruled that the two are the same institution for this purpose, so the difference is recorded here and is not treated as a mismatch. The branch is from JIIT's own list of the 2001-2005 batch, which puts them under Information Technology.",
+    "caveat": "The profile link on record was a different man: it shows a DIT University degree from 2001 to 2005 and a University of Texas at Dallas master's, not Jaypee. That link has been cleared. What is left is the 2005 batch record and a public copy of a profile under this name, which gives a Jaypee B.Tech from 2001 to 2005, Staff Software Development Engineer in Test at Ancestry from March 2018, and Lehi, Utah. Until 26 December 2026 no profile URL was published here, so the row rested on the name, the batch and that copy. The profile link was added on 26 December 2026 from a correction submitted for this row and confirmed by the list's owner the same day. That profile labels its campus as the Waknaghat Jaypee university rather than JIIT Noida; the owner ruled that the two are the same institution for this purpose, so the difference is recorded here and is not treated as a mismatch. The branch is from JIIT's own list of the 2001-2005 batch, which puts them under Information Technology. Read from that profile through Bridgly on 28 December 2026: Principal Software Development Engineer in Test at Ancestry since March 2023, in Lehi, Utah, with eleven dated positions back to July 2005 and the Jaypee B.Tech in Information Technology from 2001 to 2005. Some of the older positions overlap in the profile (NIIT Technologies 2006 to 2010 alongside British Airways 2008 to 2009, and ING Vysya Life Insurance in 2006), and they are recorded as the profile shows them.",
     "sources": [
       {
         "label": "Batch record",
@@ -15906,21 +15973,112 @@
     ],
     "branch_label": "Information Technology",
     "branch_group": "Information Technology",
-    "career_status": "record",
-    "current": null,
+    "career_status": "confirmed",
+    "current": {
+      "co": "Ancestry",
+      "from": "2023-03"
+    },
     "timeline": [
+      {
+        "kind": "work",
+        "co": "Ancestry",
+        "qual": "Principal Software Development Engineer in Test",
+        "field": "",
+        "from": "2023-03",
+        "to": "now"
+      },
+      {
+        "kind": "work",
+        "co": "Ancestry",
+        "qual": "Staff Software Development Engineer in Test",
+        "field": "",
+        "from": "2020-03",
+        "to": "2023-02"
+      },
+      {
+        "kind": "work",
+        "co": "Ancestry",
+        "qual": "Senior Software Development Engineer Test",
+        "field": "",
+        "from": "2018-03",
+        "to": "2020-02"
+      },
+      {
+        "kind": "work",
+        "co": "Kaiser Permanente",
+        "qual": "Software Development Engineer In Test",
+        "field": "",
+        "from": "2016-07",
+        "to": "2018-03"
+      },
+      {
+        "kind": "work",
+        "co": "American Express",
+        "qual": "Technical Test Lead",
+        "field": "",
+        "from": "2011-04",
+        "to": "2016-07"
+      },
+      {
+        "kind": "work",
+        "co": "Pitney Bowes Software",
+        "qual": "Senior QA Engineer",
+        "field": "",
+        "from": "2010-02",
+        "to": "2011-04"
+      },
+      {
+        "kind": "work",
+        "co": "NIIT-Technologies Ltd",
+        "qual": "Senior Test Engineer",
+        "field": "",
+        "from": "2009-02",
+        "to": "2010-01"
+      },
+      {
+        "kind": "work",
+        "co": "NIIT Technologies Limited",
+        "qual": "Sr. Test Engineer",
+        "field": "",
+        "from": "2006-05",
+        "to": "2010-01"
+      },
+      {
+        "kind": "work",
+        "co": "British Airways",
+        "qual": "Senior Test Engineer",
+        "field": "",
+        "from": "2008-07",
+        "to": "2009-02"
+      },
+      {
+        "kind": "work",
+        "co": "ING Vysya Life Insurance",
+        "qual": "Software Developer",
+        "field": "",
+        "from": "2006-05",
+        "to": "2006-11"
+      },
+      {
+        "kind": "work",
+        "co": "Interactive Education Ltd.",
+        "qual": "Developer",
+        "field": "",
+        "from": "2005-07",
+        "to": "2006-05"
+      },
       {
         "kind": "education",
         "co": "Jaypee Institute of Information Technology",
         "qual": "B.Tech",
-        "field": "",
+        "field": "Information Technology",
         "from": "2001",
         "to": "2005",
-        "source": "record",
+        "source": "profile",
         "closing": true
       }
     ],
-  "updated_at": "2026-12-22T15:00:53+05:30",
+  "updated_at": "2026-12-28T10:08:00+05:30",
   "status": "verified",
   "status_label": "Verified",
   "last_source": "LinkedIn profile"
@@ -20359,7 +20517,7 @@
     "photo_url": "",
     "photo_source": "profile-link",
     "no_profile": false,
-    "caveat": "The 2005 placement page lists this student under Computer Science as placed with Accenture. Their LinkedIn profile is now on record here and is the primary source for their career from here on; the role, employer and city the row carries come from a public copy of that profile whose education dates render wrongly, so the row rests on the work history and the placement record rather than on those dates. No work history entries are on file yet.",
+    "caveat": "The 2005 placement page lists this student under Computer Science as placed with Accenture. Their LinkedIn profile is now on record here and is the primary source for their career from here on; the role, employer and city the row carries come from a public copy of that profile whose education dates render wrongly, so the row rests on the work history and the placement record rather than on those dates. Read from that profile through Bridgly on 28 December 2026: Software Development Engineer III at Amazon since October 2015, in Seattle, Washington, four dated positions back to June 2005 at Accenture, a Cornell M.Eng in Computer Science from 2007 to 2008 and the Jaypee B.Tech in Computer Science from 2001 to 2005. The profile carries no photo, so the row still shows initials.",
     "sources": [
       {
         "label": "JIIT campus placement page, 2005 batch (archived)",
@@ -20376,15 +20534,51 @@
     "lng": -122.3321,
     "region_pin": false,
     "career_status": "confirmed",
-    "current": null,
+    "current": {
+      "co": "Amazon",
+      "from": "2015-10"
+    },
     "timeline": [
       {
-        "kind": "record",
-        "co": "Accenture",
-        "qual": "",
+        "kind": "work",
+        "co": "Amazon",
+        "qual": "Software Development Engineer III",
         "field": "",
-        "from": "",
-        "to": ""
+        "from": "2015-10",
+        "to": "now"
+      },
+      {
+        "kind": "work",
+        "co": "Amazon",
+        "qual": "SDE II",
+        "field": "",
+        "from": "2011-07",
+        "to": "2015-10"
+      },
+      {
+        "kind": "work",
+        "co": "Bloomberg",
+        "qual": "Financial Software Developer (R&D)",
+        "field": "",
+        "from": "2008-06",
+        "to": "2011-07"
+      },
+      {
+        "kind": "work",
+        "co": "Accenture",
+        "qual": "Software Engineer",
+        "field": "",
+        "from": "2005-06",
+        "to": "2007-06"
+      },
+      {
+        "kind": "education",
+        "co": "Cornell University",
+        "qual": "M.Eng",
+        "field": "Computer Science",
+        "from": "2007",
+        "to": "2008",
+        "source": "profile"
       },
       {
         "kind": "education",
@@ -20393,14 +20587,14 @@
         "field": "Computer Science",
         "from": "2001",
         "to": "2005",
-        "source": "record",
+        "source": "profile",
         "closing": true
       }
     ],
-  "updated_at": "2026-12-23T17:08:33+05:30",
-  "status": "unverified",
-  "status_label": "Not verified",
-  "last_source": "osint"
+  "updated_at": "2026-12-28T10:08:00+05:30",
+  "status": "verified",
+  "status_label": "Verified",
+  "last_source": "LinkedIn profile"
  },
   {
     "id": "322zbdjqwu",
@@ -20592,7 +20786,7 @@
     "lng": 77.209,
     "region_pin": false,
     "no_profile": false,
-    "caveat": "Institution-side record: the batch comes from JIIT's alumni network card, not from a profile. The branch is from JIIT's own list of the 2001-2005 batch, which puts them under Computer Science. The LinkedIn profile on the row was confirmed as theirs by a classmate on 25 December 2026.",
+    "caveat": "Institution-side record: the batch comes from JIIT's alumni network card, not from a profile. The branch is from JIIT's own list of the 2001-2005 batch, which puts them under Computer Science. The LinkedIn profile on the row was confirmed as theirs by a classmate on 25 December 2026. Read from that profile through Bridgly on 28 December 2026: BA Manager at EY since December 2021, in Noida, and eight dated positions back to February 2006. The profile's education section does not name Jaypee at all: it files a B.Tech in Computer Science from 2002 to 2005 under a school named Kendriya Vidyalaya, beside a 1999 to 2002 diploma, so the Jaypee B.Tech here stays the institution's record line and no degree from the profile is claimed.",
     "sources": [
       {
         "label": "JIIT alumni network card",
@@ -20603,16 +20797,75 @@
         "url": null
       }
     ],
-    "career_status": "record",
-    "current": null,
+    "career_status": "confirmed",
+    "current": {
+      "co": "EY",
+      "from": "2021-12"
+    },
     "timeline": [
       {
-        "kind": "record",
-        "co": "Mastek",
-        "qual": "",
+        "kind": "work",
+        "co": "EY",
+        "qual": "BA Manager",
         "field": "",
-        "from": "",
-        "to": ""
+        "from": "2021-12",
+        "to": "now"
+      },
+      {
+        "kind": "work",
+        "co": "Mastek",
+        "qual": "Associate Business Consultant",
+        "field": "",
+        "from": "2020-11",
+        "to": "2021-12"
+      },
+      {
+        "kind": "work",
+        "co": "PRO Unlimited",
+        "qual": "Implementation Consultant",
+        "field": "",
+        "from": "2020-07",
+        "to": "2020-11"
+      },
+      {
+        "kind": "work",
+        "co": "Mastek Ltd",
+        "qual": "Associate Business Consultant",
+        "field": "",
+        "from": "2018-01",
+        "to": "2020-05"
+      },
+      {
+        "kind": "work",
+        "co": "Mastek Ltd",
+        "qual": "Sr. Business Analyst",
+        "field": "",
+        "from": "2012-10",
+        "to": "2018-01"
+      },
+      {
+        "kind": "work",
+        "co": "HCL Technologies",
+        "qual": "Sr. Business Analyst",
+        "field": "",
+        "from": "2010-11",
+        "to": "2012-11"
+      },
+      {
+        "kind": "work",
+        "co": "CSC India Pvt Ltd",
+        "qual": "Business Analyst",
+        "field": "",
+        "from": "2006-12",
+        "to": "2010-11"
+      },
+      {
+        "kind": "work",
+        "co": "IFFCO Tokio General Insurance Co. Ltd.",
+        "qual": "Executive - Operations",
+        "field": "",
+        "from": "2006-02",
+        "to": "2006-12"
       },
       {
         "kind": "education",
@@ -20625,10 +20878,10 @@
         "closing": true
       }
     ],
-  "updated_at": "2026-12-22T15:00:53+05:30",
+  "updated_at": "2026-12-28T10:08:00+05:30",
   "status": "verified",
   "status_label": "Verified",
-  "last_source": "osint"
+  "last_source": "LinkedIn profile"
  },
   {
     "id": "u2803d2sqx",
