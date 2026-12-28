@@ -4,8 +4,8 @@
   <ol class="events-items" data-events-list="{{ .id }}"{{ if not (len .items) }} hidden{{ end }}>
     {{ range .items }}
     <li id="event-{{ .id }}" data-event-start="{{ .start }}" data-event-end="{{ default .start .end }}">
-      <p class="events-date"><time datetime="{{ .start }}">{{ dateFormat "2 January 2006" .start }}</time>
-        {{ if and .end (ne .end .start) }} &ndash; <time datetime="{{ .end }}">{{ dateFormat "2 January 2006" .end }}</time>{{ end }}</p>
+      <p class="events-date"><time datetime="{{ .start }}">{{ dateFormat "2 Jan 2006" .start }}</time>
+        {{ if and .end (ne .end .start) }} &ndash; <time datetime="{{ .end }}">{{ dateFormat "2 Jan 2006" .end }}</time>{{ end }}</p>
       <h3>{{ .title }}</h3>
       {{ with .location }}<p>{{ . }}</p>{{ end }}
       {{ with .summary }}<p>{{ . }}</p>{{ end }}

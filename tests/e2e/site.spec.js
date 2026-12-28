@@ -261,6 +261,19 @@ test('the identity block shows the branch as its code', async ({ page }) => {
   }
 });
 
+// The stamp is short enough to sit on one line, and the month is still spelled out for a
+// screen reader, which would otherwise get a clipped word.
+test('the updated stamp abbreviates the month and spells it out for a screen reader', async ({ page }) => {
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/noida/2005/persons/bhavana-tripathi/');
+    const stamp = page.locator('p.updated');
+    await expect(stamp.locator('time > span[aria-hidden="true"]')).toHaveText(/^\d{1,2} [A-Z][a-z]{2} \d{4}, \d{1,2}:\d{2} [AP]M$/);
+    await expect(stamp.locator('time > .visually-hidden')).toHaveText(/^\d{1,2} [A-Z][a-z]{2,8} \d{4}, \d{1,2}:\d{2} [AP]M$/);
+    await expect(stamp).toContainText('updated');
+  }
+});
+
 // A browser behind India, so a date taken from the visitor's clock would fail.
 test.describe('events', () => {
   test.use({ timezoneId: 'America/Los_Angeles' });
