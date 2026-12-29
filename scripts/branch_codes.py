@@ -1,0 +1,69 @@
+"""Branch codes for a campus and year, and the wording that maps to them.
+
+The valid branch codes are a property of one campus in one year: Noida 2005 has
+ECE, IT and CSE, and another campus or another year may have different codes.
+`data/shared/branch_code_sets.json` holds them per campus and year, with the
+label for each code and every wording that maps to it.
+
+`branch` on a row keeps the wording it came with; `branch_code` is that same
+branch as a code, taken through this lookup. Nothing here changes the wording
+or the display.
+
+Run the checks with `python3 -I scripts/test_branch_codes.py`.
+"""
+
+import json
+import os
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SETS = os.path.join(ROOT, "data", "shared", "branch_code_sets.json")
+CAMPUSES = os.path.join(ROOT, "data", "campuses")
+
+
+def load_sets(path=SETS):
+    """Every campus and year's branch code set, as stored."""
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def normalise(wording):
+    """The form a wording is compared in: collapsed whitespace, lower case."""
+    return " ".join((wording or "").split()).lower()
+
+
+def entry_for(sets, campus, year):
+    """The code set for one campus and year, or None when there is no entry."""
+    by_year = sets.get(campus)
+    if not isinstance(by_year, dict):
+        return None
+    entry = by_year.get(str(year))
+    return entry if isinstance(entry, dict) else None
+
+
+def code_for_wording(entry, wording):
+    """The code an entry gives this wording, or None when the entry does not carry it."""
+    wanted = normalise(wording)
+    if not wanted or entry is None:
+        return None
+    for code, spec in entry.get("codes", {}).items():
+        for known in spec.get("wording", []):
+            if normalise(known) == wanted:
+                return code
+    return None
+
+
+def campus_year_for(data_path):
+    """The campus and year a data file belongs to, from data/campuses/<campus>/<year>/<course>/."""
+    parts = os.path.relpath(os.path.abspath(data_path), CAMPUSES).split(os.sep)
+    if len(parts) < 3:
+        return None, None
+    return parts[0], parts[1]
+
+
+def data_files(root=CAMPUSES):
+    """Every campus, year and course data file, sorted."""
+    found = []
+    for dirpath, _dirnames, filenames in os.walk(root):
+        if "alumni.json" in filenames:
+            found.append(os.path.join(dirpath, "alumni.json"))
+    return sorted(found)

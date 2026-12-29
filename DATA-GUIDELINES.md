@@ -16,10 +16,25 @@ How to add or update a person so their profile is complete and can become **Veri
 | # | Required | Field | Counts when |
 |---|---|---|---|
 | 1 | LinkedIn profile | `profile_url` | A `https://www.linkedin.com/in/...` address for this person. Not a search, a company page or a profile viewer site |
-| 2 | Branch | `branch` (with `branch_group`, `branch_source`) | Not empty |
+| 2 | Branch | `branch` (with `branch_group`, `branch_source`, `branch_code`) | Not empty |
 | 3 | Up-to-date career | `role` (with `company`, `current`) **or** `timeline` and `career_status` | Either a current role that isn't a placeholder such as "Not stated on the profile", **or** a job history read from their own profile (`career_status` `confirmed`) whose last job has ended with a real date (`YYYY-MM` or `YYYY`), with nothing still `now` |
 
 Anything less is **Not verified**. A LinkedIn link on its own isn't enough. A current job isn't required: a confirmed history whose last job has ended counts.
+
+## Branch codes
+
+`branch` keeps the wording the row came with, and `branch_code` holds the same branch as a code. The code never replaces the wording, and the labels and counts on the site still come from the wording and the group.
+
+**The valid codes belong to one campus in one year.** Noida 2005 has `ECE`, `IT` and `CSE`, taken from JIIT's student list 2001-05. Another campus, or another year at the same campus, can have a different set, so nothing in the code assumes these three.
+
+`data/shared/branch_code_sets.json` holds them, per campus and year:
+
+- one entry per campus, then per year, with a `source` saying where that year's codes came from;
+- inside it, one entry per code with its `label` and every `wording` that maps to it.
+
+To add a year, add its entry with that year's own list as the source, and add the wordings that year's rows use. Do not reuse another year's entry and do not type a code by hand: a row's code is taken through this lookup.
+
+`scripts/test_branch_codes.py` checks it. Every campus and year with data has an entry, and a missing entry fails loudly rather than falling back to anything. Every code has a label and at least one wording. Every row's code is one of its own campus and year's codes. Where the stored wording is in the lookup, the code is the one it maps to, and a wording that is not in the lookup fails rather than being guessed. An empty code is allowed only on a row with no branch, and every code in a set is used by at least one row.
 
 ## What makes a profile complete
 
