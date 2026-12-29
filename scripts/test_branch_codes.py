@@ -1,9 +1,10 @@
 """Locks `branch_code` to the code set of each row's own campus and year.
 
-The valid codes are a property of one campus in one year, so this test reads
-`data/shared/branch_code_sets.json` and checks every campus and year data file
-against its own entry. A campus or year with no entry is a failure, not a
-default: the codes for a new year come from that year's own list.
+The valid codes belong to one campus in one year, so they live where that year's
+data lives: `data/campuses/<campus>/<year>/meta.json`, under `branch_codes`.
+This test reads each campus and year's own meta and checks that year's rows
+against it. A campus or year whose meta has no codes is a failure, not a
+default: a new year's codes come from that year's own list.
 
 Run: python3 -I scripts/test_branch_codes.py
 """
@@ -26,45 +27,52 @@ def load(path):
 class BranchCodeSetTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.sets = branch_codes.load_sets()
         cls.files = branch_codes.data_files()
+
+    def entries(self):
+        """(campus, year, entry, rows) for every campus and year that has data."""
+        for path in self.files:
+            campus, year = branch_codes.campus_year_for(path)
+            yield campus, year, branch_codes.entry_for(campus, year), load(path)
 
     def test_there_is_data_to_check(self):
         self.assertTrue(self.files, "no campus data files found")
 
-    def test_every_campus_and_year_has_a_code_set(self):
-        for path in self.files:
-            campus, year = branch_codes.campus_year_for(path)
+    def test_every_campus_and_year_has_codes_in_its_own_meta(self):
+        for campus, year, entry, _rows in self.entries():
             self.assertIsNotNone(
-                branch_codes.entry_for(self.sets, campus, year),
-                "%s/%s has data but no entry in data/shared/branch_code_sets.json; "
-                "add that year's codes from its own list rather than reusing another year's"
-                % (campus, year),
+                entry,
+                "%s/%s has data but no branch_codes in %s; add that year's codes there, "
+                "taken from its own list rather than another year's"
+                % (campus, year, os.path.relpath(branch_codes.meta_path(campus, year), branch_codes.ROOT)),
             )
 
-    def test_every_code_has_a_label(self):
-        for campus, years in self.sets.items():
-            for year, entry in years.items():
-                codes = entry.get("codes") or {}
-                self.assertTrue(codes, "%s/%s lists no codes" % (campus, year))
-                for code, spec in codes.items():
-                    self.assertTrue(
-                        (spec.get("label") or "").strip(),
-                        "%s/%s code %s has no label" % (campus, year, code),
-                    )
-                    self.assertTrue(
-                        spec.get("wording"),
-                        "%s/%s code %s lists no wording that maps to it" % (campus, year, code),
-                    )
+    def test_every_code_has_a_label_and_a_wording(self):
+        for campus, year, entry, _rows in self.entries():
+            if entry is None:
+                continue
+            codes = entry.get("codes") or {}
+            self.assertTrue(codes, "%s/%s lists no codes" % (campus, year))
+            self.assertTrue(
+                (entry.get("source") or "").strip(),
+                "%s/%s does not say where its codes came from" % (campus, year),
+            )
+            for code, spec in codes.items():
+                self.assertTrue(
+                    (spec.get("label") or "").strip(),
+                    "%s/%s code %s has no label" % (campus, year, code),
+                )
+                self.assertTrue(
+                    spec.get("wording"),
+                    "%s/%s code %s lists no wording that maps to it" % (campus, year, code),
+                )
 
     def test_every_row_carries_a_code_from_its_own_campus_and_year(self):
-        for path in self.files:
-            campus, year = branch_codes.campus_year_for(path)
-            entry = branch_codes.entry_for(self.sets, campus, year)
+        for campus, year, entry, rows in self.entries():
             if entry is None:
-                continue  # the missing entry is its own failure above
+                continue
             valid = set((entry.get("codes") or {}).keys())
-            for row in load(path):
+            for row in rows:
                 self.assertIn(
                     row.get("branch_code"),
                     valid,
@@ -74,19 +82,17 @@ class BranchCodeSetTest(unittest.TestCase):
                 )
 
     def test_code_agrees_with_the_stored_wording(self):
-        for path in self.files:
-            campus, year = branch_codes.campus_year_for(path)
-            entry = branch_codes.entry_for(self.sets, campus, year)
+        for campus, year, entry, rows in self.entries():
             if entry is None:
                 continue
-            for row in load(path):
+            for row in rows:
                 wording = row.get("branch") or ""
                 if not wording.strip():
                     continue
                 expected = branch_codes.code_for_wording(entry, wording)
                 self.assertIsNotNone(
                     expected,
-                    "row %s (%s) stores branch %r, which is not in the %s/%s code set; "
+                    "row %s (%s) stores branch %r, which is not in the %s/%s codes; "
                     "add the wording there if it belongs to one of that year's codes"
                     % (row.get("id"), row.get("name"), wording, campus, year),
                 )
@@ -98,8 +104,8 @@ class BranchCodeSetTest(unittest.TestCase):
                 )
 
     def test_only_a_row_without_a_branch_may_have_no_code(self):
-        for path in self.files:
-            for row in load(path):
+        for _campus, _year, _entry, rows in self.entries():
+            for row in rows:
                 if row.get("branch_code") == "":
                     self.assertFalse(
                         (row.get("branch") or "").strip(),
@@ -108,12 +114,10 @@ class BranchCodeSetTest(unittest.TestCase):
                     )
 
     def test_every_code_in_a_set_is_used_by_a_row(self):
-        for path in self.files:
-            campus, year = branch_codes.campus_year_for(path)
-            entry = branch_codes.entry_for(self.sets, campus, year)
+        for campus, year, entry, rows in self.entries():
             if entry is None:
                 continue
-            used = {row.get("branch_code") for row in load(path)}
+            used = {row.get("branch_code") for row in rows}
             for code in (entry.get("codes") or {}):
                 self.assertIn(
                     code,
