@@ -12951,7 +12951,7 @@
     "lng": -121.9552,
     "region_pin": false,
     "no_profile": false,
-    "caveat": "The year line here comes from a mirror listing of their LinkedIn profile, not from a profile page I could open. The profile link on the row was supplied later and was confirmed as theirs by a classmate on 25 December 2026. The mirror records Jaypee University of Information Technology, 2001-2005, B.Tech Computer Science, UnitedHealth Group in Santa Clara, and InterraIT before that.",
+    "caveat": "The year line here comes from a mirror listing of their LinkedIn profile, not from a profile page I could open. The profile link on the row was supplied later and was confirmed on 25 December 2026. The mirror records Jaypee University of Information Technology, 2001-2005, B.Tech Computer Science, UnitedHealth Group in Santa Clara, and InterraIT before that.",
     "sources": [
       {
         "label": "Alumnius listing",
@@ -13033,7 +13033,7 @@
         "closing": true
       }
     ],
-  "updated_at": "2026-12-21T19:54:04+05:30",
+  "updated_at": "2026-12-29T11:18:00+05:30",
   "status": "verified",
   "status_label": "Verified",
   "last_source": "osint"
@@ -13288,7 +13288,7 @@
     "lng": -98.5795,
     "region_pin": true,
     "no_profile": false,
-    "caveat": "JIIT states this degree and role itself, on its alumni page and on its Computer Science department page, rather than a profile they filled in. The LinkedIn profile on the row was confirmed as theirs by a classmate on 25 December 2026. The photo is the one their public profile serves to a signed-out visitor, read through Bernardo on 29 December 2026 at 200 by 200, the largest size that page offered, and stored here with its metadata stripped.",
+    "caveat": "JIIT states this degree and role itself, on its alumni page and on its Computer Science department page, rather than a profile they filled in. The LinkedIn profile on the row was confirmed on 25 December 2026. The photo is the one their public profile serves to a signed-out visitor, read through Bernardo on 29 December 2026 at 200 by 200, the largest size that page offered, and stored here with its metadata stripped.",
     "sources": [
       {
         "label": "JIIT alumni page",
@@ -13399,7 +13399,7 @@
         "closing": true
       }
     ],
-  "updated_at": "2026-12-29T09:10:00+05:30",
+  "updated_at": "2026-12-29T11:18:00+05:30",
   "status": "verified",
   "status_label": "Verified",
   "last_source": "LinkedIn profile"
@@ -15112,7 +15112,7 @@
     "lng": 77.5775,
     "region_pin": false,
     "no_profile": false,
-    "caveat": "Institution-side record: the batch comes from JIIT's alumni network card, not from a profile. The branch is from JIIT's own list of the 2001-2005 batch, which puts them under Electronics and Communication. The LinkedIn profile on the row was confirmed as theirs by a classmate on 25 December 2026. Read from their own public LinkedIn profile through Bridgly on 28 December 2026: Product Manager - CX Preferred Success at SAP since June 2023, in West Chester, Pennsylvania, and every dated position back to February 2005, which starts at HCL Technology rather than the SAP Labs India line the placement record carried. The profile's education section gives the Jaypee B-Tech in Electronics and Communication Engineering from 2001 to 2005. The photo is the one that profile serves to a signed-out visitor, downloaded on 28 December 2026 at 800 by 800 with its metadata stripped.",
+    "caveat": "Institution-side record: the batch comes from JIIT's alumni network card, not from a profile. The branch is from JIIT's own list of the 2001-2005 batch, which puts them under Electronics and Communication. The LinkedIn profile on the row was confirmed on 25 December 2026. Read from their own public LinkedIn profile through Bridgly on 28 December 2026: Product Manager - CX Preferred Success at SAP since June 2023, in West Chester, Pennsylvania, and every dated position back to February 2005, which starts at HCL Technology rather than the SAP Labs India line the placement record carried. The profile's education section gives the Jaypee B-Tech in Electronics and Communication Engineering from 2001 to 2005. The photo is the one that profile serves to a signed-out visitor, downloaded on 28 December 2026 at 800 by 800 with its metadata stripped.",
     "sources": [
       {
         "label": "JIIT alumni network card",
@@ -15212,7 +15212,7 @@
         "closing": true
       }
     ],
-  "updated_at": "2026-12-28T10:08:00+05:30",
+  "updated_at": "2026-12-29T11:18:00+05:30",
   "status": "verified",
   "status_label": "Verified",
   "last_source": "LinkedIn profile"
@@ -20853,7 +20853,7 @@
     "lng": 77.209,
     "region_pin": false,
     "no_profile": false,
-    "caveat": "Institution-side record: the batch comes from JIIT's alumni network card, not from a profile. The branch is from JIIT's own list of the 2001-2005 batch, which puts them under Computer Science. The LinkedIn profile on the row was confirmed as theirs by a classmate on 25 December 2026. Read from that profile through Bridgly on 28 December 2026: BA Manager at EY since December 2021, in Noida, and eight dated positions back to February 2006. The profile's education section does not name Jaypee at all: it files a B.Tech in Computer Science from 2002 to 2005 under a school named Kendriya Vidyalaya, beside a 1999 to 2002 diploma, so the Jaypee B.Tech here stays the institution's record line and no degree from the profile is claimed. The photo is the one the Bridgly partner feed served for their profile, downloaded on 29 December 2026 and stored here with its metadata stripped; Swaroop ruled on 29 December 2026 that a read from that feed counts as the person's own profile, so the row records the feed as its source rather than the public page.",
+    "caveat": "Institution-side record: the batch comes from JIIT's alumni network card, not from a profile. The branch is from JIIT's own list of the 2001-2005 batch, which puts them under Computer Science. The LinkedIn profile on the row was confirmed on 25 December 2026. Read from that profile through Bridgly on 28 December 2026: BA Manager at EY since December 2021, in Noida, and eight dated positions back to February 2006. The profile's education section does not name Jaypee at all: it files a B.Tech in Computer Science from 2002 to 2005 under a school named Kendriya Vidyalaya, beside a 1999 to 2002 diploma, so the Jaypee B.Tech here stays the institution's record line and no degree from the profile is claimed. The photo is the one the Bridgly partner feed served for their profile, downloaded on 29 December 2026 and stored here with its metadata stripped; Swaroop ruled on 29 December 2026 that a read from that feed counts as the person's own profile, so the row records the feed as its source rather than the public page.",
     "sources": [
       {
         "label": "JIIT alumni network card",
@@ -20945,7 +20945,7 @@
         "closing": true
       }
     ],
-  "updated_at": "2026-12-29T05:40:00+05:30",
+  "updated_at": "2026-12-29T11:18:00+05:30",
   "status": "verified",
   "status_label": "Verified",
   "last_source": "LinkedIn profile"
