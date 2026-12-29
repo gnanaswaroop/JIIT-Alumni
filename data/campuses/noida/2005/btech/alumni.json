@@ -4392,7 +4392,7 @@
     "lng": 77.5946,
     "region_pin": false,
     "no_profile": false,
-    "caveat": "Career from their LinkedIn profile, which gives Daimler Truck Innovation Center India from October 2025 with the earlier roles before it. The profile files the degree under LinkedIn's Jaypee University of Information Technology page; it is counted as JIIT Noida because that university opened at Waknaghat in 2002, so a 2001-2005 batch could not have been there. The profile does not give the education years. The coordinates are the city of their current role, Bengaluru, not a home address.",
+    "caveat": "Career from their LinkedIn profile, which gives Daimler Truck Innovation Center India from October 2025 with the earlier roles before it. The profile files the degree under LinkedIn's Jaypee University of Information Technology page; it is counted as JIIT Noida because that university opened at Waknaghat in 2002, so a 2001-2005 batch could not have been there. The profile does not give the education years. The coordinates are the city of their current role, Bengaluru, not a home address. Read from their own LinkedIn profile through Social Fetch on 29 December 2026: the four job titles the row was missing, under the companies and dates it already had. The current role, company, location and education are unchanged, and the education years are still absent because the profile does not give them.",
     "sources": [
       {
         "label": "JIIT's list of the 2001-2005 batch, name and branch (official record)",
@@ -4422,7 +4422,7 @@
       {
         "kind": "work",
         "co": "Commonwealth Bank",
-        "qual": "",
+        "qual": "Senior Engineer (Pega CLSA Part 1,CSSA , CSA)",
         "field": "",
         "from": "2020-12",
         "to": "2025-10"
@@ -4430,7 +4430,7 @@
       {
         "kind": "work",
         "co": "Accenture",
-        "qual": "",
+        "qual": "Application Development Specialist (Team Lead)",
         "field": "",
         "from": "2019-09",
         "to": "2020-11"
@@ -4438,7 +4438,7 @@
       {
         "kind": "work",
         "co": "Genpact Headstrong",
-        "qual": "",
+        "qual": "Lead Consultant",
         "field": "",
         "from": "2011",
         "to": "2019-09"
@@ -4446,7 +4446,7 @@
       {
         "kind": "work",
         "co": "Birlasoft",
-        "qual": "",
+        "qual": "Senior Software Engineer",
         "field": "",
         "from": "2011-01",
         "to": "2011-09"
@@ -4462,10 +4462,10 @@
         "closing": true
       }
     ],
-  "updated_at": "2026-12-22T15:00:53+05:30",
+  "updated_at": "2026-12-29T10:39:00+05:30",
   "status": "verified",
   "status_label": "Verified",
-  "last_source": "JIIT's list of the 2001-2005 batch, name and branch (official record)"
+  "last_source": "LinkedIn profile"
  },
   {
     "id": "uj0lbz1skv",
