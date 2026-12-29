@@ -4899,7 +4899,7 @@
     "lng": 55.2708,
     "region_pin": false,
     "no_profile": false,
-    "caveat": "",
+    "caveat": "Read from their own LinkedIn profile through Social Fetch on 29 December 2026: the 2008-2011 role is at CampusEAI, which replaces the Campus Consortium Foundation entry. The other nine roles and both education entries match the profile, and the profile carries no picture, so the row stays without one.",
     "sources": [],
     "branch_label": "Electronics and Communications Engineering",
     "branch_group": "Electronics and Electrical",
@@ -4967,7 +4967,7 @@
       },
       {
         "kind": "work",
-        "co": "Campus Consortium Foundation",
+        "co": "CampusEAI",
         "qual": "Associate Support Lead",
         "field": "",
         "from": "2008-08",
@@ -5009,10 +5009,10 @@
         "closing": true
       }
     ],
-  "updated_at": "2026-12-21T15:57:41+05:30",
+  "updated_at": "2026-12-29T15:04:00+05:30",
   "status": "verified",
   "status_label": "Verified",
-  "last_source": ""
+  "last_source": "LinkedIn profile"
  },
   {
     "id": "zfncjv176t",
