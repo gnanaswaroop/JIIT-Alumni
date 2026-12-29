@@ -5775,13 +5775,13 @@
     "branch_manual": "",
     "branch_source": "profile",
     "profile_url": "https://www.linkedin.com/in/ravi-chaitanya",
-    "photo_url": "",
-    "photo_source": "profile-link",
+    "photo_url": "/photos/gyi0q2yklc.jpg",
+    "photo_source": "licdn",
     "lat": 40.9257,
     "lng": -73.1409,
     "region_pin": false,
     "no_profile": false,
-    "caveat": "",
+    "caveat": "The photo is the one the Bridgly partner feed served for their profile, downloaded on 29 December 2026 and stored here with its metadata stripped; Swaroop ruled on 29 December 2026 that a read from that feed counts as the person's own profile, so the row records the feed as its source rather than the public page.",
     "sources": [],
     "branch_label": "Computer Science",
     "branch_group": "Computer Science",
@@ -5867,10 +5867,10 @@
         "closing": true
       }
     ],
-  "updated_at": "2026-12-21T19:54:04+05:30",
+  "updated_at": "2026-12-29T05:40:00+05:30",
   "status": "verified",
   "status_label": "Verified",
-  "last_source": ""
+  "last_source": "LinkedIn profile"
  },
   {
     "id": "mft7t867c3",
