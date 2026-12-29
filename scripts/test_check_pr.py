@@ -297,6 +297,11 @@ def main():
     results.append(quote_case("attribution with a file name in it", True,
                               PR_REVIEWS='The owner said (see README.md): "Codes only".'))
 
+    # The document words are read across the sentence, not just the side that attributes it,
+    # so a pronoun does not become the owner's when the sentence says it came from a profile.
+    results.append(quote_case("he said, then the profile", False,
+                              PR_REVIEWS='He said "Senior Engineer" on the profile.'))
+
     print("\n%d of %d passed" % (sum(results), len(results)))
     return 0 if all(results) else 1
 

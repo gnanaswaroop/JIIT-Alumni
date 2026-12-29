@@ -95,11 +95,15 @@ def sentence_side(raw):
     return re.sub(r"\s+", " ", re.sub(r"(?m)^\s*>\s?", "", raw)).strip()
 
 
-def attribution_allowed(side):
-    """Whether the person a lead-in refers to is the owner rather than a profile."""
+def attribution_allowed(side, sentence):
+    """Whether the person a lead-in refers to is the owner rather than a profile.
+
+    The document words are looked for across the whole sentence, so "he said" does not
+    become the owner's when the sentence goes on to say it came from the profile.
+    """
     if OWNER_NAMED.search(side):
         return True
-    return bool(OWNER_PRONOUN.search(side)) and not DATA_SOURCE.search(side)
+    return bool(OWNER_PRONOUN.search(side)) and not DATA_SOURCE.search(sentence)
 
 
 def owner_attribution(text, quote):
@@ -113,7 +117,7 @@ def owner_attribution(text, quote):
     after = sentence_side(re.split(SENTENCE_END, text[quote.end():quote.end() + 120])[0])
     leading = LEADING_ATTRIBUTION.search(before) or LEADING_COLON.search(before) or LEADING_NOUN.search(before)
     trailing = TRAILING_ATTRIBUTION.search(after)
-    return bool((leading or trailing) and attribution_allowed(before if leading else after))
+    return bool((leading or trailing) and attribution_allowed(before if leading else after, before + " " + after))
 
 
 def owner_quote_findings(text):
