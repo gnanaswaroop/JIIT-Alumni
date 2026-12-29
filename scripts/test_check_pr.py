@@ -266,6 +266,24 @@ def main():
     results.append(quote_case("owner mentioned before the quote's sentence", False,
                               PR_REVIEWS='He raised the photo question. The page says "Use labels".'))
 
+    # Data pull requests quote LinkedIn profiles, and those quotes sit beside his, their and
+    # he as often as the owner's own do: a pronoun next to a profile or another document is
+    # not an attribution of the owner, so the rule has to leave those alone.
+    results.append(quote_case("a quote from someone's profile", False,
+                              PR_REVIEWS='His profile states "Head of Product, Acme Corp" for that role.'))
+    results.append(quote_case("a quote from their profile", False,
+                              PR_REVIEWS='Their profile states "Founder" for the 2005 entry.'))
+    results.append(quote_case("a profile quote beside an owner mention", False,
+                              PR_REVIEWS='Their profile states "Founder". This follows the owner\'s instruction of 29 December.'))
+
+    # A properly cited quote has to pass whichever channel the citation comes from.
+    results.append(quote_case("cited by a phone-channel id", False,
+                              PR_REVIEWS='The owner said "codes only" (phonemsg-01MA8MQA87CZZSH3AR3B7J8TRJ).'))
+    results.append(quote_case("cited by a WhatsApp id", False,
+                              PR_REVIEWS='He said "codes only" (WhatsApp wamid.HBgMOTE5NzAxODEyMjI4FQIAEhggQUM1OTkxNDdF).'))
+    results.append(quote_case("cited by a chat event id", False,
+                              PR_REVIEWS='The owner said "codes only" (chatevent-01MA4PP5PX0000000000000000).'))
+
     print("\n%d of %d passed" % (sum(results), len(results)))
     return 0 if all(results) else 1
 

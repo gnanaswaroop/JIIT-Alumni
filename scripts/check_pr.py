@@ -46,17 +46,26 @@ INJECTION = [
 # automation posts as his account, so prose that reports his decision is the one thing
 # in a comment that can be mistaken for his approval: without a message id it counts
 # as no approval at all.
-OWNER_QUOTE_ATTRIBUTION = re.compile(
-    r"(?i)\b(?:the owner|owner'?s?|swaroop|his|their|he)\b[^.\n]{0,40}?"
-    r"(?:words?|answer|said|says|asked|ruled|confirmed|approved|decided|decision|chose|choice|wants|replied|instruction"
+#
+# Data pull requests quote LinkedIn profiles, and those quotes sit next to his, their
+# and he as often as the owner's own do, so a bare pronoun only counts when nothing in
+# the sentence says it came from a profile or another document.
+ATTRIBUTION_VERB = re.compile(
+    r"(?i)\b(?:words?|answer|said|says|asked|ruled|confirmed|approved|decided|decision|chose|choice|wants|replied|instruction"
     r"|adds|added|notes|noted|writes|wrote|states|stated|explains|explained|tells|told|claims|claimed|put it)\b"
-    r"|\bin (?:his|their) (?:own )?words\b"
+)
+OWNER_NAMED = re.compile(r"(?i)\b(?:the owner|owner'?s?|swaroop)\b")
+OWNER_PRONOUN = re.compile(r"(?i)\b(?:he|his|she|her|hers|they|their|theirs)\b")
+DATA_SOURCE = re.compile(
+    r"(?i)\b(?:profile|headline|bio|biography|summary|listing|resume|cv|page|about|description|post|feed|timeline)\b"
 )
 QUOTED_SPAN = re.compile(r"[\"\u201c]([^\"\u201c\u201d\n]{2,200})[\"\u201d]")
+# Every shape a message id takes on the channels we read: a chat event, a phone-channel
+# message, a WhatsApp message, an agent message, or a Telegram or SMS number.
 MESSAGE_ID = re.compile(
-    r"(?i)\b(?:message|msg|chat|telegram|whatsapp|imessage|chat[_ ]?event|chatevent)\b[^.\n]{0,24}?"
-    r"(?:chatevent-[0-9A-Za-z]{8,}|\d{6,})"
-    r"|chatevent-[0-9A-Za-z]{8,}"
+    r"(?i)\b(?:message|msg|chat|telegram|whatsapp|imessage|sms)\b[^.\n]{0,24}?\d{6,}"
+    r"|\b(?:chatevent|phonemsg|imsgmsg|agentmsg|chatmsg)-[0-9A-Za-z]{8,}"
+    r"|\bwamid\.[A-Za-z0-9+/=_\-]{16,}"
 )
 
 
@@ -69,6 +78,15 @@ def quote_gap(citation, quote):
     return 0
 
 
+def attribution_side(side):
+    """Whether this half of a sentence attributes the quote to the owner."""
+    if not ATTRIBUTION_VERB.search(side):
+        return False
+    if OWNER_NAMED.search(side):
+        return True
+    return bool(OWNER_PRONOUN.search(side)) and not DATA_SOURCE.search(side)
+
+
 def owner_attribution(text, quote):
     """Whether this quote is put in the owner's mouth, before it or after it.
 
@@ -78,7 +96,7 @@ def owner_attribution(text, quote):
     """
     before = re.split(r"[.!?\n]", text[max(0, quote.start() - 90):quote.start()])[-1]
     after = re.split(r"[.!?\n]", text[quote.end():quote.end() + 90])[0]
-    return bool(OWNER_QUOTE_ATTRIBUTION.search(before) or OWNER_QUOTE_ATTRIBUTION.search(after))
+    return attribution_side(before) or attribution_side(after)
 
 
 def owner_quote_findings(text):
