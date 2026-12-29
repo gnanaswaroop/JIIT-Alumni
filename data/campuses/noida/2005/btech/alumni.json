@@ -13282,13 +13282,13 @@
     "branch_manual": "",
     "branch_source": "institution",
     "profile_url": "https://www.linkedin.com/in/prakash-gupta-13231390/",
-    "photo_url": "",
-    "photo_source": "profile-link",
+    "photo_url": "/photos/7l6t1q555h.jpg",
+    "photo_source": "licdn",
     "lat": 39.8283,
     "lng": -98.5795,
     "region_pin": true,
     "no_profile": false,
-    "caveat": "JIIT states this degree and role itself, on its alumni page and on its Computer Science department page, rather than a profile they filled in. The LinkedIn profile on the row was confirmed as theirs by a classmate on 25 December 2026. No photo is on record, so this row shows initials.",
+    "caveat": "JIIT states this degree and role itself, on its alumni page and on its Computer Science department page, rather than a profile they filled in. The LinkedIn profile on the row was confirmed as theirs by a classmate on 25 December 2026. The photo is the one their public profile serves to a signed-out visitor, read through Bernardo on 29 December 2026 at 200 by 200, the largest size that page offered, and stored here with its metadata stripped.",
     "sources": [
       {
         "label": "JIIT alumni page",
@@ -13399,10 +13399,10 @@
         "closing": true
       }
     ],
-  "updated_at": "2026-12-21T19:54:04+05:30",
+  "updated_at": "2026-12-29T09:10:00+05:30",
   "status": "verified",
   "status_label": "Verified",
-  "last_source": ""
+  "last_source": "LinkedIn profile"
  },
   {
     "id": "hpptyetaoa",
