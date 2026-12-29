@@ -7183,7 +7183,7 @@
     "lng": -98.5795,
     "region_pin": true,
     "no_profile": false,
-    "caveat": "Read from their own LinkedIn profile through Social Fetch on 27 December 2026: the current role, all eight positions and the two schools. Where the profile gives only a year, only the year is recorded. The profile lists no Jaypee degree, so the Jaypee B.Tech on the row still rests on the batch record. The profile carries no display picture. The photo is the one the Mouter partner feed served for their profile, downloaded on 29 December 2026 and stored here with its metadata stripped; Swaroop ruled on 29 December 2026 that a read from that feed counts as the person's own profile, so the row records the feed as its source rather than the public page.",
+    "caveat": "Read from their own LinkedIn profile through Social Fetch on 27 December 2026: the current role, all eight positions and the two schools. Where the profile gives only a year, only the year is recorded. The profile lists no Jaypee degree, so the Jaypee B.Tech on the row still rests on the batch record. Swaroop checked the profile on 29 December 2026 and confirmed that it carries the same picture as the one stored on this row. The photo is the one the Mouter partner feed served for their profile, downloaded on 29 December 2026 and stored here with its metadata stripped; Swaroop ruled on 29 December 2026 that a read from that feed counts as the person's own profile, so the row records the feed as its source rather than the public page.",
     "sources": [
       {
         "label": "JIIT alumni page (current, does not list them)",
@@ -7293,7 +7293,7 @@
         "source": "profile"
       }
     ],
-    "updated_at": "2026-12-29T05:40:00+05:30",
+    "updated_at": "2026-12-29T06:12:00+05:30",
     "status": "verified",
     "status_label": "Verified",
     "last_source": "LinkedIn profile"
