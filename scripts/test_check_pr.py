@@ -284,6 +284,19 @@ def main():
     results.append(quote_case("cited by a chat event id", False,
                               PR_REVIEWS='The owner said "codes only" (chatevent-01MA4PP5PX0000000000000000).'))
 
+    # The verb has to be the one that introduces the quote, and the lead-in has to survive
+    # a blockquote, a colon with a file name in it, and a noun carrying the attribution.
+    results.append(quote_case("owner added a link, nothing quoted", False,
+                              PR_REVIEWS='The owner added a link to the page\'s "Use labels" section.'))
+    results.append(quote_case("his words about photos were quoted", True,
+                              PR_REVIEWS='Swaroop answered in chat. His words about photos were "keep fetching photos".'))
+    results.append(quote_case("cited by a numeric chat event id", False,
+                              PR_REVIEWS='The owner said "Codes only" (chat_event 299834442).'))
+    results.append(quote_case("attribution above a blockquote", True,
+                              PR_REVIEWS='The owner said:\n> "Codes only".'))
+    results.append(quote_case("attribution with a file name in it", True,
+                              PR_REVIEWS='The owner said (see README.md): "Codes only".'))
+
     print("\n%d of %d passed" % (sum(results), len(results)))
     return 0 if all(results) else 1
 

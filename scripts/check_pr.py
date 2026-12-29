@@ -50,20 +50,32 @@ INJECTION = [
 # Data pull requests quote LinkedIn profiles, and those quotes sit next to his, their
 # and he as often as the owner's own do, so a bare pronoun only counts when nothing in
 # the sentence says it came from a profile or another document.
-ATTRIBUTION_VERB = re.compile(
-    r"(?i)\b(?:words?|answer|said|says|asked|ruled|confirmed|approved|decided|decision|chose|choice|wants|replied|instruction"
-    r"|adds|added|notes|noted|writes|wrote|states|stated|explains|explained|tells|told|claims|claimed|put it)\b"
+ATTRIBUTION_VERB = (
+    r"(?:words?|answer|said|says|asked|ruled|confirmed|approved|decided|decision|chose|choice|wants|replied|instruction"
+    r"|adds|added|notes|noted|writes|wrote|states|stated|explains|explained|tells|told|claims|claimed|put it)"
 )
+OWNER_REF = r"(?:the owner|owner'?s?|swaroop|he|his|she|her|hers|they|their|theirs)"
+# The verb has to be the one that introduces the quote, at the end of the lead-in, so
+# "the owner added a link to the page's 'use labels' section" is not an attribution.
+LEADING_ATTRIBUTION = re.compile(rf"(?i)\b{OWNER_REF}\b[^.\n]{{0,40}}?\b{ATTRIBUTION_VERB}\b\s*[:,]?$")
+# A colon does the same job from further back: "he ruled on the photo question (Telegram
+# 299887384): " introduces the quote even with the id in between.
+LEADING_COLON = re.compile(rf"(?i)\b{OWNER_REF}\b[^.\n]{{0,60}}?\b{ATTRIBUTION_VERB}\b[^\n]*:$")
+# The noun can carry the attribution too, when the sentence then lands on the quote:
+# "his words about photos were ..." attributes the quote without a speech verb.
+LEADING_NOUN = re.compile(rf"(?i)\b{OWNER_REF}\b[^.\n]{{0,60}}?\b(?:words?|answer|decision|instruction)\b[^.\n]{{0,30}}?(?:were|was|is|are|:)$")
+TRAILING_ATTRIBUTION = re.compile(rf"(?i)^[,;:-]?\s*{OWNER_REF}\b[^.\n]{{0,30}}?\b{ATTRIBUTION_VERB}\b")
 OWNER_NAMED = re.compile(r"(?i)\b(?:the owner|owner'?s?|swaroop)\b")
 OWNER_PRONOUN = re.compile(r"(?i)\b(?:he|his|she|her|hers|they|their|theirs)\b")
 DATA_SOURCE = re.compile(
-    r"(?i)\b(?:profile|headline|bio|biography|summary|listing|resume|cv|page|about|description|post|feed|timeline)\b"
+    r"(?i)\b(?:profile|headline|bio|biography|summary|listing|resume|cv|page|about section|description|post|feed|timeline)\b"
 )
 QUOTED_SPAN = re.compile(r"[\"\u201c]([^\"\u201c\u201d\n]{2,200})[\"\u201d]")
+SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 # Every shape a message id takes on the channels we read: a chat event, a phone-channel
 # message, a WhatsApp message, an agent message, or a Telegram or SMS number.
 MESSAGE_ID = re.compile(
-    r"(?i)\b(?:message|msg|chat|telegram|whatsapp|imessage|sms)\b[^.\n]{0,24}?\d{6,}"
+    r"(?i)\b(?:message|msg|chat[_ ]?event|chatevent|chat|telegram|whatsapp|imessage|sms)\b[^.\n]{0,24}?\d{6,}"
     r"|\b(?:chatevent|phonemsg|imsgmsg|agentmsg|chatmsg)-[0-9A-Za-z]{8,}"
     r"|\bwamid\.[A-Za-z0-9+/=_\-]{16,}"
 )
@@ -78,10 +90,13 @@ def quote_gap(citation, quote):
     return 0
 
 
-def attribution_side(side):
-    """Whether this half of a sentence attributes the quote to the owner."""
-    if not ATTRIBUTION_VERB.search(side):
-        return False
+def sentence_side(raw):
+    """One side of a quote, folded to a line with its quote markers removed."""
+    return re.sub(r"\s+", " ", re.sub(r"(?m)^\s*>\s?", "", raw)).strip()
+
+
+def attribution_allowed(side):
+    """Whether the person a lead-in refers to is the owner rather than a profile."""
     if OWNER_NAMED.search(side):
         return True
     return bool(OWNER_PRONOUN.search(side)) and not DATA_SOURCE.search(side)
@@ -94,9 +109,11 @@ def owner_attribution(text, quote):
     one, so it counts the same. Either way it has to sit in the quote's own sentence: a
     mention of the owner in the sentence before or after says nothing about this quote.
     """
-    before = re.split(r"[.!?\n]", text[max(0, quote.start() - 90):quote.start()])[-1]
-    after = re.split(r"[.!?\n]", text[quote.end():quote.end() + 90])[0]
-    return attribution_side(before) or attribution_side(after)
+    before = sentence_side(re.split(SENTENCE_END, text[max(0, quote.start() - 120):quote.start()])[-1])
+    after = sentence_side(re.split(SENTENCE_END, text[quote.end():quote.end() + 120])[0])
+    leading = LEADING_ATTRIBUTION.search(before) or LEADING_COLON.search(before) or LEADING_NOUN.search(before)
+    trailing = TRAILING_ATTRIBUTION.search(after)
+    return bool((leading or trailing) and attribution_allowed(before if leading else after))
 
 
 def owner_quote_findings(text):
