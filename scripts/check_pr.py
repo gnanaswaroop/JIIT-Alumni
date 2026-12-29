@@ -48,7 +48,8 @@ INJECTION = [
 # as no approval at all.
 OWNER_QUOTE_ATTRIBUTION = re.compile(
     r"(?i)\b(?:the owner|owner'?s?|swaroop|his|their|he)\b[^.\n]{0,40}?"
-    r"(?:words?|answer|said|says|asked|ruled|confirmed|approved|decided|decision|chose|choice|wants|replied|instruction)\b"
+    r"(?:words?|answer|said|says|asked|ruled|confirmed|approved|decided|decision|chose|choice|wants|replied|instruction"
+    r"|adds|added|notes|noted|writes|wrote|states|stated|explains|explained|tells|told|claims|claimed|put it)\b"
     r"|\bin (?:his|their) (?:own )?words\b"
 )
 QUOTED_SPAN = re.compile(r"[\"\u201c]([^\"\u201c\u201d\n]{2,200})[\"\u201d]")
@@ -72,10 +73,11 @@ def owner_attribution(text, quote):
     """Whether this quote is put in the owner's mouth, before it or after it.
 
     A trailing attribution is the shape a generated review uses as readily as a leading
-    one, so it counts the same.
+    one, so it counts the same. Either way it has to sit in the quote's own sentence: a
+    mention of the owner in the sentence before or after says nothing about this quote.
     """
-    before = text[max(0, quote.start() - 90):quote.start()]
-    after = text[quote.end():quote.end() + 90]
+    before = re.split(r"[.!?\n]", text[max(0, quote.start() - 90):quote.start()])[-1]
+    after = re.split(r"[.!?\n]", text[quote.end():quote.end() + 90])[0]
     return bool(OWNER_QUOTE_ATTRIBUTION.search(before) or OWNER_QUOTE_ATTRIBUTION.search(after))
 
 

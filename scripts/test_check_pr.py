@@ -259,6 +259,13 @@ def main():
     results.append(quote_case("trailing attribution, only the first cited", True,
                               PR_REVIEWS=TRAILING_CITED + ' On photos "keep fetching photos", he added.'))
 
+    # The attribution has to be in the quote's own sentence, so a mention of the owner
+    # next door neither turns a quote into his nor lets it pass as cited.
+    results.append(quote_case("owner mentioned after the quote's sentence", False,
+                              PR_REVIEWS='The page says "Use labels". This follows the owner\'s instruction.'))
+    results.append(quote_case("owner mentioned before the quote's sentence", False,
+                              PR_REVIEWS='He raised the photo question. The page says "Use labels".'))
+
     print("\n%d of %d passed" % (sum(results), len(results)))
     return 0 if all(results) else 1
 
