@@ -15970,13 +15970,13 @@
     "branch_manual": "",
     "branch_source": "institution",
     "profile_url": "https://www.linkedin.com/in/rohitrawat1031",
-    "photo_url": "",
-    "photo_source": "profile-link",
+    "photo_url": "/photos/5kcpmsnnzu.jpg",
+    "photo_source": "licdn",
     "lat": 40.3916,
     "lng": -111.8508,
     "region_pin": false,
     "no_profile": false,
-    "caveat": "The profile link on record was a different man: it shows a DIT University degree from 2001 to 2005 and a University of Texas at Dallas master's, not Jaypee. That link has been cleared. What is left is the 2005 batch record and a public copy of a profile under this name, which gives a Jaypee B.Tech from 2001 to 2005, Staff Software Development Engineer in Test at Ancestry from March 2018, and Lehi, Utah. Until 26 December 2026 no profile URL was published here, so the row rested on the name, the batch and that copy. The profile link was added on 26 December 2026 from a correction submitted for this row and confirmed by the list's owner the same day. That profile labels its campus as the Waknaghat Jaypee university rather than JIIT Noida; the owner ruled that the two are the same institution for this purpose, so the difference is recorded here and is not treated as a mismatch. The branch is from JIIT's own list of the 2001-2005 batch, which puts them under Information Technology. Read from that profile through Bridgly on 28 December 2026: Principal Software Development Engineer in Test at Ancestry since March 2023, in Lehi, Utah, with eleven dated positions back to July 2005 and the Jaypee B.Tech in Information Technology from 2001 to 2005. Some of the older positions overlap in the profile (NIIT Technologies 2006 to 2010 alongside British Airways 2008 to 2009, and ING Vysya Life Insurance in 2006), and they are recorded as the profile shows them.",
+    "caveat": "The profile link on record was a different man: it shows a DIT University degree from 2001 to 2005 and a University of Texas at Dallas master's, not Jaypee. That link has been cleared. What is left is the 2005 batch record and a public copy of a profile under this name, which gives a Jaypee B.Tech from 2001 to 2005, Staff Software Development Engineer in Test at Ancestry from March 2018, and Lehi, Utah. Until 26 December 2026 no profile URL was published here, so the row rested on the name, the batch and that copy. The profile link was added on 26 December 2026 from a correction submitted for this row and confirmed by the list's owner the same day. That profile labels its campus as the Waknaghat Jaypee university rather than JIIT Noida; the owner ruled that the two are the same institution for this purpose, so the difference is recorded here and is not treated as a mismatch. The branch is from JIIT's own list of the 2001-2005 batch, which puts them under Information Technology. Read from that profile through Bridgly on 28 December 2026: Principal Software Development Engineer in Test at Ancestry since March 2023, in Lehi, Utah, with eleven dated positions back to July 2005 and the Jaypee B.Tech in Information Technology from 2001 to 2005. Some of the older positions overlap in the profile (NIIT Technologies 2006 to 2010 alongside British Airways 2008 to 2009, and ING Vysya Life Insurance in 2006), and they are recorded as the profile shows them. The photo is the one the Bridgly partner feed served for their profile, downloaded on 29 December 2026 and stored here with its metadata stripped; Swaroop ruled on 29 December 2026 that a read from that feed counts as the person's own profile, so the row records the feed as its source rather than the public page.",
     "sources": [
       {
         "label": "Batch record",
@@ -16102,7 +16102,7 @@
         "closing": true
       }
     ],
-  "updated_at": "2026-12-28T10:08:00+05:30",
+  "updated_at": "2026-12-29T05:40:00+05:30",
   "status": "verified",
   "status_label": "Verified",
   "last_source": "LinkedIn profile"
