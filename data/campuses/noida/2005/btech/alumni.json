@@ -20847,13 +20847,13 @@
     "branch_label": "Computer Science",
     "branch_group": "Computer Science",
     "profile_url": "https://www.linkedin.com/in/vineetbhardwaj-ba",
-    "photo_url": "",
-    "photo_source": "profile-link",
+    "photo_url": "/photos/kh1qnesg7l.jpg",
+    "photo_source": "licdn",
     "lat": 28.6139,
     "lng": 77.209,
     "region_pin": false,
     "no_profile": false,
-    "caveat": "Institution-side record: the batch comes from JIIT's alumni network card, not from a profile. The branch is from JIIT's own list of the 2001-2005 batch, which puts them under Computer Science. The LinkedIn profile on the row was confirmed as theirs by a classmate on 25 December 2026. Read from that profile through Bridgly on 28 December 2026: BA Manager at EY since December 2021, in Noida, and eight dated positions back to February 2006. The profile's education section does not name Jaypee at all: it files a B.Tech in Computer Science from 2002 to 2005 under a school named Kendriya Vidyalaya, beside a 1999 to 2002 diploma, so the Jaypee B.Tech here stays the institution's record line and no degree from the profile is claimed.",
+    "caveat": "Institution-side record: the batch comes from JIIT's alumni network card, not from a profile. The branch is from JIIT's own list of the 2001-2005 batch, which puts them under Computer Science. The LinkedIn profile on the row was confirmed as theirs by a classmate on 25 December 2026. Read from that profile through Bridgly on 28 December 2026: BA Manager at EY since December 2021, in Noida, and eight dated positions back to February 2006. The profile's education section does not name Jaypee at all: it files a B.Tech in Computer Science from 2002 to 2005 under a school named Kendriya Vidyalaya, beside a 1999 to 2002 diploma, so the Jaypee B.Tech here stays the institution's record line and no degree from the profile is claimed. The photo is the one the Bridgly partner feed served for their profile, downloaded on 29 December 2026 and stored here with its metadata stripped; Swaroop ruled on 29 December 2026 that a read from that feed counts as the person's own profile, so the row records the feed as its source rather than the public page.",
     "sources": [
       {
         "label": "JIIT alumni network card",
@@ -20945,7 +20945,7 @@
         "closing": true
       }
     ],
-  "updated_at": "2026-12-28T10:08:00+05:30",
+  "updated_at": "2026-12-29T05:40:00+05:30",
   "status": "verified",
   "status_label": "Verified",
   "last_source": "LinkedIn profile"
