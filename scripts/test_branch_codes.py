@@ -62,10 +62,23 @@ class BranchCodeSetTest(unittest.TestCase):
                     (spec.get("label") or "").strip(),
                     "%s/%s code %s has no label" % (campus, year, code),
                 )
+                wordings = spec.get("wording") or []
                 self.assertTrue(
-                    spec.get("wording"),
+                    wordings,
                     "%s/%s code %s lists no wording that maps to it" % (campus, year, code),
                 )
+                for wording in wordings:
+                    self.assertIsInstance(
+                        wording, str,
+                        "%s/%s code %s has a wording that is not text: %r"
+                        % (campus, year, code, wording),
+                    )
+                    self.assertTrue(
+                        wording.strip(),
+                        "%s/%s code %s lists a wording that is only whitespace (%r); "
+                        "remove it rather than letting it sit in the mapping"
+                        % (campus, year, code, wording),
+                    )
 
     def test_every_row_carries_a_code_from_its_own_campus_and_year(self):
         for campus, year, entry, rows in self.entries():
@@ -103,26 +116,34 @@ class BranchCodeSetTest(unittest.TestCase):
                     % (row.get("id"), row.get("name"), wording, expected, row.get("branch_code")),
                 )
 
-    def test_only_a_row_without_a_branch_may_have_no_code(self):
+    def test_branch_and_code_are_set_together(self):
         for _campus, _year, _entry, rows in self.entries():
             for row in rows:
-                if row.get("branch_code") == "":
-                    self.assertFalse(
-                        (row.get("branch") or "").strip(),
-                        "row %s (%s) has branch %r but no branch_code"
-                        % (row.get("id"), row.get("name"), row.get("branch")),
-                    )
+                wording = (row.get("branch") or "").strip()
+                code = (row.get("branch_code") or "").strip()
+                self.assertEqual(
+                    bool(wording), bool(code),
+                    "row %s (%s) has branch %r and branch_code %r; both are set or neither is"
+                    % (row.get("id"), row.get("name"), row.get("branch"), row.get("branch_code")),
+                )
 
     def test_every_code_in_a_set_is_used_by_a_row(self):
-        for campus, year, entry, rows in self.entries():
+        # A campus and year can hold several courses, and a code is valid for the
+        # whole year, so its use is counted across every course under it.
+        used = {}
+        for campus, year, _entry, rows in self.entries():
+            bucket = used.setdefault((campus, year), set())
+            bucket.update(row.get("branch_code") for row in rows)
+        for (campus, year), codes_used in used.items():
+            entry = branch_codes.entry_for(campus, year)
             if entry is None:
                 continue
-            used = {row.get("branch_code") for row in rows}
             for code in (entry.get("codes") or {}):
                 self.assertIn(
                     code,
-                    used,
-                    "%s/%s lists code %s but no row uses it" % (campus, year, code),
+                    codes_used,
+                    "%s/%s lists code %s but no row in any of its courses uses it"
+                    % (campus, year, code),
                 )
 
 
