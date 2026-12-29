@@ -1577,13 +1577,13 @@
     "branch_manual": "",
     "branch_source": "profile",
     "profile_url": "https://www.linkedin.com/in/akhilesh-jaiswal-643b9717",
-    "photo_url": "",
-    "photo_source": "profile-link",
+    "photo_url": "/photos/s7xv2i9g2l.jpg",
+    "photo_source": "licdn",
     "lat": 17.4065,
     "lng": 78.4772,
     "region_pin": false,
     "no_profile": false,
-    "caveat": "JIIT's own batch record and the 2005 placement list give this name and this branch. The LinkedIn profile on record, read through Social Fetch on 26 December 2026, states the current role: Consultant at HCLTech since June 2023, and the location Hyderabad, which the row already showed. No photo is on record, so the row keeps initials.",
+    "caveat": "JIIT's own batch record and the 2005 placement list give this name and this branch. The LinkedIn profile on record, read through Social Fetch on 26 December 2026, states the current role: Consultant at HCLTech since June 2023, and the location Hyderabad, which the row already showed. The photo is the one their public profile serves to a signed-out visitor, downloaded on 28 December 2026 at 200 by 200, the largest rendition that page offered, with its metadata stripped.",
     "sources": [],
     "branch_label": "Electronics and Communication",
     "branch_group": "Electronics and Electrical",
@@ -1612,10 +1612,10 @@
         "closing": true
       }
     ],
-  "updated_at": "2026-12-26T14:33:33+05:30",
+  "updated_at": "2026-12-29T05:40:00+05:30",
   "status": "verified",
   "status_label": "Verified",
-  "last_source": ""
+  "last_source": "LinkedIn profile"
  },
   {
     "id": "dpirsucipi",
