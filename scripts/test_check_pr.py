@@ -242,6 +242,14 @@ def main():
     results.append(quote_case("owner named, nothing quoted", False,
                               PR_REVIEWS="This follows the owner's instruction of 29 December."))
 
+    # One citation covers the quote it sits nearest, not every quote in the text: a review
+    # that cites one message and puts a second answer in the owner's mouth still fails.
+    PHOTO = 'On photos he said "keep fetching photos and once you fetch it or if it\'s missing then you can call it verified".'
+    PHOTO_CITED = 'The owner ruled on photos (Telegram 299887384): "keep fetching photos".'
+    results.append(quote_case("two quotes, the second uncited", True, PR_REVIEWS=CITED + " " + PHOTO))
+    results.append(quote_case("two quotes, the first uncited", True, PR_REVIEWS=PHOTO + " " + CITED))
+    results.append(quote_case("two quotes, each cited", False, PR_REVIEWS=CITED + " " + PHOTO_CITED))
+
     print("\n%d of %d passed" % (sum(results), len(results)))
     return 0 if all(results) else 1
 

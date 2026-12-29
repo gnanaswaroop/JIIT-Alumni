@@ -125,7 +125,9 @@ CLAUDE_NOTE = re.compile(r"<!--\s*claude-review\s+(\{[^<>]{0,300}\})\s*-->")
 
 def claude_notes(number):
     """Every claude-review note the owner's account left on the pull request, oldest first,
-    as (head_sha, verdict). A note from any other account counts for nothing."""
+    as (head_sha, verdict). A note from any other account counts for nothing. A note set
+    aside for an uncited owner quote is kept as (head_sha, ''), so it overrides an older
+    verdict on the same commit rather than being dropped."""
     notes = []
     for page in range(1, 6):
         _, comments = api("GET", f"issues/{number}/comments?per_page=100&page={page}")
@@ -134,8 +136,17 @@ def claude_notes(number):
                 continue
             body = c.get("body") or ""
             # A review that quotes the owner without the message it came from is not his
-            # decision, so its note cannot be read as approval for this commit.
+            # decision, so its note cannot be read as approval for this commit. It also
+            # supersedes an earlier note on the same commit: dropping it outright would
+            # leave a stale pass in force where a newer verdict was posted.
             if check_pr.owner_quote_findings(body):
+                for found in CLAUDE_NOTE.finditer(body):
+                    try:
+                        note = json.loads(found.group(1))
+                    except ValueError:
+                        continue
+                    if isinstance(note, dict) and isinstance(note.get("head_sha"), str):
+                        notes.append((note["head_sha"], ""))
                 continue
             for found in CLAUDE_NOTE.finditer(body):
                 try:
@@ -152,7 +163,9 @@ def claude_notes(number):
 
 def claude_verdict(number, head):
     """'pass', 'changes' or '' from the newest note for this exact commit. A note for an
-    older commit counts for nothing, so a push after a pass waits for a new review."""
+    older commit counts for nothing, so a push after a pass waits for a new review. A note
+    set aside for an uncited owner quote counts as no verdict at all, so it replaces any
+    earlier verdict on the same commit instead of letting that one stand."""
     latest = ""
     for sha, verdict in claude_notes(number):
         if sha == head:

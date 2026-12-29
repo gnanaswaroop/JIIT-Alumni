@@ -59,14 +59,29 @@ MESSAGE_ID = re.compile(
 )
 
 
+def quote_gap(citation, quote):
+    """Characters between a citation and a quote, zero if the citation sits inside it."""
+    if citation.end() <= quote.start():
+        return quote.start() - citation.end()
+    if citation.start() >= quote.end():
+        return citation.start() - quote.end()
+    return 0
+
+
 def owner_quote_findings(text):
-    """Rules for a quote attributed to the owner with no message id behind it."""
-    if not text or MESSAGE_ID.search(text):
+    """Rules for a quote attributed to the owner with no message id of its own."""
+    if not text:
         return []
-    for quote in QUOTED_SPAN.finditer(text):
-        before = text[max(0, quote.start() - 90):quote.start()]
-        if OWNER_QUOTE_ATTRIBUTION.search(before):
-            return ["owner quote without a message id"]
+    quotes = [quote for quote in QUOTED_SPAN.finditer(text)
+              if OWNER_QUOTE_ATTRIBUTION.search(text[max(0, quote.start() - 90):quote.start()])]
+    if not quotes:
+        return []
+    # A citation covers the quote it sits nearest to, so one message id cannot vouch for
+    # every quote in a paragraph: an uncited quote fails even beside a cited one.
+    cited = {min(range(len(quotes)), key=lambda i: quote_gap(citation, quotes[i]))
+             for citation in MESSAGE_ID.finditer(text)}
+    if len(cited) < len(quotes):
+        return ["owner quote without a message id"]
     return []
 
 
