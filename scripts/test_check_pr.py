@@ -88,9 +88,10 @@ def build(rows, change, base_files=None):
     return repo, base, head
 
 
-def check(repo, base, head):
+def check(repo, base, head, **env):
     """Run the checker as an outside contributor and return its findings."""
     settings = dict(os.environ, PR_AUTHOR="someone-else", PR_TITLE="", PR_BODY="")
+    settings.update(env)
     done = subprocess.run([sys.executable, "-I", CHECKER, base, head], cwd=repo, capture_output=True,
                           text=True, env=settings)
     return done.returncode, done.stdout
@@ -211,6 +212,95 @@ def main():
 
     results.append(warns("warns on an outside photo", "https://media.licdn.com/dms/image/x.jpg", "outside address"))
     results.append(warns("warns on a missing photo", "/photos/abc123.jpg", "not in the repository"))
+
+    # An owner quote has to cite the message it came from. The review automation posts as
+    # his account, so an uncited quote is the one thing that can be mistaken for approval.
+    FABRICATED = '**The owner\'s answer today, 29 December, in their words: "Codes only".**'
+    CITED = FABRICATED + " (message 299834442)"
+
+    def quote_case(name, wanted, **env):
+        def change(changed, repo):
+            changed[0]["role"] = "Senior Engineer"
+            return {}
+        repo, base, head = build([row("abc123")], change)
+        try:
+            out = check(repo, base, head, **env)[1]
+        finally:
+            shutil.rmtree(repo, ignore_errors=True)
+        found = blocking(out)
+        ok = bool(found) == wanted and (not wanted or any("owner quote" in line for line in found))
+        print("%-34s %s  %s" % (name, "PASS" if ok else "FAIL",
+                                ("blocked: " + found[0][:70]) if found else "nothing blocking"))
+        return ok
+
+    results.append(quote_case("owner quote in a review, no id", True, PR_REVIEWS=FABRICATED))
+    results.append(quote_case("owner quote in a review, cited", False, PR_REVIEWS=CITED))
+    results.append(quote_case("owner quote in the PR body, no id", True, PR_BODY=FABRICATED))
+    results.append(quote_case("owner quote in the PR body, cited", False, PR_BODY=CITED))
+    results.append(quote_case("a quote that is not the owner's", False,
+                              PR_REVIEWS='The page says "title and description could not be recovered".'))
+    results.append(quote_case("owner named, nothing quoted", False,
+                              PR_REVIEWS="This follows the owner's instruction of 29 December."))
+
+    # One citation covers the quote it sits nearest, not every quote in the text: a review
+    # that cites one message and puts a second answer in the owner's mouth still fails.
+    PHOTO = 'On photos he said "keep fetching photos and once you fetch it or if it\'s missing then you can call it verified".'
+    PHOTO_CITED = 'The owner ruled on photos (Telegram 299887384): "keep fetching photos".'
+    results.append(quote_case("two quotes, the second uncited", True, PR_REVIEWS=CITED + " " + PHOTO))
+    results.append(quote_case("two quotes, the first uncited", True, PR_REVIEWS=PHOTO + " " + CITED))
+    results.append(quote_case("two quotes, each cited", False, PR_REVIEWS=CITED + " " + PHOTO_CITED))
+
+    # A trailing attribution is the shape a generated review uses as readily as a leading
+    # one, so it counts the same: a quote with its attribution after it needs its own id.
+    TRAILING = '"Codes only", Swaroop said.'
+    TRAILING_CITED = '"Codes only", Swaroop said (message 299834442).'
+    results.append(quote_case("attribution after the quote, no id", True, PR_REVIEWS=TRAILING))
+    results.append(quote_case("attribution after the quote, cited", False, PR_REVIEWS=TRAILING_CITED))
+    results.append(quote_case("trailing attribution, only the first cited", True,
+                              PR_REVIEWS=TRAILING_CITED + ' On photos "keep fetching photos", he added.'))
+
+    # The attribution has to be in the quote's own sentence, so a mention of the owner
+    # next door neither turns a quote into his nor lets it pass as cited.
+    results.append(quote_case("owner mentioned after the quote's sentence", False,
+                              PR_REVIEWS='The page says "Use labels". This follows the owner\'s instruction.'))
+    results.append(quote_case("owner mentioned before the quote's sentence", False,
+                              PR_REVIEWS='He raised the photo question. The page says "Use labels".'))
+
+    # Data pull requests quote LinkedIn profiles, and those quotes sit beside his, their and
+    # he as often as the owner's own do: a pronoun next to a profile or another document is
+    # not an attribution of the owner, so the rule has to leave those alone.
+    results.append(quote_case("a quote from someone's profile", False,
+                              PR_REVIEWS='His profile states "Head of Product, Acme Corp" for that role.'))
+    results.append(quote_case("a quote from their profile", False,
+                              PR_REVIEWS='Their profile states "Founder" for the 2005 entry.'))
+    results.append(quote_case("a profile quote beside an owner mention", False,
+                              PR_REVIEWS='Their profile states "Founder". This follows the owner\'s instruction of 29 December.'))
+
+    # A properly cited quote has to pass whichever channel the citation comes from.
+    results.append(quote_case("cited by a phone-channel id", False,
+                              PR_REVIEWS='The owner said "codes only" (phonemsg-01MA8MQA87CZZSH3AR3B7J8TRJ).'))
+    results.append(quote_case("cited by a WhatsApp id", False,
+                              PR_REVIEWS='He said "codes only" (WhatsApp wamid.HBgMOTE5NzAxODEyMjI4FQIAEhggQUM1OTkxNDdF).'))
+    results.append(quote_case("cited by a chat event id", False,
+                              PR_REVIEWS='The owner said "codes only" (chatevent-01MA4PP5PX0000000000000000).'))
+
+    # The verb has to be the one that introduces the quote, and the lead-in has to survive
+    # a blockquote, a colon with a file name in it, and a noun carrying the attribution.
+    results.append(quote_case("owner added a link, nothing quoted", False,
+                              PR_REVIEWS='The owner added a link to the page\'s "Use labels" section.'))
+    results.append(quote_case("his words about photos were quoted", True,
+                              PR_REVIEWS='Swaroop answered in chat. His words about photos were "keep fetching photos".'))
+    results.append(quote_case("cited by a numeric chat event id", False,
+                              PR_REVIEWS='The owner said "Codes only" (chat_event 299834442).'))
+    results.append(quote_case("attribution above a blockquote", True,
+                              PR_REVIEWS='The owner said:\n> "Codes only".'))
+    results.append(quote_case("attribution with a file name in it", True,
+                              PR_REVIEWS='The owner said (see README.md): "Codes only".'))
+
+    # The document words are read across the sentence, not just the side that attributes it,
+    # so a pronoun does not become the owner's when the sentence says it came from a profile.
+    results.append(quote_case("he said, then the profile", False,
+                              PR_REVIEWS='He said "Senior Engineer" on the profile.'))
 
     print("\n%d of %d passed" % (sum(results), len(results)))
     return 0 if all(results) else 1

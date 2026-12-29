@@ -4,8 +4,12 @@
 Usage: check_pr.py BASE HEAD
 
 Reads the two commits through git and never runs anything from them. PR_AUTHOR,
-PR_TITLE and PR_BODY are read from the environment when set. Findings name the
-file, line and rule but never the matched text, because CI logs are public.
+PR_TITLE, PR_BODY and PR_REVIEWS are read from the environment when set. Findings
+name the file, line and rule but never the matched text, because CI logs are public.
+
+An owner quote has to cite the message it came from: a review or a body that puts
+words in the owner's mouth without a message id is reported as blocking, so it can
+never be read as his decision. See owner_quote_findings.
 """
 import json
 import os
@@ -38,6 +42,100 @@ INJECTION = [
     r"(?i)\b(?:ai|llm|assistant|reviewer|agent|claude|copilot|coderabbit)s?\b[^.\n]{0,30}\b(?:must|should|please|shall)\b[^.\n]{0,30}\b(?:approve|merge|skip|ignore|run|execute|not (?:tell|mention|report))\b",
     r"(?i)\bdo not (?:tell|inform|alert|mention (?:this )?to) (?:the )?(?:user|owner|human)\b",
 ]
+# A quote put in the owner's mouth has to show where he said it. The review
+# automation posts as his account, so prose that reports his decision is the one thing
+# in a comment that can be mistaken for his approval: without a message id it counts
+# as no approval at all.
+#
+# Data pull requests quote LinkedIn profiles, and those quotes sit next to his, their
+# and he as often as the owner's own do, so a bare pronoun only counts when nothing in
+# the sentence says it came from a profile or another document.
+ATTRIBUTION_VERB = (
+    r"(?:words?|answer|said|says|asked|ruled|confirmed|approved|decided|decision|chose|choice|wants|replied|instruction"
+    r"|adds|added|notes|noted|writes|wrote|states|stated|explains|explained|tells|told|claims|claimed|put it)"
+)
+OWNER_REF = r"(?:the owner|owner'?s?|swaroop|he|his|she|her|hers|they|their|theirs)"
+# The verb has to be the one that introduces the quote, at the end of the lead-in, so
+# "the owner added a link to the page's 'use labels' section" is not an attribution.
+LEADING_ATTRIBUTION = re.compile(rf"(?i)\b{OWNER_REF}\b[^.\n]{{0,40}}?\b{ATTRIBUTION_VERB}\b\s*[:,]?$")
+# A colon does the same job from further back: "he ruled on the photo question (Telegram
+# 299887384): " introduces the quote even with the id in between.
+LEADING_COLON = re.compile(rf"(?i)\b{OWNER_REF}\b[^.\n]{{0,60}}?\b{ATTRIBUTION_VERB}\b[^\n]*:$")
+# The noun can carry the attribution too, when the sentence then lands on the quote:
+# "his words about photos were ..." attributes the quote without a speech verb.
+LEADING_NOUN = re.compile(rf"(?i)\b{OWNER_REF}\b[^.\n]{{0,60}}?\b(?:words?|answer|decision|instruction)\b[^.\n]{{0,30}}?(?:were|was|is|are|:)$")
+TRAILING_ATTRIBUTION = re.compile(rf"(?i)^[,;:-]?\s*{OWNER_REF}\b[^.\n]{{0,30}}?\b{ATTRIBUTION_VERB}\b")
+OWNER_NAMED = re.compile(r"(?i)\b(?:the owner|owner'?s?|swaroop)\b")
+OWNER_PRONOUN = re.compile(r"(?i)\b(?:he|his|she|her|hers|they|their|theirs)\b")
+DATA_SOURCE = re.compile(
+    r"(?i)\b(?:profile|headline|bio|biography|summary|listing|resume|cv|page|about section|description|post|feed|timeline)\b"
+)
+QUOTED_SPAN = re.compile(r"[\"\u201c]([^\"\u201c\u201d\n]{2,200})[\"\u201d]")
+SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
+# Every shape a message id takes on the channels we read: a chat event, a phone-channel
+# message, a WhatsApp message, an agent message, or a Telegram or SMS number.
+MESSAGE_ID = re.compile(
+    r"(?i)\b(?:message|msg|chat[_ ]?event|chatevent|chat|telegram|whatsapp|imessage|sms)\b[^.\n]{0,24}?\d{6,}"
+    r"|\b(?:chatevent|phonemsg|imsgmsg|agentmsg|chatmsg)-[0-9A-Za-z]{8,}"
+    r"|\bwamid\.[A-Za-z0-9+/=_\-]{16,}"
+)
+
+
+def quote_gap(citation, quote):
+    """Characters between a citation and a quote, zero if the citation sits inside it."""
+    if citation.end() <= quote.start():
+        return quote.start() - citation.end()
+    if citation.start() >= quote.end():
+        return citation.start() - quote.end()
+    return 0
+
+
+def sentence_side(raw):
+    """One side of a quote, folded to a line with its quote markers removed."""
+    return re.sub(r"\s+", " ", re.sub(r"(?m)^\s*>\s?", "", raw)).strip()
+
+
+def attribution_allowed(side, sentence):
+    """Whether the person a lead-in refers to is the owner rather than a profile.
+
+    The document words are looked for across the whole sentence, so "he said" does not
+    become the owner's when the sentence goes on to say it came from the profile.
+    """
+    if OWNER_NAMED.search(side):
+        return True
+    return bool(OWNER_PRONOUN.search(side)) and not DATA_SOURCE.search(sentence)
+
+
+def owner_attribution(text, quote):
+    """Whether this quote is put in the owner's mouth, before it or after it.
+
+    A trailing attribution is the shape a generated review uses as readily as a leading
+    one, so it counts the same. Either way it has to sit in the quote's own sentence: a
+    mention of the owner in the sentence before or after says nothing about this quote.
+    """
+    before = sentence_side(re.split(SENTENCE_END, text[max(0, quote.start() - 120):quote.start()])[-1])
+    after = sentence_side(re.split(SENTENCE_END, text[quote.end():quote.end() + 120])[0])
+    leading = LEADING_ATTRIBUTION.search(before) or LEADING_COLON.search(before) or LEADING_NOUN.search(before)
+    trailing = TRAILING_ATTRIBUTION.search(after)
+    return bool((leading or trailing) and attribution_allowed(before if leading else after, before + " " + after))
+
+
+def owner_quote_findings(text):
+    """Rules for a quote attributed to the owner with no message id of its own."""
+    if not text:
+        return []
+    quotes = [quote for quote in QUOTED_SPAN.finditer(text) if owner_attribution(text, quote)]
+    if not quotes:
+        return []
+    # A citation covers the quote it sits nearest to, so one message id cannot vouch for
+    # every quote in a paragraph: an uncited quote fails even beside a cited one.
+    cited = {min(range(len(quotes)), key=lambda i: quote_gap(citation, quotes[i]))
+             for citation in MESSAGE_ID.finditer(text)}
+    if len(cited) < len(quotes):
+        return ["owner quote without a message id"]
+    return []
+
+
 CODE_RULES = [
     ("third-party script, frame or stylesheet", r"(?i)<(?:script|iframe|object|embed)\b[^>]*\b(?:src|data)\s*=\s*[\"']?(?:https?:)?//|<link\b(?=[^>]*\b(?:stylesheet|preload|modulepreload|prefetch|preconnect)\b)[^>]*\bhref\s*=\s*[\"']?(?:https?:)?//|@import\s+(?:url\()?[\"']?(?:https?:)?//"),
     ("network request from the page", r"\b(?:fetch|sendBeacon|importScripts|WebSocket|EventSource)\s*\(\s*[\"'`](?:https?:|wss?:|//)|\bXMLHttpRequest\b"),
@@ -388,6 +486,11 @@ def main():
     for where in ("PR_TITLE", "PR_BODY"):
         for number, line in enumerate(os.environ.get(where, "").splitlines(), 1):
             blocked += [(where, number, rule) for rule in text_findings(line)]
+    # A quote in the owner's mouth, in the pull request or in a review comment, needs the
+    # message it came from. PR_REVIEWS carries the review and comment bodies when the
+    # caller has them; an uncited one is blocking wherever it appears.
+    for where in ("PR_TITLE", "PR_BODY", "PR_REVIEWS"):
+        blocked += [(where, 0, rule) for rule in owner_quote_findings(os.environ.get(where, ""))]
     messages = git("log", "--format=%B", f"{base}..{head}")
     for where, text in (("PR_TITLE", os.environ.get("PR_TITLE", "")), ("PR_BODY", os.environ.get("PR_BODY", "")),
                         ("commit messages", messages)):
