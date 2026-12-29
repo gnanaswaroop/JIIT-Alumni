@@ -4674,7 +4674,7 @@
     "lng": 77.0266,
     "region_pin": false,
     "no_profile": false,
-    "caveat": "",
+    "caveat": "Read from their own LinkedIn profile through Social Fetch on 29 December 2026: the 2006-2009 role is Satyam Computer Services Limited as SE, which replaces the Tech Mahindra entry, that entity's later name. The profile's student entry at NICMAR and its 2014 consultant entry were not added because the row already covers both periods.",
     "sources": [],
     "branch_label": "Electronics and Communication",
     "branch_group": "Electronics and Electrical",
@@ -4798,8 +4798,8 @@
       },
       {
         "kind": "work",
-        "co": "Tech Mahindra",
-        "qual": "",
+        "co": "Satyam Computer services Limited",
+        "qual": "SE",
         "field": "",
         "from": "2006-03",
         "to": "2009-01"
@@ -4833,10 +4833,10 @@
         "closing": true
       }
     ],
-  "updated_at": "2026-12-21T19:54:04+05:30",
+  "updated_at": "2026-12-29T13:08:00+05:30",
   "status": "verified",
   "status_label": "Verified",
-  "last_source": ""
+  "last_source": "LinkedIn profile"
  },
   {
     "id": "ntnt2hv992",
