@@ -4515,7 +4515,7 @@
     "name": "Ashish Raina",
     "name_note": "",
     "name_inferred": false,
-    "role": "Senior Director",
+    "role": "Senior Director - Strategy & Execution, Deal Technology",
     "company": "EY-Parthenon",
     "location": "Atlanta, Georgia, United States",
     "branch": "Information Technology",
@@ -4525,7 +4525,7 @@
     "photo_url": "/photos/kree2enc9a.jpg",
     "photo_source": "licdn",
     "no_profile": false,
-    "caveat": "Branch from their own LinkedIn profile: the education section reads \"B.Tech, Information Technology at Jaypee University of Information Technology 2001 - 2005\". The 2005 placement page lists them as placed with vCustomer.",
+    "caveat": "Branch from their own LinkedIn profile: the education section reads \"B.Tech, Information Technology at Jaypee University of Information Technology 2001 - 2005\". The 2005 placement page lists them as placed with vCustomer. Read from their own LinkedIn profile through Social Fetch on 29 December 2026: the full wording of the five job titles, and the current role now carries the profile's own title for it. Company, location and education are unchanged.",
     "sources": [
       {
         "label": "JIIT campus placement page, 2005 batch (archived)",
@@ -4551,7 +4551,7 @@
       {
         "kind": "work",
         "co": "EY-Parthenon",
-        "qual": "Senior Director",
+        "qual": "Senior Director - Strategy & Execution, Deal Technology",
         "field": "",
         "from": "2021-05",
         "to": "now"
@@ -4559,7 +4559,7 @@
       {
         "kind": "work",
         "co": "EY-Parthenon",
-        "qual": "Director",
+        "qual": "Director - Strategy & Execution, Deal Technology",
         "field": "",
         "from": "2019-07",
         "to": "2021-05"
@@ -4567,7 +4567,7 @@
       {
         "kind": "work",
         "co": "EY",
-        "qual": "Manager",
+        "qual": "Manager Transaction Advisory Services",
         "field": "",
         "from": "2015-11",
         "to": "2019-07"
@@ -4575,7 +4575,7 @@
       {
         "kind": "work",
         "co": "CSC",
-        "qual": "Senior Professional: Management Analyst",
+        "qual": "Delivery Excellence Lead | ITSM Lead | Client & Service Delivery Manager",
         "field": "",
         "from": "2010-11",
         "to": "2015-11"
@@ -4583,7 +4583,7 @@
       {
         "kind": "work",
         "co": "HCLTech",
-        "qual": "Deputy Manager - Service Delivery",
+        "qual": "Project Manager",
         "field": "",
         "from": "2007-04",
         "to": "2010-10"
@@ -4608,10 +4608,10 @@
         "closing": true
       }
     ],
-  "updated_at": "2026-12-21T15:57:41+05:30",
+  "updated_at": "2026-12-29T13:05:00+05:30",
   "status": "verified",
   "status_label": "Verified",
-  "last_source": ""
+  "last_source": "LinkedIn profile"
  },
   {
     "id": "pxe4bv5y4b",
