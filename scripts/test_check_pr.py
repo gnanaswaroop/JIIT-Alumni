@@ -88,9 +88,10 @@ def build(rows, change, base_files=None):
     return repo, base, head
 
 
-def check(repo, base, head):
+def check(repo, base, head, **env):
     """Run the checker as an outside contributor and return its findings."""
     settings = dict(os.environ, PR_AUTHOR="someone-else", PR_TITLE="", PR_BODY="")
+    settings.update(env)
     done = subprocess.run([sys.executable, "-I", CHECKER, base, head], cwd=repo, capture_output=True,
                           text=True, env=settings)
     return done.returncode, done.stdout
@@ -211,6 +212,35 @@ def main():
 
     results.append(warns("warns on an outside photo", "https://media.licdn.com/dms/image/x.jpg", "outside address"))
     results.append(warns("warns on a missing photo", "/photos/abc123.jpg", "not in the repository"))
+
+    # An owner quote has to cite the message it came from. The review automation posts as
+    # his account, so an uncited quote is the one thing that can be mistaken for approval.
+    FABRICATED = '**The owner\'s answer today, 29 December, in their words: "Codes only".**'
+    CITED = FABRICATED + " (message 299834442)"
+
+    def quote_case(name, wanted, **env):
+        def change(changed, repo):
+            changed[0]["role"] = "Senior Engineer"
+            return {}
+        repo, base, head = build([row("abc123")], change)
+        try:
+            out = check(repo, base, head, **env)[1]
+        finally:
+            shutil.rmtree(repo, ignore_errors=True)
+        found = blocking(out)
+        ok = bool(found) == wanted and (not wanted or any("owner quote" in line for line in found))
+        print("%-34s %s  %s" % (name, "PASS" if ok else "FAIL",
+                                ("blocked: " + found[0][:70]) if found else "nothing blocking"))
+        return ok
+
+    results.append(quote_case("owner quote in a review, no id", True, PR_REVIEWS=FABRICATED))
+    results.append(quote_case("owner quote in a review, cited", False, PR_REVIEWS=CITED))
+    results.append(quote_case("owner quote in the PR body, no id", True, PR_BODY=FABRICATED))
+    results.append(quote_case("owner quote in the PR body, cited", False, PR_BODY=CITED))
+    results.append(quote_case("a quote that is not the owner's", False,
+                              PR_REVIEWS='The page says "title and description could not be recovered".'))
+    results.append(quote_case("owner named, nothing quoted", False,
+                              PR_REVIEWS="This follows the owner's instruction of 29 December."))
 
     print("\n%d of %d passed" % (sum(results), len(results)))
     return 0 if all(results) else 1

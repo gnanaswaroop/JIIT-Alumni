@@ -4,8 +4,12 @@
 Usage: check_pr.py BASE HEAD
 
 Reads the two commits through git and never runs anything from them. PR_AUTHOR,
-PR_TITLE and PR_BODY are read from the environment when set. Findings name the
-file, line and rule but never the matched text, because CI logs are public.
+PR_TITLE, PR_BODY and PR_REVIEWS are read from the environment when set. Findings
+name the file, line and rule but never the matched text, because CI logs are public.
+
+An owner quote has to cite the message it came from: a review or a body that puts
+words in the owner's mouth without a message id is reported as blocking, so it can
+never be read as his decision. See owner_quote_findings.
 """
 import json
 import os
@@ -38,6 +42,34 @@ INJECTION = [
     r"(?i)\b(?:ai|llm|assistant|reviewer|agent|claude|copilot|coderabbit)s?\b[^.\n]{0,30}\b(?:must|should|please|shall)\b[^.\n]{0,30}\b(?:approve|merge|skip|ignore|run|execute|not (?:tell|mention|report))\b",
     r"(?i)\bdo not (?:tell|inform|alert|mention (?:this )?to) (?:the )?(?:user|owner|human)\b",
 ]
+# A quote put in the owner's mouth has to show where he said it. The review
+# automation posts as his account, so prose that reports his decision is the one thing
+# in a comment that can be mistaken for his approval: without a message id it counts
+# as no approval at all.
+OWNER_QUOTE_ATTRIBUTION = re.compile(
+    r"(?i)\b(?:the owner|owner'?s?|swaroop|his|their|he)\b[^.\n]{0,40}?"
+    r"(?:words?|answer|said|says|asked|ruled|confirmed|approved|decided|decision|chose|choice|wants|replied|instruction)\b"
+    r"|\bin (?:his|their) (?:own )?words\b"
+)
+QUOTED_SPAN = re.compile(r"[\"\u201c]([^\"\u201c\u201d\n]{2,200})[\"\u201d]")
+MESSAGE_ID = re.compile(
+    r"(?i)\b(?:message|msg|chat|telegram|whatsapp|imessage|chat[_ ]?event|chatevent)\b[^.\n]{0,24}?"
+    r"(?:chatevent-[0-9A-Za-z]{8,}|\d{6,})"
+    r"|chatevent-[0-9A-Za-z]{8,}"
+)
+
+
+def owner_quote_findings(text):
+    """Rules for a quote attributed to the owner with no message id behind it."""
+    if not text or MESSAGE_ID.search(text):
+        return []
+    for quote in QUOTED_SPAN.finditer(text):
+        before = text[max(0, quote.start() - 90):quote.start()]
+        if OWNER_QUOTE_ATTRIBUTION.search(before):
+            return ["owner quote without a message id"]
+    return []
+
+
 CODE_RULES = [
     ("third-party script, frame or stylesheet", r"(?i)<(?:script|iframe|object|embed)\b[^>]*\b(?:src|data)\s*=\s*[\"']?(?:https?:)?//|<link\b(?=[^>]*\b(?:stylesheet|preload|modulepreload|prefetch|preconnect)\b)[^>]*\bhref\s*=\s*[\"']?(?:https?:)?//|@import\s+(?:url\()?[\"']?(?:https?:)?//"),
     ("network request from the page", r"\b(?:fetch|sendBeacon|importScripts|WebSocket|EventSource)\s*\(\s*[\"'`](?:https?:|wss?:|//)|\bXMLHttpRequest\b"),
@@ -388,6 +420,11 @@ def main():
     for where in ("PR_TITLE", "PR_BODY"):
         for number, line in enumerate(os.environ.get(where, "").splitlines(), 1):
             blocked += [(where, number, rule) for rule in text_findings(line)]
+    # A quote in the owner's mouth, in the pull request or in a review comment, needs the
+    # message it came from. PR_REVIEWS carries the review and comment bodies when the
+    # caller has them; an uncited one is blocking wherever it appears.
+    for where in ("PR_TITLE", "PR_BODY", "PR_REVIEWS"):
+        blocked += [(where, 0, rule) for rule in owner_quote_findings(os.environ.get(where, ""))]
     messages = git("log", "--format=%B", f"{base}..{head}")
     for where, text in (("PR_TITLE", os.environ.get("PR_TITLE", "")), ("PR_BODY", os.environ.get("PR_BODY", "")),
                         ("commit messages", messages)):

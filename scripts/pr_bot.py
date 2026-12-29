@@ -132,7 +132,12 @@ def claude_notes(number):
         for c in comments or []:
             if (c.get("user") or {}).get("id") != pr_policy.OWNER_ID:
                 continue
-            for found in CLAUDE_NOTE.finditer(c.get("body") or ""):
+            body = c.get("body") or ""
+            # A review that quotes the owner without the message it came from is not his
+            # decision, so its note cannot be read as approval for this commit.
+            if check_pr.owner_quote_findings(body):
+                continue
+            for found in CLAUDE_NOTE.finditer(body):
                 try:
                     note = json.loads(found.group(1))
                 except ValueError:
