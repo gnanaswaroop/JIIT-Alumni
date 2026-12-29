@@ -68,12 +68,22 @@ def quote_gap(citation, quote):
     return 0
 
 
+def owner_attribution(text, quote):
+    """Whether this quote is put in the owner's mouth, before it or after it.
+
+    A trailing attribution is the shape a generated review uses as readily as a leading
+    one, so it counts the same.
+    """
+    before = text[max(0, quote.start() - 90):quote.start()]
+    after = text[quote.end():quote.end() + 90]
+    return bool(OWNER_QUOTE_ATTRIBUTION.search(before) or OWNER_QUOTE_ATTRIBUTION.search(after))
+
+
 def owner_quote_findings(text):
     """Rules for a quote attributed to the owner with no message id of its own."""
     if not text:
         return []
-    quotes = [quote for quote in QUOTED_SPAN.finditer(text)
-              if OWNER_QUOTE_ATTRIBUTION.search(text[max(0, quote.start() - 90):quote.start()])]
+    quotes = [quote for quote in QUOTED_SPAN.finditer(text) if owner_attribution(text, quote)]
     if not quotes:
         return []
     # A citation covers the quote it sits nearest to, so one message id cannot vouch for

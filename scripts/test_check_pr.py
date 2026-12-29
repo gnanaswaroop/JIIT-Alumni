@@ -250,6 +250,15 @@ def main():
     results.append(quote_case("two quotes, the first uncited", True, PR_REVIEWS=PHOTO + " " + CITED))
     results.append(quote_case("two quotes, each cited", False, PR_REVIEWS=CITED + " " + PHOTO_CITED))
 
+    # A trailing attribution is the shape a generated review uses as readily as a leading
+    # one, so it counts the same: a quote with its attribution after it needs its own id.
+    TRAILING = '"Codes only", Swaroop said.'
+    TRAILING_CITED = '"Codes only", Swaroop said (message 299834442).'
+    results.append(quote_case("attribution after the quote, no id", True, PR_REVIEWS=TRAILING))
+    results.append(quote_case("attribution after the quote, cited", False, PR_REVIEWS=TRAILING_CITED))
+    results.append(quote_case("trailing attribution, only the first cited", True,
+                              PR_REVIEWS=TRAILING_CITED + ' On photos "keep fetching photos", he added.'))
+
     print("\n%d of %d passed" % (sum(results), len(results)))
     return 0 if all(results) else 1
 
