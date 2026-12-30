@@ -53,7 +53,6 @@ layouts/_default/person.html       one person's page
 layouts/partials/map.html          the map
 layouts/partials/controls.html     search, branch chips, A-Z strip
 layouts/partials/row.html          one person in the list
-static/preview/<campus>/<year>/             one preview image per person, per batch
 assets/css/main.css                styles
 assets/js/app.js                   search, branch filter, A-Z jump
 .github/workflows/hugo.yml         build and deploy to GitHub Pages
@@ -64,7 +63,7 @@ DATA-NOTES.md                      what every field means, and how to add a pers
 
 1. A new graduation year: create `data/campuses/<campus>/<year>/meta.json`, copying `data/campuses/noida/2005/meta.json`.
 2. A new course in a year: create `data/campuses/<campus>/<year>/<course>/` with `course.json` (the label) and `alumni.json`. Use a short folder name such as `btech`, `mtech`, `mba` or `bba`.
-3. Preview images under `static/preview/<campus>/<year>/`, one per person and named by the person's slug, are added by the owner. Contributors do not add them.
+3. A profile's link preview is the row's own photo under `static/photos/`, with the site-wide `static/og.png` standing in where the row has none. No card image is made per person.
 
 The home page, the batch page and every person page are built from the folders, so there is nothing else to register. Years are listed in folder-name order.
 

@@ -22,6 +22,7 @@
 {{- $shareTitle := site.Title }}
 {{- $shareText := site.Params.description }}
 {{- $shareImage := "og.png" | absURL | replaceRE "^http://" "https://" }}
+{{- $shareW := 1200 }}{{ $shareH := 630 }}{{ $shareType := "image/png" }}
 {{- $shareAlt := printf "%s: a world map of where alumni are" site.Title }}
 {{- $canonical := replaceRE "^http://" "https://" .Permalink }}
 {{- $college := "" }}{{ with $cam.campus }}{{ $college = .name }}{{ end }}
@@ -62,7 +63,16 @@
 {{- end }}
 {{- with .Params.slug }}
   {{- $pageTitle = printf "%s · %s" $.Params.name $b.meta.title }}
-  {{- $shareImage = printf "preview/%s/%s/%s.png" $.Params.campus $.Params.batch $.Params.slug | absURL | replaceRE "^http://" "https://" }}
+  {{- /* A profile's share picture is the row's own photo, which the page already serves,
+         and the site-wide og.png where the row has none. Nothing is drawn for this: no
+         card is prepared per person. The photo is a JPEG of whatever size the row carries,
+         so the width and height are not claimed for it, and the type follows the file. */ -}}
+  {{- with $.Params.photo_url }}
+    {{- if hasPrefix . "/photos/" }}
+      {{- $shareImage = . | absURL | replaceRE "^http://" "https://" }}
+      {{- $shareW = 0 }}{{ $shareH = 0 }}{{ $shareType = "image/jpeg" }}
+    {{- end }}
+  {{- end }}
   {{- $shareAlt = printf "%s, %s" $.Params.name $b.meta.rule }}
   {{- /* A person's title is built from the facts that stay put when someone
          changes job or moves city: name, campus, branch, batch, and the
@@ -159,11 +169,15 @@
 <meta property="og:description" content="{{ $shareText }}">
 <meta property="og:url" content="{{ $canonical }}">
 <meta property="og:image" content="{{ $shareImage }}">
-<meta property="og:image:type" content="image/png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="{{ $shareType }}">
+{{- if $shareW }}
+<meta property="og:image:width" content="{{ $shareW }}">
+<meta property="og:image:height" content="{{ $shareH }}">
+{{- end }}
 <meta property="og:image:alt" content="{{ $shareAlt }}">
-<meta name="twitter:card" content="summary_large_image">
+{{- /* A row photo is a square thumbnail, so the small card shows it whole; the wide card
+       is for the 1200x630 site picture, which is the shape it expects. */ -}}
+<meta name="twitter:card" content="{{ if $shareW }}summary_large_image{{ else }}summary{{ end }}">
 <meta name="twitter:title" content="{{ $shareTitle }}">
 <meta name="twitter:description" content="{{ $shareText }}">
 <meta name="twitter:image" content="{{ $shareImage }}">
