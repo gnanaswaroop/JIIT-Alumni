@@ -58,7 +58,7 @@ These don't change the Verified status, but they make the profile complete. Fill
 1. Start from the person's LinkedIn profile as it reads now. LinkedIn is the source. Use a public copy only for what the profile itself doesn't show, and never a profile viewer site.
 2. Make targeted edits to that one row. Don't reformat or reorder the file.
 3. Check the identity before adding a photo or a career: a namesake with a similar profile address is the most common mistake.
-4. Commit the data change, then run `python3 scripts/stamp_updated.py` and commit what it writes for that row only.
+4. Commit the data change, then run `python3 scripts/stamp_updated.py` and commit what it writes. It stamps only the rows this branch changed against its merge base and leaves every other row untouched, so what it writes is that row. If it exits nonzero it has named what it could not do: a base reference that does not exist, or a row only a merge commit changed, whose stamps are then set by hand.
 5. Run `python3 scripts/check_pr.py origin/main HEAD` and `python3 -I scripts/test_stamp_updated.py`.
 6. Open the pull request with the template's profile checklist filled in.
 

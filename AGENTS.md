@@ -129,7 +129,7 @@ Read [DATA-GUIDELINES.md](DATA-GUIDELINES.md) before any profile change. It sets
 - Never add phone numbers, street or postal addresses, personal email addresses, dates of birth, ID numbers, family or health details, or people-finder links. This applies to files, commit messages and the pull request text.
 - Write dates in ISO 8601: `YYYY-MM` for jobs, `YYYY-MM-DD` for calendar dates, `now` for a job still running. Never guess a month or a day.
 - Make a new row's `id` with the command in DATA-NOTES.md, and check that no other row has it.
-- `updated_at`, `status`, `status_label` and `last_source` are written by `scripts/stamp_updated.py`. Don't set them by hand for rows you didn't change.
+- `updated_at`, `status`, `status_label` and `last_source` are written by `scripts/stamp_updated.py`. Don't set them by hand for rows you didn't change. The script writes only the rows the branch changed, measured against its merge base with the base branch (`--base=` names it when the default is not right), and leaves every other row byte for byte as it was, so it is safe to run on a branch after a merge.
 - Never guess anyone's gender. Use the person's name or "they" in data, notes, commits and pull requests.
 - Photos: one row photo per pull request, at `static/photos/<row id>.jpg`, with EXIF and location metadata removed, and only when the image belongs to the profile the row links to.
 
