@@ -137,16 +137,25 @@ class BranchCodeSetTest(unittest.TestCase):
 
     def test_every_name_a_branch_has_carried_leads_to_one_code(self):
         # A branch page is addressed by its code, and every other name the branch has
-        # carried becomes a redirect to it. Two codes claiming the same address would
-        # send a reader to the wrong branch, so each slug has to belong to one code.
+        # carried becomes a redirect to it. The codes' own addresses are reserved before
+        # any name is given one, so a name that folds to another branch's address is a
+        # failure rather than something that displaces that branch's page.
         def slug(name):
             return "-".join("".join(ch if ch.isalnum() else " " for ch in name.lower()).split())
 
         for campus, year, entry, _rows in self.entries():
             if entry is None:
                 continue
+            codes = entry.get("codes") or {}
             owner = {}
-            for code, spec in (entry.get("codes") or {}).items():
+            for code, spec in codes.items():
+                address = spec.get("slug") or code.lower()
+                self.assertNotIn(
+                    address, owner,
+                    "%s/%s: %s and %s both claim the address %r" % (campus, year, owner.get(address), code, address),
+                )
+                owner[address] = code
+            for code, spec in codes.items():
                 names = [spec.get("label") or ""] + list(spec.get("previous") or []) + list(spec.get("wording") or [])
                 for name in names:
                     key = slug(name)
@@ -158,8 +167,6 @@ class BranchCodeSetTest(unittest.TestCase):
                             % (campus, year, owner[key], code, key),
                         )
                     owner[key] = code
-                # the code's own page wins over any name that happens to fold to it
-                owner[spec.get("slug") or code.lower()] = code
 
     def test_a_row_carries_the_code_and_no_wording(self):
         # The label and the words a branch is called live in the campus and year's

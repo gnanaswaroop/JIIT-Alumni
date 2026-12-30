@@ -30,7 +30,7 @@ Anything less is **Not verified**. A LinkedIn link on its own isn't enough. A cu
 They live where that year's data already lives, in `data/campuses/<campus>/<year>/meta.json`, under `branch_codes`:
 
 - a `source` saying where that year's codes came from;
-- one entry per code with its `label`, its page `slug`, any `previous` names the branch has been shown under, and every `wording` that maps to it.
+- `codes`, one entry per code keyed by the code, each with its `label`, its page `slug`, any `previous` names the branch has been shown under, and every `wording` that maps to it.
 
 To add a year, add `branch_codes` to that year's own meta with that year's own list as the source: a label, a page slug, any previous names and the wordings a profile might use for each code. Do not reuse another year's codes and do not type a code by hand: a row's code is taken through this lookup.
 

@@ -33,16 +33,25 @@
                a link saved under the words the filter used, or the label the page used
                before it was renamed, still lands on the branch. */}}
           {{ $aliases := dict }}
+          {{/* The codes' own addresses are taken before any name is given one, so a
+               name that happens to fold to another branch's address never displaces
+               that branch's page. */}}
+          {{ $codeSlugs := slice }}
+          {{ range $code, $spec := (($b.meta.branch_codes | default dict).codes | default dict) }}{{ $codeSlugs = $codeSlugs | append $spec.slug }}{{ end }}
           {{ range $code, $spec := (($b.meta.branch_codes | default dict).codes | default dict) }}
+            {{/* Only a branch this course offers has a page to point at: a code another
+                 course of the same year uses has none here. */}}
+            {{ if index $bseen $spec.slug }}
             {{ $names := slice $spec.label }}
             {{ range $spec.previous | default slice }}{{ $names = $names | append . }}{{ end }}
             {{ range $spec.wording | default slice }}{{ $names = $names | append . }}{{ end }}
             {{ range $names }}
               {{ $aslug := . | anchorize }}
-              {{ if and $aslug (ne $aslug $spec.slug) (not (index $aliases $aslug)) }}
+              {{ if and $aslug (not (in $codeSlugs $aslug)) (not (index $aliases $aslug)) }}
                 {{ $aliases = merge $aliases (dict $aslug $code) }}
                 {{ $.AddPage (dict "path" (printf "%s/%s/%s/%s" $cid $year $cc $aslug) "title" (printf "Moved to %s" $spec.label) "params" (dict "campus" $cid "batch" $year "course" $cc "branch" $spec.slug "redirect" (printf "/%s/%s/%s/%s/" $cid $year $cc $spec.slug)) "layout" "redirect") }}
               {{ end }}
+            {{ end }}
             {{ end }}
           {{ end }}
           {{ range $c.alumni }}
