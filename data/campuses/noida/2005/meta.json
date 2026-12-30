@@ -15,5 +15,48 @@
     "JIIT's own list of the 2001-2005 batch, 227 records with a name and a branch, was checked against every row on 22 December 2026. Where the list gives a branch that the row did not have, the branch is recorded and marked as coming from the institute's record. Where the list and a profile disagree, the list's branch is used and the row says what the other source said. Names on the list with no profile now have a row of their own, sourced to the list."
   ],
   "map_note": "Pins sit at the city each profile states, and a numbered pin counts the people there. Where a profile names only a country, state or metro area, the pin sits at that area's centre and is drawn hollow. Nothing here is a street address. Where a cluster stands for places that all sit in one metro area, it is named for the metro; where they do not, it says how many people it covers.",
-  "licence": "No licence has been chosen for this repository. That is the owner's decision; nothing here grants one."
+  "licence": "No licence has been chosen for this repository. That is the owner's decision; nothing here grants one.",
+  "branch_codes": {
+    "source": "JIIT's student list 2001-05, the sheet the owner shared; its branch column gives every name on the batch as ECE, IT or CSE.",
+    "codes": {
+      "ECE": {
+        "label": "Electronics and Communication",
+        "slug": "ece",
+        "previous": [
+          "Electronics and Electrical"
+        ],
+        "wording": [
+          "ECE",
+          "Electronics and Communication",
+          "Electronics and Communication Engineering",
+          "Electronics and Communications",
+          "Electronics and Communications Engineering",
+          "Electronics & Communication",
+          "Electronics & Communication Engineering",
+          "Electronics and Telecommunication",
+          "Electrical, Electronics and Communications Engineering"
+        ]
+      },
+      "IT": {
+        "label": "Information Technology",
+        "slug": "it",
+        "wording": [
+          "IT",
+          "Information Technology"
+        ]
+      },
+      "CSE": {
+        "label": "Computer Science",
+        "slug": "cse",
+        "wording": [
+          "CSE",
+          "Computer Science",
+          "Computer Science and Engineering",
+          "Computer Science & Engineering",
+          "Computer Science Engineering",
+          "Computer Software Engineering"
+        ]
+      }
+    }
+  }
 }

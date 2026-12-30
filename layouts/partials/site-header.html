@@ -3,7 +3,7 @@
 {{ $title := $meta.title }}
 {{ with .title }}{{ $title = . }}{{ end }}
 {{ $noBranch := 0 }}
-{{ range $people }}{{ if not .branch_group }}{{ $noBranch = add $noBranch 1 }}{{ end }}{{ end }}
+{{ range $people }}{{ if not .branch_code }}{{ $noBranch = add $noBranch 1 }}{{ end }}{{ end }}
 {{ with .trail }}{{ partial "crumbs.html" . }}{{ end }}
 <header class="head">
   <p class="kicker">{{ $meta.kicker }}</p>

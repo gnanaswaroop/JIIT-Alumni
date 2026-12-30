@@ -16,10 +16,27 @@ How to add or update a person so their profile is complete and can become **Veri
 | # | Required | Field | Counts when |
 |---|---|---|---|
 | 1 | LinkedIn profile | `profile_url` | A `https://www.linkedin.com/in/...` address for this person. Not a search, a company page or a profile viewer site |
-| 2 | Branch | `branch` (with `branch_group`, `branch_source`) | Not empty |
+| 2 | Branch | `branch_code` (with `branch_source`) | Not empty |
 | 3 | Up-to-date career | `role` (with `company`, `current`) **or** `timeline` and `career_status` | Either a current role that isn't a placeholder such as "Not stated on the profile", **or** a job history read from their own profile (`career_status` `confirmed`) whose last job has ended with a real date (`YYYY-MM` or `YYYY`), with nothing still `now` |
 
 Anything less is **Not verified**. A LinkedIn link on its own isn't enough. A current job isn't required: a confirmed history whose last job has ended counts.
+
+## Branch codes
+
+`branch_code` is the branch as a code from the campus and year's own set. The words for it, and the page it links to, live in that year's meta; a row does not carry them, so there is one place to change a name and nothing on a row to drift from it.
+
+**The valid codes belong to one campus in one year.** Noida 2005 has `ECE`, `IT` and `CSE`, taken from JIIT's student list 2001-05. Another campus, or another year at the same campus, can have a different set, so nothing in the code assumes these three.
+
+They live where that year's data already lives, in `data/campuses/<campus>/<year>/meta.json`, under `branch_codes`:
+
+- a `source` saying where that year's codes came from;
+- `codes`, one entry per code keyed by the code, each with its `label`, its page `slug`, any `previous` names the branch has been shown under, and every `wording` that maps to it.
+
+To add a year, add `branch_codes` to that year's own meta with that year's own list as the source: a label, a page slug, any previous names and the wordings a profile might use for each code. Do not reuse another year's codes and do not type a code by hand: a row's code is taken through this lookup, and a branch that maps to none of them goes back to the owner with the wording the profile shows, rather than being guessed or written onto the row.
+
+**Old addresses still work.** A branch page's address is its code. Every other name the branch has carried, its label, any previous name and every wording, is published as a static redirect page that points at the code's page and carries the query string through, so a link saved under the words the filter used, or under a label the page used before it was renamed, still lands on the branch. The pages are generated from the meta at build time and kept out of the sitemap. A value in `?branch=` that is not a code is translated to its code in the browser and the address is rewritten, keeping the other parameters.
+
+`scripts/test_branch_codes.py` checks it. Every campus and year with data has `branch_codes` in its own meta, and a meta without them fails loudly rather than falling back to anything. Every code has a label, a slug and at least one wording, each wording maps back to its own code, and no two codes answer to the same name, since each name becomes a page address. Every row's code is one of its own campus and year's codes, and no row carries a branch label of its own. A row with no branch at all may leave the code empty. On the 2005 list, a row whose branch maps to none of its campus and year's codes is not added: it stays out and goes to the owner with the wording the profile shows. That is the owner's rule for that batch; extending it to any other batch is the owner's call, and nothing here assumes it. Every code in a set is used by at least one row.
 
 ## What makes a profile complete
 

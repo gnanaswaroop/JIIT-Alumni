@@ -6,7 +6,7 @@
 {{ $branches := partial "branch-names.html" $everyone }}
 {{ $people := where $everyone "needsReview" true }}
 {{ $unfiled := 0 }}
-{{ range $people }}{{ if eq (.branch_group | default "") "" }}{{ $unfiled = add $unfiled 1 }}{{ end }}{{ end }}
+{{ range $people }}{{ if eq (.branch_code | default "") "" }}{{ $unfiled = add $unfiled 1 }}{{ end }}{{ end }}
 {{ partial "crumbs.html" (slice (dict "label" "All batches" "url" site.BaseURL) (dict "label" $cam.campus.label "url" (printf "%s/" $p.campus | relURL)) (dict "label" $p.batch "url" (printf "%s/%s/" $p.campus $p.batch | relURL)) (dict "label" "Review")) }}
 <header class="head review-head">
   <p class="kicker">{{ $cam.campus.label }} / Batch of {{ $p.batch }}</p>
@@ -21,7 +21,7 @@
     <label class="visually-hidden" for="review-branch">Filter by branch</label>
     <select id="review-branch" class="select">
       <option value="">All branches</option>
-      {{ range $branches }}<option value="{{ . }}">{{ partial "branch-label.html" . }}</option>{{ end }}
+      {{ range $branches }}<option value="{{ . }}">{{ . }}</option>{{ end }}
       {{ if gt $unfiled 0 }}<option value="__none">Not recorded ({{ $unfiled }})</option>{{ end }}
     </select>
     <p class="list-total" id="review-count">Showing all {{ len $people }}</p>
@@ -37,7 +37,7 @@
 
 <p class="notice no-js-note">Editing needs JavaScript. Without it, use Contribute, in the Menu at the top of the page, to send the correction.</p>
 
-<div class="review-list list" id="review" data-batch="{{ $b.meta.title }}" data-branches="{{ delimit $branches "|" }}" data-branch-labels="{{ partial "branch-label-pairs.html" $branches }}">
+<div class="review-list list" id="review" data-batch="{{ $b.meta.title }}" data-branches="{{ delimit $branches "|" }}" data-branch-aliases="{{ partial "branch-aliases.html" (dict "campus" $p.campus "batch" $p.batch) }}">
   <div class="list-head" aria-hidden="true"><span>Alum</span><span>Career</span><span>Location</span><span>Profile</span></div>
   {{ partial "status-legend.html" . }}
   {{ range $people }}{{ partial "row.html" (dict "person" . "campus" $p.campus "batch" $p.batch "newTab" true) }}{{ end }}

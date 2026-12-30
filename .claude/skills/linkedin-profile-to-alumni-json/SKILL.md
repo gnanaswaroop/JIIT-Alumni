@@ -67,8 +67,7 @@ Converts a LinkedIn profile (either the currently open tab or a provided linkedi
   "role": "",
   "company": "",
   "location": "",
-  "branch": "",
-  "branch_manual": "",
+  "branch_code": "",
   "branch_source": "profile",
   "profile_url": "",
   "photo_url": "",
@@ -81,8 +80,6 @@ Converts a LinkedIn profile (either the currently open tab or a provided linkedi
   "no_profile": false,
   "caveat": "",
   "sources": [],
-  "branch_label": "",
-  "branch_group": "",
   "career_status": "confirmed",
   "current": {
     "co": "",
@@ -123,7 +120,9 @@ Converts a LinkedIn profile (either the currently open tab or a provided linkedi
 }
 ```
 
-Three things the shape does not show: "lat" and "lng" are filled only for a row whose "location" names a city, and are 0.0 otherwise, and `updated_at` is written by `scripts/stamp_updated.py` rather than by this skill, so it is left out here. "status" defaults to "unverified": "verified" needs a branch, a LinkedIn profile and a current role on the row.
+Three things the shape does not show: "lat" and "lng" are filled only for a row whose "location" names a city, and are 0.0 otherwise, and `updated_at` is written by `scripts/stamp_updated.py` rather than by this skill, so it is left out here. "status" defaults to "unverified": "verified" needs a branch code, a LinkedIn profile and a current role on the row.
+
+The row carries the branch as a code and never as words: read the wording the profile shows for the branch and take the code it maps to from that campus and year's meta (`data/campuses/<campus>/<year>/meta.json`, under `branch_codes.codes`). A code is never guessed and a wording is never written onto a row. On the 2005 list, a wording that maps to no code means the row is not added at all: it stays out of the list and goes back to the owner with the wording the profile shows, for them to decide. That is the owner's rule for that batch; whether another batch keeps a row out the same way is the owner's call, not this skill's.
 
 ## Using this skill in Gemini in Chrome
 

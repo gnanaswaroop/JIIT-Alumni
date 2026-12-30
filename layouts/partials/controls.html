@@ -2,14 +2,14 @@
 {{ $groups := slice }}
 {{ $letters := slice }}
 {{ range $people }}
-  {{ with .branch_group }}{{ $groups = $groups | append . }}{{ end }}
+  {{ with .branch_code }}{{ $groups = $groups | append . }}{{ end }}
   {{ $letters = $letters | append (substr .name 0 1 | upper) }}
 {{ end }}
 {{ $groups = $groups | uniq | sort }}
 {{ $stale := 0 }}
 {{ range $people }}{{ if ne .status "verified" }}{{ $stale = add $stale 1 }}{{ end }}{{ end }}
 {{ $unfiled := 0 }}
-{{ range $people }}{{ if eq (.branch_group | default "") "" }}{{ $unfiled = add $unfiled 1 }}{{ end }}{{ end }}
+{{ range $people }}{{ if eq (.branch_code | default "") "" }}{{ $unfiled = add $unfiled 1 }}{{ end }}{{ end }}
 {{ $letters = $letters | uniq | sort }}
 <section class="controls" aria-label="Search and filter">
   <div class="filter-row">
@@ -18,7 +18,7 @@
     <label class="visually-hidden" for="branch-filter">Filter by branch</label>
     <select id="branch-filter" class="select">
       <option value="">All branches</option>
-      {{ range $groups }}<option value="{{ . }}">{{ partial "branch-label.html" . }}</option>{{ end }}
+      {{ range $groups }}<option value="{{ . }}">{{ . }}</option>{{ end }}
       {{ if gt $unfiled 0 }}<option value="__none">Not recorded ({{ $unfiled }})</option>{{ end }}
     </select>
     {{ if gt $stale 0 }}

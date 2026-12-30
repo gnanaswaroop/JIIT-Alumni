@@ -8,7 +8,7 @@
 {{- range $cid, $cam := site.Data.campuses }}{{ range $bid, $b := $cam }}{{ if ne $bid "campus" }}{{ with $b.meta.updated_iso }}{{ if gt . $allLatest }}{{ $allLatest = . }}{{ end }}{{ end }}{{ end }}{{ end }}{{ end }}
 {{- $written := "" }}
 {{- range .Data.Pages }}{{ if and (not .Params.batch) (not .Params.campus) }}{{ with .Lastmod }}{{ if gt .Year 2000 }}{{ $d := .Format "2006-01-02" }}{{ if gt $d $written }}{{ $written = $d }}{{ end }}{{ end }}{{ end }}{{ end }}{{ end }}
-{{- range .Data.Pages }}{{ $p := . }}{{ if ne $p.Layout "review" }}
+{{- range .Data.Pages }}{{ $p := . }}{{ if not (or (eq $p.Layout "review") (eq $p.Layout "redirect")) }}
   {{- $lastmod := "" }}
   {{- if $p.IsHome }}
     {{- $lastmod = $allLatest }}

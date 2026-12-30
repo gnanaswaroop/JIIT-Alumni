@@ -73,7 +73,7 @@ The home page, the batch page and every person page are built from the folders, 
 - Search matches name, role, company, location and branch together.
 - The branch chips are built from the branches actually present in the batch, plus one chip for people with no branch recorded, so filtering never hides them silently.
 - The A-Z strip jumps to the first matching name that is currently visible.
-- A filtered view is shareable: `?branch=Information%20Technology` and `?q=noida` set the filter on load.
+- A filtered view is shareable: `?branch=IT` and `?q=noida` set the filter on load.
 - The map is drawn from bundled outlines, so it needs no network.
 
 ## Contributing

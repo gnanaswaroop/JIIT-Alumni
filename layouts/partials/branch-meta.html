@@ -1,0 +1,20 @@
+{{- /* What a branch code means in one campus and year: the label it is shown by and the
+       slug its page lives at. Both come from that year's own meta, which is the only
+       place they live: a row carries the code and nothing else. */ -}}
+{{- $campus := .campus | default "" -}}
+{{- $batch := .batch | default "" -}}
+{{- $code := .code | default "" -}}
+{{- $cam := index (site.Data.campuses | default dict) $campus | default dict -}}
+{{- $b := index $cam $batch | default dict -}}
+{{- $meta := $b.meta | default dict -}}
+{{- $codes := (($meta.branch_codes | default dict).codes) | default dict -}}
+{{- $spec := index $codes $code | default dict -}}
+{{- $label := $spec.label | default $code -}}
+{{- /* Every name this branch has been called, for search only: the words a profile uses,
+       the names it was shown under before, and the label it shows now. They are indexed
+       so a partial name finds its people ("Electrical" finds the 95 ECE rows), and they
+       are never displayed. */ -}}
+{{- $words := slice $label -}}
+{{- range $spec.previous | default slice }}{{ $words = $words | append . }}{{ end -}}
+{{- range $spec.wording | default slice }}{{ $words = $words | append . }}{{ end -}}
+{{- return (dict "code" $code "label" $label "slug" ($spec.slug | default ($code | lower)) "search" (delimit (uniq $words) " ")) -}}

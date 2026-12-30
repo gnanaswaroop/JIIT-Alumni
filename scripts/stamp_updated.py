@@ -148,7 +148,7 @@ def status_for(row):
         and re.fullmatch(r"\d{4}(-\d{2})?", str(latest.get("to") or "")) is not None
     )
     linked = "linkedin.com/in/" in (row.get("profile_url") or "").lower()
-    if linked and (row.get("branch") or "").strip() and (role or ended):
+    if linked and (row.get("branch_code") or "").strip() and (role or ended):
         return "verified", "Verified"
     return "unverified", "Not verified"
 

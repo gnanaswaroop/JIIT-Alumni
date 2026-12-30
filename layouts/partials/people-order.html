@@ -1,5 +1,5 @@
 {{- /* The list's order, with what the list's filters read: the search text, the branch
-       group and the stale flag. The person page loads this only when a filter is in
+       code and the stale flag. The person page loads this only when a filter is in
        play, so Next can follow the order the reader actually sees rather than the
        data file's order. */ -}}
 {{- $campus := .campus -}}
@@ -7,7 +7,8 @@
 {{- $out := slice -}}
 {{- range .people -}}
   {{- $aka := "" }}{{ with .also_known_as }}{{ $aka = delimit . " " }}{{ end -}}
-  {{- $search := printf "%s %s %s %s %s %s %s" .name $aka .role .company .location .branch_group (partial "branch-label.html" .branch_group) | lower -}}
-  {{- $out = $out | append (dict "u" (printf "%s/%s/persons/%s/" $campus $batch .slug | relURL) "s" $search "b" .branch_group "st" (cond (ne .status "verified") "1" "")) -}}
+  {{- $bm := partial "branch-meta.html" (dict "campus" $campus "batch" $batch "code" .branch_code) -}}
+  {{- $search := printf "%s %s %s %s %s %s %s" .name $aka .role .company .location .branch_code $bm.label | lower -}}
+  {{- $out = $out | append (dict "u" (printf "%s/%s/persons/%s/" $campus $batch .slug | relURL) "s" $search "b" .branch_code "st" (cond (ne .status "verified") "1" "")) -}}
 {{- end -}}
 {{- return $out -}}

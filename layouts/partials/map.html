@@ -1,5 +1,7 @@
 {{ $people := .people }}
 {{ $world := .world }}
+{{ $campus := .campus }}
+{{ $batch := .batch }}
 <section class="map-block" aria-label="Where everyone is">
   <div class="map-frame" data-map>
     <button type="button" class="map-full-toggle" data-map-full aria-expanded="false" aria-label="Open the map full screen" title="Open the map full screen"><svg class="icon-open" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M6 2H2v4M10 2h4v4M14 10v4h-4M2 10v4h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="icon-close" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
@@ -9,8 +11,8 @@
           {{ if .lat }}
           {{ $x := div (mul (add .lng 180.0) 1000.0) 360.0 }}
           {{ $y := div (mul (sub 90.0 .lat) 500.0) 180.0 }}
-          {{ $metro := index $.metro .location | default "" }}
-          <circle cx="{{ $x }}" cy="{{ $y }}" r="{{ if .region_pin }}2.6{{ else }}2.2{{ end }}" class="{{ if .region_pin }}pin region{{ else }}pin city{{ end }}" data-lat="{{ .lat }}" data-lng="{{ .lng }}" data-place="{{ .location }}" data-region="{{ if .region_pin }}1{{ else }}0{{ end }}" data-metro="{{ $metro }}" data-key="{{ .name }}|{{ .location }}" data-branch="{{ .branch_group }}" data-stale="{{ if ne .status "verified" }}1{{ end }}" data-search="{{ printf "%s %s %s %s %s %s" .name .role .company .location .branch_group (partial "branch-label.html" .branch_group) | lower }}"><title>{{ .name }} — {{ .location }}</title></circle>
+          {{ $metro := index $.metro .location | default "" }}{{ $bm := partial "branch-meta.html" (dict "campus" $campus "batch" $batch "code" .branch_code) }}
+          <circle cx="{{ $x }}" cy="{{ $y }}" r="{{ if .region_pin }}2.6{{ else }}2.2{{ end }}" class="{{ if .region_pin }}pin region{{ else }}pin city{{ end }}" data-lat="{{ .lat }}" data-lng="{{ .lng }}" data-place="{{ .location }}" data-region="{{ if .region_pin }}1{{ else }}0{{ end }}" data-metro="{{ $metro }}" data-key="{{ .name }}|{{ .location }}" data-branch="{{ .branch_code }}" data-stale="{{ if ne .status "verified" }}1{{ end }}" data-search="{{ printf "%s %s %s %s %s %s" .name .role .company .location .branch_code $bm.search | lower }}"><title>{{ .name }} — {{ .location }}</title></circle>
           {{ end }}
         {{ end }}
       </g>
