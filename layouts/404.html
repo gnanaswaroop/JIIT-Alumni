@@ -11,7 +11,7 @@
   {{ range $year, $b := $cam }}
     {{ if ne $year "campus" }}
       {{ range partial "batch-people.html" $b }}
-        {{ $bm := partial "branch-meta.html" (dict "campus" $cid "batch" $year "code" .branch_code) }}{{ $all = $all | append (dict "name" .name "role" .role "company" .company "location" .location "branch" (printf "%s %s" .branch_code $bm.label) "year" $year "url" (printf "/%s/%s/persons/%s/" $cid $year .slug | relURL)) }}
+        {{ $bm := partial "branch-meta.html" (dict "campus" $cid "batch" $year "code" .branch_code) }}{{/* The branch is searched by every name it has been called, so a partial name finds its people; none of those words is printed. */}}{{ $all = $all | append (dict "name" .name "role" .role "company" .company "location" .location "branch" (printf "%s %s" .branch_code $bm.search) "year" $year "url" (printf "/%s/%s/persons/%s/" $cid $year .slug | relURL)) }}
       {{ end }}
     {{ end }}
   {{ end }}

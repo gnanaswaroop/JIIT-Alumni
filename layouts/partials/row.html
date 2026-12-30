@@ -10,7 +10,7 @@
   data-branch="{{ .branch_code }}"
   data-stale="{{ if ne .status "verified" }}1{{ end }}"
   {{ $aka := "" }}{{ with .also_known_as }}{{ $aka = delimit . " " }}{{ end }}{{ $bm := partial "branch-meta.html" (dict "campus" $campus "batch" $batch "code" .branch_code) }}
-  data-search="{{ printf "%s %s %s %s %s %s %s" .name $aka .role .company .location .branch_code $bm.label | lower }}">
+  data-search="{{ printf "%s %s %s %s %s %s %s" .name $aka .role .company .location .branch_code $bm.search | lower }}">
   {{ $role := .role }}{{ $company := .company }}{{ if or (hasPrefix $role "Not stated") (hasPrefix $role "Not shown") (hasPrefix $role "Not named") }}{{ $role = "" }}{{ end }}{{ if or (hasPrefix $company "Not stated") (hasPrefix $company "Not shown") (hasPrefix $company "Not named") }}{{ $company = "" }}{{ end }}{{ $location := .location }}{{ if or (hasPrefix $location "Not stated") (hasPrefix $location "Not shown") (hasPrefix $location "Not named") }}{{ $location = "" }}{{ end }}
   {{ $url := printf "%s/%s/persons/%s/" $campus $batch .slug | relURL }}
   <div class="row-alum">

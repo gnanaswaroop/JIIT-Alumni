@@ -9,4 +9,12 @@
 {{- $meta := $b.meta | default dict -}}
 {{- $codes := (($meta.branch_codes | default dict).codes) | default dict -}}
 {{- $spec := index $codes $code | default dict -}}
-{{- return (dict "code" $code "label" ($spec.label | default $code) "slug" ($spec.slug | default ($code | lower))) -}}
+{{- $label := $spec.label | default $code -}}
+{{- /* Every name this branch has been called, for search only: the words a profile uses,
+       the names it was shown under before, and the label it shows now. They are indexed
+       so a partial name finds its people ("Electrical" finds the 95 ECE rows), and they
+       are never displayed. */ -}}
+{{- $words := slice $label -}}
+{{- range $spec.previous | default slice }}{{ $words = $words | append . }}{{ end -}}
+{{- range $spec.wording | default slice }}{{ $words = $words | append . }}{{ end -}}
+{{- return (dict "code" $code "label" $label "slug" ($spec.slug | default ($code | lower)) "search" (delimit (uniq $words) " ")) -}}

@@ -775,3 +775,40 @@ test('a saved filter link in words becomes the code, and keeps the search', asyn
   await expect(page).toHaveURL(/branch=ECE/);
   await expect(page.locator('#branch-filter')).toHaveValue('ECE');
 });
+
+// The words a branch has been called are indexed for search and never displayed, so a
+// partial name still finds its people: "Electrical" finds the 95 ECE rows, while the
+// branch line on every row still reads the code.
+test('a branch wording finds its people, and the row still shows the code', async ({ page }) => {
+  await page.goto('/noida/2005/btech/');
+  await expect(page.locator('#branch-filter option')).toHaveText(['All branches', 'CSE', 'ECE', 'IT']);
+  const cases = [
+    ['Electrical', '95 of 226', 'ECE'],
+    ['Electronics and Electrical', '95 of 226', 'ECE'],
+    ['Computer Science', '53 of 226', 'CSE'],
+    ['CSE', '53 of 226', 'CSE'],
+  ];
+  for (const [query, shown, code] of cases) {
+    await page.fill('#search', query);
+    await expect(page.locator('#shown')).toHaveText(shown);
+    const codes = await page.locator('.row:not([hidden])').evaluateAll((rows) => [...new Set(rows.map((r) => r.getAttribute('data-branch')))]);
+    expect(codes).toEqual([code]);
+  }
+  const lines = await page.locator('.row:not([hidden]) .branch').evaluateAll((els) => [...new Set(els.map((e) => e.innerText.trim()))]);
+  expect(lines).toEqual(['CSE']);
+  await page.fill('#search', 'Electrical');
+  const ece = await page.locator('.row:not([hidden]) .branch').evaluateAll((els) => [...new Set(els.map((e) => e.innerText.trim()))]);
+  expect(ece).toEqual(['ECE']);
+});
+
+// The find page searches every name a branch has been called, so "Electrical" still
+// finds the 95 ECE people, and none of those words is printed on the page.
+test('the find page matches a branch wording, and prints none of them', async ({ page }) => {
+  await page.goto('/404.html');
+  const cases = [['Electrical', 95], ['Electronics and Communication', 95], ['Computer Science', 53], ['CSE', 53]];
+  for (const [query, count] of cases) {
+    await page.fill('#find-person', query);
+    await expect(page.locator('.find-item:visible')).toHaveCount(count);
+  }
+  expect(await page.locator('#find-list').innerText()).not.toMatch(/Electrical/i);
+});
