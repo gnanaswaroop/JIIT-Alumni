@@ -122,7 +122,7 @@ Converts a LinkedIn profile (either the currently open tab or a provided linkedi
 
 Three things the shape does not show: "lat" and "lng" are filled only for a row whose "location" names a city, and are 0.0 otherwise, and `updated_at` is written by `scripts/stamp_updated.py` rather than by this skill, so it is left out here. "status" defaults to "unverified": "verified" needs a branch code, a LinkedIn profile and a current role on the row.
 
-The row carries the branch as a code and never as words: read the wording the profile shows for the branch and take the code it maps to from that campus and year's meta (`data/campuses/<campus>/<year>/meta.json`, under `branch_codes.codes`). A wording that maps to no code leaves "branch_code" empty and goes in the row's caveat, rather than a code being guessed or the words being written onto the row.
+The row carries the branch as a code and never as words: read the wording the profile shows for the branch and take the code it maps to from that campus and year's meta (`data/campuses/<campus>/<year>/meta.json`, under `branch_codes.codes`). A wording that maps to no code means the row is not added at all: it stays out of the list and goes back to the owner with the wording the profile shows, for them to decide. A code is never guessed and the words are never written onto a row.
 
 ## Using this skill in Gemini in Chrome
 
