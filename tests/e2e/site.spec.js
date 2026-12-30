@@ -732,3 +732,46 @@ test('the home page gives a phone the map strip and the tile, and a desktop the 
   await expect(page.locator('a:visible').filter({ hasText: /^\s*Browse/ })).toHaveCount(2);
   await expect(page.locator('p.notice')).toHaveText(/built from public profiles/);
 });
+
+// The filter is a code, because a code is what a row carries and what the branch page's
+// address is. The words for it live in the campus and year's meta.
+test('the branch filter lists the codes the batch uses', async ({ page }) => {
+  await page.goto('/noida/2005/btech/');
+  await expect(page.locator('#branch-filter option')).toHaveText(['All branches', 'CSE', 'ECE', 'IT']);
+  await page.selectOption('#branch-filter', 'CSE');
+  const visible = page.locator('.row:visible');
+  await expect(visible.first()).toBeVisible();
+  const codes = await visible.evaluateAll((rows) => [...new Set(rows.map((r) => r.getAttribute('data-branch')))]);
+  expect(codes).toEqual(['CSE']);
+});
+
+// A branch page's address is its code, and every other name the branch has carried is
+// published as a redirect to it, so a link saved under the old words still lands.
+test('an old branch address lands on the branch page', async ({ page }) => {
+  const cases = [
+    ['/noida/2005/btech/electronics-and-electrical/', '/noida/2005/btech/ece/', 'Electronics and Communication'],
+    ['/noida/2005/btech/computer-science/', '/noida/2005/btech/cse/', 'Computer Science'],
+    ['/noida/2005/btech/information-technology/', '/noida/2005/btech/it/', 'Information Technology'],
+  ];
+  for (const [from, to, label] of cases) {
+    await page.goto(from);
+    await expect(page).toHaveURL(new RegExp(`${to}$`));
+    await expect(page).toHaveTitle(new RegExp(label));
+  }
+});
+
+// A link saved while the filter carried words names the branch in words. It is translated
+// to its code in the browser, the address is rewritten, and the other parameters stay.
+test('a saved filter link in words becomes the code, and keeps the search', async ({ page }) => {
+  await page.goto('/noida/2005/btech/?branch=Computer%20Science&q=manager');
+  await expect(page).toHaveURL(/branch=CSE/);
+  await expect(page).toHaveURL(/q=manager/);
+  await expect(page.locator('#branch-filter')).toHaveValue('CSE');
+  await expect(page.locator('#search')).toHaveValue('manager');
+  const codes = await page.locator('.row:visible').evaluateAll((rows) => [...new Set(rows.map((r) => r.getAttribute('data-branch')))]);
+  expect(codes).toEqual(['CSE']);
+
+  await page.goto('/noida/2005/btech/?branch=Electronics%20and%20Electrical');
+  await expect(page).toHaveURL(/branch=ECE/);
+  await expect(page.locator('#branch-filter')).toHaveValue('ECE');
+});

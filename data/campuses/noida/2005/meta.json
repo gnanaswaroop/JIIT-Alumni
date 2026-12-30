@@ -41,6 +41,7 @@
         "label": "Information Technology",
         "slug": "it",
         "wording": [
+          "IT",
           "Information Technology"
         ]
       },
@@ -48,6 +49,7 @@
         "label": "Computer Science",
         "slug": "cse",
         "wording": [
+          "CSE",
           "Computer Science",
           "Computer Science and Engineering",
           "Computer Science & Engineering",
