@@ -1,0 +1,23 @@
+[
+  {
+    "campus": "noida",
+    "batch": "2005",
+    "from": "c-ravi-kiran",
+    "to": "ravikiran-chittum",
+    "name": "Ravikiran Chittum"
+  },
+  {
+    "campus": "noida",
+    "batch": "2005",
+    "from": "charuni-srivastava",
+    "to": "charuni-verma",
+    "name": "Charuni Verma"
+  },
+  {
+    "campus": "noida",
+    "batch": "2005",
+    "from": "swaroop-t-g",
+    "to": "swaroop-tg",
+    "name": "Swaroop T.G."
+  }
+]
