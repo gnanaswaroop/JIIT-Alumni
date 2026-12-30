@@ -67,8 +67,7 @@ Converts a LinkedIn profile (either the currently open tab or a provided linkedi
   "role": "",
   "company": "",
   "location": "",
-  "branch": "",
-  "branch_manual": "",
+  "branch_code": "",
   "branch_source": "profile",
   "profile_url": "",
   "photo_url": "",
@@ -81,8 +80,6 @@ Converts a LinkedIn profile (either the currently open tab or a provided linkedi
   "no_profile": false,
   "caveat": "",
   "sources": [],
-  "branch_label": "",
-  "branch_group": "",
   "career_status": "confirmed",
   "current": {
     "co": "",
@@ -123,7 +120,9 @@ Converts a LinkedIn profile (either the currently open tab or a provided linkedi
 }
 ```
 
-Three things the shape does not show: "lat" and "lng" are filled only for a row whose "location" names a city, and are 0.0 otherwise, and `updated_at` is written by `scripts/stamp_updated.py` rather than by this skill, so it is left out here. "status" defaults to "unverified": "verified" needs a branch, a LinkedIn profile and a current role on the row.
+Three things the shape does not show: "lat" and "lng" are filled only for a row whose "location" names a city, and are 0.0 otherwise, and `updated_at` is written by `scripts/stamp_updated.py` rather than by this skill, so it is left out here. "status" defaults to "unverified": "verified" needs a branch code, a LinkedIn profile and a current role on the row.
+
+The row carries the branch as a code and never as words: read the wording the profile shows for the branch and take the code it maps to from that campus and year's meta (`data/campuses/<campus>/<year>/meta.json`, under `branch_codes.codes`). A wording that maps to no code leaves "branch_code" empty and goes in the row's caveat, rather than a code being guessed or the words being written onto the row.
 
 ## Using this skill in Gemini in Chrome
 

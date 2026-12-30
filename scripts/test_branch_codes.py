@@ -94,37 +94,61 @@ class BranchCodeSetTest(unittest.TestCase):
                        ", ".join(sorted(valid)), campus, year),
                 )
 
-    def test_code_agrees_with_the_stored_wording(self):
-        for campus, year, entry, rows in self.entries():
+    def test_a_wording_maps_back_to_its_own_code(self):
+        # The wordings are what turn what a profile says into a code when a row is
+        # written, so each one has to answer with its own code and no other.
+        for campus, year, entry, _rows in self.entries():
             if entry is None:
                 continue
-            for row in rows:
-                wording = row.get("branch") or ""
-                if not wording.strip():
-                    continue
-                expected = branch_codes.code_for_wording(entry, wording)
-                self.assertIsNotNone(
-                    expected,
-                    "row %s (%s) stores branch %r, which is not in the %s/%s codes; "
-                    "add the wording there if it belongs to one of that year's codes"
-                    % (row.get("id"), row.get("name"), wording, campus, year),
-                )
-                self.assertEqual(
-                    row.get("branch_code"),
-                    expected,
-                    "row %s (%s) stores branch %r, which is %s, but branch_code is %r"
-                    % (row.get("id"), row.get("name"), wording, expected, row.get("branch_code")),
-                )
+            for code, spec in (entry.get("codes") or {}).items():
+                for wording in spec.get("wording") or []:
+                    self.assertEqual(
+                        branch_codes.code_for_wording(entry, wording),
+                        code,
+                        "%s/%s maps the wording %r to something other than %s"
+                        % (campus, year, wording, code),
+                    )
 
-    def test_branch_and_code_are_set_together(self):
-        for _campus, _year, _entry, rows in self.entries():
-            for row in rows:
-                wording = (row.get("branch") or "").strip()
-                code = (row.get("branch_code") or "").strip()
+    def test_a_code_has_a_label_and_a_page_slug(self):
+        for campus, year, entry, _rows in self.entries():
+            if entry is None:
+                continue
+            slugs = {}
+            for code, spec in (entry.get("codes") or {}).items():
+                self.assertTrue(
+                    (spec.get("label") or "").strip(),
+                    "%s/%s code %s has no label" % (campus, year, code),
+                )
+                slug = (spec.get("slug") or "").strip()
+                self.assertTrue(
+                    slug,
+                    "%s/%s code %s has no slug, so its branch page has no address" % (campus, year, code),
+                )
                 self.assertEqual(
-                    bool(wording), bool(code),
-                    "row %s (%s) has branch %r and branch_code %r; both are set or neither is"
-                    % (row.get("id"), row.get("name"), row.get("branch"), row.get("branch_code")),
+                    slug, slug.lower(),
+                    "%s/%s code %s has slug %r; branch addresses are lower case" % (campus, year, code, slug),
+                )
+                self.assertNotIn(
+                    slug, slugs,
+                    "%s/%s gives %s and %s the same slug %r, so their pages would collide"
+                    % (campus, year, code, slugs.get(slug), slug),
+                )
+                slugs[slug] = code
+
+    def test_a_row_carries_the_code_and_no_wording(self):
+        # The label and the words a branch is called live in the campus and year's
+        # meta. A row that carries them again is how the two drift apart.
+        for campus, year, entry, rows in self.entries():
+            for row in rows:
+                for field in ("branch", "branch_label", "branch_group"):
+                    self.assertNotIn(
+                        field, row,
+                        "row %s (%s) in %s/%s carries %r; the label belongs in that year's meta"
+                        % (row.get("id"), row.get("name"), campus, year, field),
+                    )
+                self.assertIsInstance(
+                    row.get("branch_code", ""), str,
+                    "row %s (%s) has a branch_code that is not text" % (row.get("id"), row.get("name")),
                 )
 
     def test_every_code_in_a_set_is_used_by_a_row(self):

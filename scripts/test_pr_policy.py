@@ -357,7 +357,7 @@ class Decide(unittest.TestCase):
     def test_the_coding_agents_site_code_waits_for_claude(self):
         for files in (["assets/css/main.css"], ["content/about.md"], ["DESIGN-SYSTEM.md", "assets/css/main.css"],
                       ["layouts/partials/head.html"], ["assets/js/search.js"], ["assets/css/main.css", "assets/js/app.js"],
-                      ["static/site.webmanifest"], ["tests/e2e/home.spec.js"], ["data/shared/branch_codes.json"]):
+                      ["static/site.webmanifest"], ["tests/e2e/home.spec.js"], ["data/campuses/noida/2005/meta.json"]):
             with self.subTest(files=files):
                 self.assertEqual(pr_bot.decide("known", False, True, policy("code", code_files=files))[0], "claude")
                 self.assertEqual(pr_bot.decide("unknown", False, True, policy("code", code_files=files))[0], "owner")

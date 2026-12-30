@@ -10,7 +10,7 @@
   {{- if eq . "city" -}}
     {{- if or (eq $p.cityKey "") (ne $p.cityKey $c.cityKey) -}}{{- $ok = false -}}{{- end -}}
   {{- else if eq . "branch" -}}
-    {{- if or (eq $p.branch_group "") (ne $p.branch_group $c.branch_group) -}}{{- $ok = false -}}{{- end -}}
+    {{- if or (eq $p.branch_code "") (ne $p.branch_code $c.branch_code) -}}{{- $ok = false -}}{{- end -}}
   {{- else if eq . "batch" -}}
     {{- if ne (printf "%v" $p.batch) (printf "%v" $c.batch) -}}{{- $ok = false -}}{{- end -}}
   {{- else -}}

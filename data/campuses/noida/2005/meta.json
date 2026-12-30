@@ -21,6 +21,7 @@
     "codes": {
       "ECE": {
         "label": "Electronics and Communication",
+        "slug": "ece",
         "wording": [
           "ECE",
           "Electronics and Communication",
@@ -35,12 +36,14 @@
       },
       "IT": {
         "label": "Information Technology",
+        "slug": "it",
         "wording": [
           "Information Technology"
         ]
       },
       "CSE": {
         "label": "Computer Science",
+        "slug": "cse",
         "wording": [
           "Computer Science",
           "Computer Science and Engineering",

@@ -68,10 +68,9 @@
          changes job or moves city: name, campus, branch, batch, and the
          directory's own word for who is on it. The place is the campus, and its
          value comes from the campus data, so a second campus carries its own. */ -}}
+  {{- $branchCode := $.Params.branch_code }}
   {{- $branchText := $.Params.branch_label }}
-  {{- if not $branchText }}{{ $branchText = $.Params.branch }}{{ end }}
-  {{- $branchCode := "" }}
-  {{- with $.Params.branch_group }}{{ $branchCode = index (site.Data.shared.branch_codes | default dict) . | default "" }}{{ end }}
+  {{- if and $branchCode (not $branchText) }}{{ $bm := partial "branch-meta.html" (dict "campus" $.Params.campus "batch" $.Params.batch "code" $branchCode) }}{{ $branchText = $bm.label }}{{ end }}
   {{- $campusPlace := "" }}
   {{- $campusName := "" }}
   {{- with $cam.campus }}

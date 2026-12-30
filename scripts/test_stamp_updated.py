@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tests for the Verified rule in stamp_updated.py, as DATA-GUIDELINES.md states it.
 
-A row is Verified when it has a LinkedIn profile URL, a branch, and either a
+A row is Verified when it has a LinkedIn profile URL, a branch code, and either a
 current role or a confirmed job history whose last job has ended.
 Standard library only. Usage: python3 scripts/test_stamp_updated.py
 """
@@ -15,7 +15,7 @@ import stamp_updated  # noqa: E402
 
 
 def row(**extra):
-    base = {"profile_url": "https://www.linkedin.com/in/asha-rao", "branch": "Computer Science",
+    base = {"profile_url": "https://www.linkedin.com/in/asha-rao", "branch_code": "CSE",
             "role": "Engineer", "career_status": "record", "timeline": []}
     base.update(extra)
     return base
@@ -35,7 +35,7 @@ class VerifiedRule(unittest.TestCase):
     def test_each_required_field_is_needed(self):
         self.assertEqual(self.status(row(profile_url="")), "unverified")
         self.assertEqual(self.status(row(profile_url="https://www.linkedin.com/company/acme")), "unverified")
-        self.assertEqual(self.status(row(branch="")), "unverified")
+        self.assertEqual(self.status(row(branch_code="")), "unverified")
         self.assertEqual(self.status(row(role="")), "unverified")
 
     def test_a_placeholder_role_does_not_count(self):
@@ -63,7 +63,7 @@ class VerifiedRule(unittest.TestCase):
 
     def test_the_labels_match_the_status(self):
         self.assertEqual(stamp_updated.status_for(row()), ("verified", "Verified"))
-        self.assertEqual(stamp_updated.status_for(row(branch="")), ("unverified", "Not verified"))
+        self.assertEqual(stamp_updated.status_for(row(branch_code="")), ("unverified", "Not verified"))
 
 
 if __name__ == "__main__":

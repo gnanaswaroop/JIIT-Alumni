@@ -6,9 +6,8 @@
     /<campus>/<year>/<course>/<branch>/   one branch (specialisation) of a course
     /<campus>/<year>/persons/<slug>/      one person
     /<campus>/<year>/review/              confirm many rows and send them in one message
-  Branch slugs come from data/shared/branches.json; a branch not listed there is slugged from its name.
+  Branch slugs and labels come from each campus and year's own meta, under branch_codes.
 */}}
-{{ $branches := site.Data.shared.branches }}
 {{ range $cid, $cam := site.Data.campuses }}
   {{ $.AddPage (dict "path" $cid "title" $cam.campus.label "params" (dict "campus" $cid) "layout" "campus") }}
   {{ range $year, $b := $cam }}
@@ -22,13 +21,13 @@
           {{ $.AddPage (dict "path" (printf "%s/%s/%s" $cid $year $cc) "title" (printf "%s · %s" $c.course.label $b.meta.title) "params" (dict "campus" $cid "batch" $year "course" $cc "course_label" $c.course.label) "layout" "batch") }}
           {{ $bseen := dict }}
           {{ range $c.alumni }}
-            {{ with .branch_group }}
-              {{ $bslug := index $branches . | default (. | anchorize) }}
-              {{ if not (index $bseen $bslug) }}{{ $bseen = merge $bseen (dict $bslug .) }}{{ end }}
+            {{ with .branch_code }}
+              {{ $bm := partial "branch-meta.html" (dict "campus" $cid "batch" $year "code" .) }}
+              {{ if not (index $bseen $bm.slug) }}{{ $bseen = merge $bseen (dict $bm.slug $bm.label) }}{{ end }}
             {{ end }}
           {{ end }}
           {{ range $bslug, $blabel := $bseen }}
-            {{ $.AddPage (dict "path" (printf "%s/%s/%s/%s" $cid $year $cc $bslug) "title" (printf "%s · %s · %s" (partial "branch-label.html" $blabel) $c.course.label $b.meta.title) "params" (dict "campus" $cid "batch" $year "course" $cc "course_label" $c.course.label "branch" $bslug "branch_label" (partial "branch-label.html" $blabel)) "layout" "batch") }}
+            {{ $.AddPage (dict "path" (printf "%s/%s/%s/%s" $cid $year $cc $bslug) "title" (printf "%s · %s · %s" $blabel $c.course.label $b.meta.title) "params" (dict "campus" $cid "batch" $year "course" $cc "course_label" $c.course.label "branch" $bslug "branch_label" $blabel) "layout" "batch") }}
           {{ end }}
           {{ range $c.alumni }}
             {{ $slug := .name | anchorize }}

@@ -3,12 +3,11 @@
 {{ $cam := index site.Data.campuses $p.campus }}
 {{ $b := index $cam $p.batch }}
 {{ $meta := $b.meta }}
-{{ $branches := site.Data.shared.branches }}
 
 {{/* The people on this page: the whole batch, or only one course, or only one branch of a course. */}}
 {{ $people := slice }}
 {{ range partial "batch-people.html" $b }}
-  {{ $bslug := index $branches .branch_group | default (.branch_group | anchorize) }}
+  {{ $bm := partial "branch-meta.html" (dict "campus" $p.campus "batch" $p.batch "code" .branch_code) }}{{ $bslug := $bm.slug }}
   {{ if and (or (not $p.course) (eq $p.course .course)) (or (not $p.branch) (eq $p.branch $bslug)) }}
     {{ $people = $people | append . }}
   {{ end }}
@@ -29,7 +28,7 @@
 
 <div class="split">
   <div class="split-map">
-    {{ partial "map.html" (dict "people" $people "world" site.Data.shared.world "metro" site.Data.shared.metro "note" $meta.map_note) }}
+    {{ partial "map.html" (dict "people" $people "world" site.Data.shared.world "metro" site.Data.shared.metro "note" $meta.map_note "campus" $p.campus "batch" $p.batch) }}
   </div>
   <div class="split-list">
     <div class="section-head">
@@ -39,7 +38,7 @@
     {{ partial "status-legend.html" . }}
     {{ partial "controls.html" (dict "people" $people) }}
 
-    <section class="list" id="list" aria-label="The list" data-batch="{{ $meta.title }}" data-branches="{{ delimit (partial "branch-names.html" $people) "|" }}" data-branch-labels="{{ partial "branch-label-pairs.html" (partial "branch-names.html" $people) }}">
+    <section class="list" id="list" aria-label="The list" data-batch="{{ $meta.title }}" data-branches="{{ delimit (partial "branch-names.html" $people) "|" }}">
       <div class="list-head" aria-hidden="true"><span>Alum</span><span>Career</span><span>Location</span><span>Profile</span></div>
       {{ range $people }}{{ partial "row.html" (dict "person" . "campus" $p.campus "batch" $p.batch) }}{{ end }}
       <p class="empty" id="empty" hidden>Nobody matches that search and branch combination.</p>

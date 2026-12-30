@@ -6,9 +6,9 @@ that year's data lives, in `data/campuses/<campus>/<year>/meta.json`, under
 `branch_codes`, which holds a `source` and one entry per code with its `label`
 and every `wording` that maps to it.
 
-`branch` on a row keeps the wording it came with; `branch_code` is that same
-branch as a code, taken through this lookup. Nothing here changes the wording
-or the display.
+A row carries the code and nothing else: the label and the page slug come from
+the same meta entry, and the wording list is what turns what a profile says into
+a code at the moment a row is written.
 
 Run the checks with `python3 -I scripts/test_branch_codes.py`.
 """

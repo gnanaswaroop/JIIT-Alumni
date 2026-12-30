@@ -27,7 +27,7 @@
 
         {{ $n = add $n 1 }}
         {{ if and (ne $role "") (not (hasPrefix (lower $role) "not ")) $hasCo $dated }}{{ $cd = add $cd 1 }}{{ end }}
-        {{ if ne (trim (.branch | default "") " ") "" }}{{ $br = add $br 1 }}{{ end }}
+        {{ if ne (trim (.branch_code | default "") " ") "" }}{{ $br = add $br 1 }}{{ end }}
       {{ end }}
       {{ $tp = add $tp $n }}{{ $tcd = add $tcd $cd }}{{ $tbr = add $tbr $br }}
     {{ end }}{{ end }}
@@ -63,7 +63,7 @@
 
         {{ $n = add $n 1 }}
         {{ if and (ne $role "") (not (hasPrefix (lower $role) "not ")) $hasCo $dated }}{{ $cd = add $cd 1 }}{{ end }}
-        {{ if ne (trim (.branch | default "") " ") "" }}{{ $br = add $br 1 }}{{ end }}
+        {{ if ne (trim (.branch_code | default "") " ") "" }}{{ $br = add $br 1 }}{{ end }}
       {{ end }}
       <tr>
         <th scope="row">{{ $c.course.label }}</th>

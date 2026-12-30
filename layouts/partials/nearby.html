@@ -7,7 +7,7 @@
 {{- $limit := .limit | default 6 -}}
 {{- $keys := .keys | default (slice "city" "branch" "batch") -}}
 {{- $loc := $p.location | default "" -}}
-{{- $me := dict "id" $p.id "cityKey" (partialCached "city-key.html" $loc $loc) "branch_group" ($p.branch_group | default "") "batch" $batch -}}
+{{- $me := dict "id" $p.id "cityKey" (partialCached "city-key.html" $loc $loc) "branch_code" ($p.branch_code | default "") "batch" $batch -}}
 {{- $hits := slice -}}
 {{- range .people -}}
   {{- if ne .id $me.id -}}

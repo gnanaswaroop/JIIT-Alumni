@@ -22,7 +22,7 @@
              profile link is incomplete, so it stays open to a correction too.
              Every record that is not verified
              is open to a correction and listed on the review page. */ -}}
-      {{- $needsReview := or (ne .status "verified") (not .profile_url) (not .branch_group) -}}
+      {{- $needsReview := or (ne .status "verified") (not .profile_url) (not .branch_code) -}}
       {{- $people = $people | append (merge . (dict "needsReview" $needsReview "slug" $slug "course" $cid "course_label" $c.course.label "headerCurrent" $headerCurrent)) -}}
     {{- end -}}
   {{- end -}}

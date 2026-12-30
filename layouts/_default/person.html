@@ -71,7 +71,7 @@
     </div>
     <div class="meta-block">
       <p class="branch"><span class="branch-label">Branch</span>
-        <span class="branch-value">{{ with $p.course_label }}{{ . }} · {{ end }}{{ with $p.branch_group }}{{ $full := partial "branch-label.html" . }}{{ $code := partial "branch-code.html" . }}{{ if $code }}<abbr title="{{ $full }}">{{ $code }}</abbr>{{ else }}{{ $full }}{{ end }}{{ else }}<span class="muted">not recorded</span>{{ end }}</span>
+        <span class="branch-value">{{ with $p.course_label }}{{ . }} · {{ end }}{{ with $p.branch_code }}{{ $bm := partial "branch-meta.html" (dict "campus" $p.campus "batch" $p.batch "code" .) }}<abbr title="{{ $bm.label }}">{{ . }}</abbr>{{ else }}<span class="muted">not recorded</span>{{ end }}</span>
         
       </p>
 {{/* Role and company sit on their own lines. A dot between them was fine on a
@@ -92,14 +92,13 @@
        The values are the ones the page shows, so the form starts from what it says. */}}
   <section class="person-edit" id="person-edit" hidden
     data-name="{{ $p.name }}" data-role="{{ $role }}" data-company="{{ $company }}" data-location="{{ $location }}"
-    data-branch="{{ $p.branch_group }}" data-profile="{{ $p.profile_url }}" data-batch="{{ $b.meta.title }}"
+    data-branch="{{ $p.branch_code }}" data-profile="{{ $p.profile_url }}" data-batch="{{ $b.meta.title }}"
     data-back="{{ printf "%s/%s/" $p.campus $p.batch | relURL }}"
-    data-branches="{{ delimit (partial "branch-names.html" $people) "|" }}"
-    data-branch-labels="{{ partial "branch-label-pairs.html" (partial "branch-names.html" $people) }}">
+    data-branches="{{ delimit (partial "branch-names.html" $people) "|" }}">
     {{/* The way in is the form above. This line is for anyone who would rather write
          the correction freely in their own mail app: it opens the same draft it always
          did, and it sits under the form so it is not a second control beside it. */}}
-    <p class="edit-or"><a class="edit-or-link" data-fix-info data-fix-name="{{ $p.name }}" data-fix-role="{{ $role }}" data-fix-company="{{ $company }}" data-fix-location="{{ $location }}" data-fix-branch="{{ with $p.branch_group }}{{ partial "branch-label.html" . }}{{ end }}" data-fix-page="{{ printf "%s/%s/persons/%s/" $p.campus $p.batch $p.slug | absURL | replaceRE "^http://" "https://" }}" data-fix-profile="{{ $p.profile_url }}">or email a correction</a></p>
+    <p class="edit-or"><a class="edit-or-link" data-fix-info data-fix-name="{{ $p.name }}" data-fix-role="{{ $role }}" data-fix-company="{{ $company }}" data-fix-location="{{ $location }}" data-fix-branch="{{ $p.branch_code }}" data-fix-page="{{ printf "%s/%s/persons/%s/" $p.campus $p.batch $p.slug | absURL | replaceRE "^http://" "https://" }}" data-fix-profile="{{ $p.profile_url }}">or email a correction</a></p>
   </section>
 
   

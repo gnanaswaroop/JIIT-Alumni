@@ -14,10 +14,8 @@ Each course in a batch has its own `data/campuses/<campus>/<year>/<course>/alumn
 | `role` | Current role, as the profile states it. Empty or "Not shown on profile" when the profile does not say. |
 | `company` | Current company. "Not stated on the profile" when the profile does not say. |
 | `location` | The location line the profile states. |
-| `branch` | The branch as read from the profile, in the profile's own wording. Empty when the profile does not show it. |
-| `branch_group` | The canonical branch the filter uses: Computer Science, Electronics and Electrical, Information Technology. These are the keys in `data/shared/branches.json`, and a value that is not one of them is slugged from its own name. Empty when no branch is recorded. |
-| `branch_manual` | A branch you added by hand, for people whose profile hides it. Leave empty otherwise. When set, it is used in place of `branch_group`. |
-| `branch_source` | `profile` when the branch came from the profile or a public copy of one, `institution` when it came from JIIT's own placement record, `manual` when it came from `branch_manual`, `owner` when the owner checked the link. A hand-added tag is recorded as `manual` so it is never mistaken for something a source said. |
+| `branch_code` | The branch as a code from the campus and year's own set: CSE, ECE or IT for Noida 2005. The words for it, and the page it links to, live in that year's meta under `branch_codes`; a row never carries the words. Empty when no branch is recorded. |
+| `branch_source` | `profile` when the branch came from the profile or a public copy of one, `institution` when it came from JIIT's own placement record, `manual` when a person added it by hand, `owner` when the owner checked the link. A hand-added code is recorded as `manual` so it is never mistaken for something a source said. |
 | `profile_url` | The public LinkedIn profile. Empty for the two people known only from JIIT's own pages. |
 | `id` | A random ten-character id for the person, used to name their files. It is not derived from a name, a roll number or a profile, and it never changes. For a new row, make one with `python -c "import secrets,string; print(''.join(secrets.choice(string.ascii_lowercase+string.digits) for _ in range(10)))"` and check no other row has it. |
 | `photo_url` | The person's photo, served from this site as `/photos/<id>.jpg`, with metadata removed. Empty, or their profile URL, when there is none. |
@@ -29,7 +27,7 @@ Each course in a batch has its own `data/campuses/<campus>/<year>/<course>/alumn
 | `last_source` | Written by `scripts/stamp_updated.py`, not by hand: the label of the source that the commit making the row's most recent change added, and empty when that change added none. The footer names it, so a row never says "last updated from" a source that did not update it. When it is empty the footer falls back to the profile, then to the first source. |
 | `timeline`, `current` | The person's jobs and study, and the job running now. Each row carries its own; there is no separate career file. |
 | `career_status` | How the history was established: `confirmed` when read from the person's own profile, otherwise `record` or `unresolved`. The Stats page counts it, and it is not the same as the row's Verified status. |
-| status rule | A row is Verified when it has a branch, a LinkedIn profile URL and up to date details from it: a current role, or a job history whose last job has ended. A current job is not required. A link on its own is not enough. Every other row is Not verified (`status` `unverified`). These are the only two states. |
+| status rule | A row is Verified when it has a branch code, a LinkedIn profile URL and up to date details from it: a current role, or a job history whose last job has ended. A current job is not required. A link on its own is not enough. Every other row is Not verified (`status` `unverified`). These are the only two states. |
 | profile source | When a person has a LinkedIn profile, it is the source to use. Third-party profile viewer sites are not used. |
 | `lat`, `lng` | The pin position: the city the profile states, or the centre of a country, state or metro area. |
 | `region_pin` | `true` when the pin marks an area rather than a city; the pin is drawn hollow. |
@@ -44,7 +42,7 @@ Append an object to `data/campuses/<campus>/<year>/<course>/alumni.json` with th
 
 ## Confidence markers, at a glance
 
-- **branch not recorded**: the profile does not display a branch. The row says so quietly and the filter keeps these people reachable under "Not recorded".
+- **branch not recorded**: no branch code is on the row. The row says so quietly and the filter keeps these people reachable under "Not recorded".
 - **caveat text**: everything the row cannot prove, stated in the row's own words.
 
 ## Alumni events

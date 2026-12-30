@@ -18,7 +18,7 @@ Keep the part below for a profile pull request, one person only, and delete it f
 
 Required for Verified:
 - [ ] LinkedIn profile (`profile_url`, a linkedin.com/in/ address for this person)
-- [ ] Branch (`branch`, `branch_group`, `branch_source`)
+- [ ] Branch (`branch_code`, `branch_source`)
 - [ ] Up-to-date career: a current role, or a confirmed job history whose last job has ended
 
 Complete profile:
