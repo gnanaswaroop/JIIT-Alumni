@@ -8,7 +8,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Moved to {{ .Params.branch }}</title>
+<title>{{ with .Params.redirect_title }}{{ . }}{{ else }}Moved to {{ .Params.branch }}{{ end }}</title>
 <meta name="robots" content="noindex">
 <link rel="canonical" href="{{ $target }}">
 <meta http-equiv="refresh" content="0; url={{ $target }}">

@@ -812,3 +812,19 @@ test('the find page matches a branch wording, and prints none of them', async ({
   }
   expect(await page.locator('#find-list').innerText()).not.toMatch(/Electrical/i);
 });
+
+// Each old profile address lands on the row it belongs to, not merely on some page, and
+// the query and the anchor a shared link carried survive the move.
+test('an old profile address lands on the row it belongs to, keeping the query and the anchor', async ({ page }) => {
+  const cases = [
+    ['/noida/2005/persons/c-ravi-kiran/?from=share#career', '/noida/2005/persons/ravikiran-chittum/', 'Ravikiran Chittum'],
+    ['/noida/2005/persons/charuni-srivastava/?from=share#career', '/noida/2005/persons/charuni-verma/', 'Charuni Verma'],
+    ['/noida/2005/persons/swaroop-t-g/?from=share#career', '/noida/2005/persons/swaroop-tg/', 'Swaroop T.G.'],
+  ];
+  for (const [from, to, name] of cases) {
+    await page.goto(from);
+    await expect(page).toHaveURL(new RegExp(`${to}\\?from=share#career$`));
+    await expect(page.locator('h1')).toContainText(name);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(`${to}$`));
+  }
+});

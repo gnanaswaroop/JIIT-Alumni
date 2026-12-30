@@ -71,3 +71,11 @@
     {{ end }}
   {{ end }}
 {{ end }}
+
+{{/* Old profile addresses. A row whose name was corrected takes a new slug, so a link
+     saved under the name it carried before has to land somewhere: these pages point at
+     the row's own page, carry noindex, and name it as the canonical address. The list is
+     data/redirects/persons.json, so a further correction adds a line there. */}}
+{{ range site.Data.redirects.persons | default slice }}
+  {{ $.AddPage (dict "path" (printf "%s/%s/persons/%s" .campus .batch .from) "title" (printf "Moved to %s" .name) "params" (dict "redirect" (printf "/%s/%s/persons/%s/" .campus .batch .to) "redirect_title" (printf "Moved to %s" .name)) "layout" "redirect") }}
+{{ end }}
