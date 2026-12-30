@@ -22,6 +22,9 @@
       "ECE": {
         "label": "Electronics and Communication",
         "slug": "ece",
+        "previous": [
+          "Electronics and Electrical"
+        ],
         "wording": [
           "ECE",
           "Electronics and Communication",

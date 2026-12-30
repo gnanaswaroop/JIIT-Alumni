@@ -94,7 +94,7 @@
     data-name="{{ $p.name }}" data-role="{{ $role }}" data-company="{{ $company }}" data-location="{{ $location }}"
     data-branch="{{ $p.branch_code }}" data-profile="{{ $p.profile_url }}" data-batch="{{ $b.meta.title }}"
     data-back="{{ printf "%s/%s/" $p.campus $p.batch | relURL }}"
-    data-branches="{{ delimit (partial "branch-names.html" $people) "|" }}">
+    data-branches="{{ delimit (partial "branch-names.html" $people) "|" }}" data-branch-aliases="{{ partial "branch-aliases.html" (dict "campus" $p.campus "batch" $p.batch) }}">
     {{/* The way in is the form above. This line is for anyone who would rather write
          the correction freely in their own mail app: it opens the same draft it always
          did, and it sits under the form so it is not a second control beside it. */}}

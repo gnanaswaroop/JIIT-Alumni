@@ -37,7 +37,7 @@
 
 <p class="notice no-js-note">Editing needs JavaScript. Without it, use Contribute, in the Menu at the top of the page, to send the correction.</p>
 
-<div class="review-list list" id="review" data-batch="{{ $b.meta.title }}" data-branches="{{ delimit $branches "|" }}">
+<div class="review-list list" id="review" data-batch="{{ $b.meta.title }}" data-branches="{{ delimit $branches "|" }}" data-branch-aliases="{{ partial "branch-aliases.html" (dict "campus" $p.campus "batch" $p.batch) }}">
   <div class="list-head" aria-hidden="true"><span>Alum</span><span>Career</span><span>Location</span><span>Profile</span></div>
   {{ partial "status-legend.html" . }}
   {{ range $people }}{{ partial "row.html" (dict "person" . "campus" $p.campus "batch" $p.batch "newTab" true) }}{{ end }}

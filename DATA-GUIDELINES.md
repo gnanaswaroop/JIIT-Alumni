@@ -30,11 +30,13 @@ Anything less is **Not verified**. A LinkedIn link on its own isn't enough. A cu
 They live where that year's data already lives, in `data/campuses/<campus>/<year>/meta.json`, under `branch_codes`:
 
 - a `source` saying where that year's codes came from;
-- one entry per code with its `label` and every `wording` that maps to it.
+- one entry per code with its `label`, its page `slug`, any `previous` names the branch has been shown under, and every `wording` that maps to it.
 
-To add a year, add `branch_codes` to that year's own meta with that year's own list as the source: a label, a page slug and the wordings a profile might use for each code. Do not reuse another year's codes and do not type a code by hand: a row's code is taken through this lookup.
+To add a year, add `branch_codes` to that year's own meta with that year's own list as the source: a label, a page slug, any previous names and the wordings a profile might use for each code. Do not reuse another year's codes and do not type a code by hand: a row's code is taken through this lookup.
 
-`scripts/test_branch_codes.py` checks it. Every campus and year with data has `branch_codes` in its own meta, and a meta without them fails loudly rather than falling back to anything. Every code has a label, a slug and at least one wording, and each wording maps back to its own code. Every row's code is one of its own campus and year's codes, and no row carries a branch label of its own. An empty code is allowed only on a row with no branch, and every code in a set is used by at least one row.
+**Old addresses still work.** A branch page's address is its code. Every other name the branch has carried, its label, any previous name and every wording, is published as a static redirect page that points at the code's page and carries the query string through, so a link saved under the words the filter used, or under a label the page used before it was renamed, still lands on the branch. The pages are generated from the meta at build time and kept out of the sitemap. A value in `?branch=` that is not a code is translated to its code in the browser and the address is rewritten, keeping the other parameters.
+
+`scripts/test_branch_codes.py` checks it. Every campus and year with data has `branch_codes` in its own meta, and a meta without them fails loudly rather than falling back to anything. Every code has a label, a slug and at least one wording, each wording maps back to its own code, and no two codes answer to the same name, since each name becomes a page address. Every row's code is one of its own campus and year's codes, and no row carries a branch label of its own. An empty code is allowed only on a row with no branch, and every code in a set is used by at least one row.
 
 ## What makes a profile complete
 

@@ -1,0 +1,20 @@
+{{- /* Every name a branch has been called, as a map from the name to its code, for a
+       link that was saved while the filter carried words. The keys are folded the way
+       the filter compares them: lower case, whitespace collapsed. */ -}}
+{{- $campus := .campus | default "" -}}
+{{- $batch := .batch | default "" -}}
+{{- $cam := index (site.Data.campuses | default dict) $campus | default dict -}}
+{{- $b := index $cam $batch | default dict -}}
+{{- $meta := $b.meta | default dict -}}
+{{- $codes := (($meta.branch_codes | default dict).codes) | default dict -}}
+{{- $out := dict -}}
+{{- range $code, $spec := $codes -}}
+  {{- $names := slice $spec.label -}}
+  {{- range $spec.previous | default slice }}{{ $names = $names | append . }}{{ end -}}
+  {{- range $spec.wording | default slice }}{{ $names = $names | append . }}{{ end -}}
+  {{- range $names -}}
+    {{- $key := . | lower | replaceRE "\\s+" " " | strings.TrimSpace -}}
+    {{- if and $key (not (index $out $key)) }}{{ $out = merge $out (dict $key $code) }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- return ($out | jsonify) -}}

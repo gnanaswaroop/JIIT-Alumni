@@ -22,6 +22,23 @@ JIIT.matchesSearch = function (text, branchValue, staleValue) {
     return matchesQuery && matchesBranch && matchesStale;
 };
 
+// A link saved before the filter carried codes names the branch in words, and a
+// branch has been called more than one thing: the words it was shown under, the
+// label it carries now, and every wording a profile used. The list carries those
+// names in data-branch-aliases, folded the way the filter compares them, so a value
+// that is not a code is translated here rather than opening an unfiltered list.
+JIIT.branchCode = function (value, list) {
+    if (!value) return value;
+    var key = String(value).trim().toLowerCase().replace(/\s+/g, ' ');
+    var aliases = {};
+    try {
+        aliases = JSON.parse((list && list.getAttribute('data-branch-aliases')) || '{}');
+    } catch (e) {
+        aliases = {};
+    }
+    return aliases[key] || value;
+};
+
 // What the list shows: the same, plus a place picked on the map if there is one.
 JIIT.matches = function (text, branchValue, key, staleValue) {
     if (!JIIT.matchesSearch(text, branchValue, staleValue)) return false;
@@ -209,7 +226,13 @@ JIIT.matches = function (text, branchValue, key, staleValue) {
             if (search) search.value = wantedQuery;
         }
         if (wantedBranch !== null) {
-            branch = wantedBranch;
+            var branchCode = JIIT.branchCode(wantedBranch, document.getElementById('list'));
+            if (branchCode !== wantedBranch) {
+                params.set('branch', branchCode);
+                var rest = params.toString();
+                window.history.replaceState(null, '', window.location.pathname + (rest ? '?' + rest : '') + window.location.hash);
+            }
+            branch = branchCode;
             if (branchSelect) branchSelect.value = branch;
         }
         if (wantedStale) {
@@ -2359,7 +2382,8 @@ JIIT.personNav = function (root) {
     }
     var params = new URLSearchParams(search);
     var query = (params.get('q') || '').trim().toLowerCase();
-    var branch = params.get('branch') || '';
+    // A link saved before the filter carried codes names the branch in words.
+    var branch = JIIT.branchCode(params.get('branch') || '', document.getElementById('person-edit'));
     var stale = params.get('stale') || '';
     if (!query && !branch && !stale) return; // unfiltered: the order the page was built with is the list's order
     var here = window.location.pathname;

@@ -135,6 +135,32 @@ class BranchCodeSetTest(unittest.TestCase):
                 )
                 slugs[slug] = code
 
+    def test_every_name_a_branch_has_carried_leads_to_one_code(self):
+        # A branch page is addressed by its code, and every other name the branch has
+        # carried becomes a redirect to it. Two codes claiming the same address would
+        # send a reader to the wrong branch, so each slug has to belong to one code.
+        def slug(name):
+            return "-".join("".join(ch if ch.isalnum() else " " for ch in name.lower()).split())
+
+        for campus, year, entry, _rows in self.entries():
+            if entry is None:
+                continue
+            owner = {}
+            for code, spec in (entry.get("codes") or {}).items():
+                names = [spec.get("label") or ""] + list(spec.get("previous") or []) + list(spec.get("wording") or [])
+                for name in names:
+                    key = slug(name)
+                    if not key:
+                        continue
+                    if key in owner and owner[key] != code:
+                        self.fail(
+                            "%s/%s: %s and %s both answer to %r, so one would redirect to the other's branch"
+                            % (campus, year, owner[key], code, key),
+                        )
+                    owner[key] = code
+                # the code's own page wins over any name that happens to fold to it
+                owner[spec.get("slug") or code.lower()] = code
+
     def test_a_row_carries_the_code_and_no_wording(self):
         # The label and the words a branch is called live in the campus and year's
         # meta. A row that carries them again is how the two drift apart.
