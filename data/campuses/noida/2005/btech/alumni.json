@@ -191,7 +191,7 @@
     "name": "Abhishek Anand",
     "name_note": "",
     "name_inferred": false,
-    "role": "Regional Manager",
+    "role": "Regional Delivery Manager",
     "company": "Oracle",
     "location": "Gurugram, Haryana, India",
     "branch_source": "profile",
@@ -203,7 +203,7 @@
     "lng": 77.0266,
     "region_pin": false,
     "no_profile": false,
-    "caveat": "The photo is the image LinkedIn serves for this profile: read through the viewer named here on 21 December 2026, opened to confirm it is a person, and matched to the profile by comparing the image asset in the link with the one the profile returns. The link carries an expiry in early January 2027, so it will need refreshing when it lapses and the row falls back to initials until then.",
+    "caveat": "The photo is the image LinkedIn serves for this profile: read through the viewer named here on 21 December 2026, opened to confirm it is a person, and matched to the profile by comparing the image asset in the link with the one the profile returns. The link carries an expiry in early January 2027, so it will need refreshing when it lapses and the row falls back to initials until then. Role and dates re-read from the profile on 30 December 2026: the current title is Regional Delivery Manager, the Tech Mahindra team leader role runs July 2010 to July 2011, and HCLTech is given in years only, 2005 to 2006, so the row no longer claims January at either end.",
     "sources": [],
     "career_status": "confirmed",
     "current": {
@@ -214,7 +214,7 @@
       {
         "kind": "work",
         "co": "Oracle",
-        "qual": "Regional Manager",
+        "qual": "Regional Delivery Manager",
         "field": "",
         "from": "2016-01",
         "to": "now"
@@ -248,8 +248,8 @@
         "co": "Tech Mahindra",
         "qual": "Team Leader",
         "field": "",
-        "from": "2010-01",
-        "to": "2011-01"
+        "from": "2010-07",
+        "to": "2011-07"
       },
       {
         "kind": "work",
@@ -272,8 +272,8 @@
         "co": "HCLTech",
         "qual": "Technical - Team Mentor",
         "field": "",
-        "from": "2005-01",
-        "to": "2006-01"
+        "from": "2005",
+        "to": "2006"
       },
       {
         "kind": "education",
@@ -295,10 +295,10 @@
         "closing": true
       }
     ],
-  "updated_at": "2026-12-21T23:14:26+05:30",
+  "updated_at": "2026-12-30T15:20:23+05:30",
   "status": "verified",
   "status_label": "Verified",
-  "last_source": ""
+  "last_source": "LinkedIn profile"
  },
   {
     "id": "ba9ceve8sb",
