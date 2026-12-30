@@ -62,7 +62,14 @@
 {{- end }}
 {{- with .Params.slug }}
   {{- $pageTitle = printf "%s · %s" $.Params.name $b.meta.title }}
-  {{- $shareImage = printf "preview/%s/%s/%s.png" $.Params.campus $.Params.batch $.Params.slug | absURL | replaceRE "^http://" "https://" }}
+  {{- /* A profile has a share picture of its own only where one has been made for it.
+         Where there is none, the site-wide og.png stands in, so a shared link still
+         shows a picture instead of none. Nothing is generated here: the preview files
+         are the owner's. */ -}}
+  {{- $previewFile := printf "static/preview/%s/%s/%s.png" $.Params.campus $.Params.batch $.Params.slug }}
+  {{- if os.FileExists $previewFile }}
+    {{- $shareImage = printf "preview/%s/%s/%s.png" $.Params.campus $.Params.batch $.Params.slug | absURL | replaceRE "^http://" "https://" }}
+  {{- end }}
   {{- $shareAlt = printf "%s, %s" $.Params.name $b.meta.rule }}
   {{- /* A person's title is built from the facts that stay put when someone
          changes job or moves city: name, campus, branch, batch, and the
