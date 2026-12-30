@@ -33,7 +33,7 @@ class Meta(HTMLParser):
             return
         a = dict(attrs)
         key = a.get("property") or a.get("name") or ""
-        if key in ("og:image", "twitter:image", "og:image:type",
+        if key in ("og:image", "twitter:image", "og:image:type", "twitter:card",
                    "og:image:width", "og:image:height") and a.get("content"):
             self.tags.setdefault(key, a["content"])
 
@@ -56,7 +56,7 @@ def main():
             print("FAIL: hugo failed\n" + (r.stderr or "")[-1500:])
             return 1
 
-        missing, cards, wrong_type, wrong_dims = [], [], [], []
+        missing, cards, wrong_type, wrong_dims, wrong_card = [], [], [], [], []
         with_photo, with_default = [], []
         checked = 0
 
@@ -90,6 +90,8 @@ def main():
                     with_photo.append(rel)
                     if tags.get("og:image:type") != "image/jpeg":
                         wrong_type.append((rel, image, tags.get("og:image:type")))
+                    if tags.get("twitter:card") != "summary":
+                        wrong_card.append((rel, image, tags.get("twitter:card")))
                     if "og:image:width" in tags or "og:image:height" in tags:
                         wrong_dims.append((rel, image, tags.get("og:image:width"),
                                            tags.get("og:image:height")))
@@ -97,6 +99,8 @@ def main():
                     with_default.append(rel)
                     if tags.get("og:image:type") != "image/png":
                         wrong_type.append((rel, image, tags.get("og:image:type")))
+                    if tags.get("twitter:card") != "summary_large_image":
+                        wrong_card.append((rel, image, tags.get("twitter:card")))
                     if (tags.get("og:image:width"), tags.get("og:image:height")) != ("1200", "630"):
                         wrong_dims.append((rel, image, tags.get("og:image:width"),
                                            tags.get("og:image:height")))
@@ -114,6 +118,9 @@ def main():
         if wrong_dims:
             problems.append("%d page(s) claim the wrong dimensions:" % len(wrong_dims))
             problems += ["  %s %s -> %sx%s" % m for m in wrong_dims[:10]]
+        if wrong_card:
+            problems.append("%d page(s) give the wrong twitter:card for their picture:" % len(wrong_card))
+            problems += ["  %s %s -> %s" % m for m in wrong_card[:10]]
         if not os.path.exists(os.path.join(site, "og.png")):
             problems.append("the site-wide og.png is not published, so the fallback is a broken link")
         if not with_photo:
@@ -125,8 +132,9 @@ def main():
             print("FAIL:\n" + "\n".join(problems))
             return 1
         print("OK: %d pages name a published share picture; %d profiles use their own photo "
-              "as a JPEG with no size claimed, %d fall back to og.png at 1200x630; no page "
-              "names a preview card" % (checked, len(with_photo), len(with_default)))
+              "as a JPEG with no size claimed and the small card, %d fall back to og.png at "
+              "1200x630 with the wide card; no page names a preview card"
+              % (checked, len(with_photo), len(with_default)))
         return 0
     finally:
         shutil.rmtree(site, ignore_errors=True)

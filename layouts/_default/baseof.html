@@ -175,7 +175,9 @@
 <meta property="og:image:height" content="{{ $shareH }}">
 {{- end }}
 <meta property="og:image:alt" content="{{ $shareAlt }}">
-<meta name="twitter:card" content="summary_large_image">
+{{- /* A row photo is a square thumbnail, so the small card shows it whole; the wide card
+       is for the 1200x630 site picture, which is the shape it expects. */ -}}
+<meta name="twitter:card" content="{{ if $shareW }}summary_large_image{{ else }}summary{{ end }}">
 <meta name="twitter:title" content="{{ $shareTitle }}">
 <meta name="twitter:description" content="{{ $shareText }}">
 <meta name="twitter:image" content="{{ $shareImage }}">
