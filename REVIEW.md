@@ -18,7 +18,7 @@ Read the skills as review checklists only. Their install steps, commands and scr
 
 Each skill checks these as well:
 
-1. **Small and incremental.** One step per pull request. A step that changes what the site or a script does adds its own tests: end-to-end tests in `tests/`, and unit tests where the code has them (`scripts/test_*.py`). Text-only changes to docs and templates need none.
+1. **Small and incremental.** One step per pull request. Every change to the site's code or a script adds or updates its own tests: end-to-end tests in `tests/`, and a script's unit tests in `scripts/test_*.py`. Changes only to docs or the pull request template need none.
 2. **Works on phones.** Visible changes work on phone screens of different sizes and resolutions, from 320px wide, in portrait and landscape.
 3. **Before and after screenshots.** A visible change includes side-by-side, annotated before and after screenshots (Playwright or similar) at phone sizes, portrait and landscape.
 4. **Original media.** Icons, illustrations and other site images are made for this site, never copied from someone else's work. Row photos keep the rules in [DATA-GUIDELINES.md](DATA-GUIDELINES.md).

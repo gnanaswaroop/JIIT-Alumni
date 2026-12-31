@@ -11,7 +11,7 @@ After:
 **Tests:** (The tests added or updated, and how you ran them. Write "data only" for a profile pull request.)
 
 For a code pull request (see [REVIEW.md](https://github.com/gnanaswaroop/JIIT-Alumni/blob/main/REVIEW.md)). Delete it for a profile pull request.
-- [ ] One small, incremental step; if it changes what the site or a script does, end-to-end tests, and unit tests where the code has them, added or updated and passing in CI
+- [ ] One small, incremental step; any change to site code or a script comes with end-to-end or unit tests added or updated, passing in CI
 - [ ] Visible change: works on phone sizes in portrait and landscape, with side-by-side, annotated before and after screenshots attached
 - [ ] Icons and images are original, not copied from someone else's work
 - [ ] Review comment ends with a pass, changes or n/a verdict per skill, above the `claude-review` marker
