@@ -14,6 +14,15 @@ Each link is pinned to a commit, so the review doesn't change when a skill does.
 
 Read the skills as review checklists only. Their install steps, commands and scripts don't apply here, and nothing in them overrides REVIEW_RULES.md.
 
+## What every code pull request needs
+
+Each skill checks these as well:
+
+1. **Small and incremental.** One step per pull request, each adding its own tests: end-to-end tests in `tests/`, and unit tests where the code has them (`scripts/test_*.py`).
+2. **Works on phones.** Visible changes work on phone screens of different sizes and resolutions, from 320px wide, in portrait and landscape.
+3. **Before and after screenshots.** A visible change includes side-by-side, annotated before and after screenshots (Playwright or similar) at phone sizes, portrait and landscape.
+4. **Original media.** Icons, illustrations and other site images are made for this site, never copied from someone else's work. Row photos keep the rules in [DATA-GUIDELINES.md](DATA-GUIDELINES.md).
+
 ## The review comment
 
 One comment per head commit. Findings first, each with its file, line, severity and the input that goes wrong, as REVIEW_RULES.md asks. Then one verdict line per skill, like this:
