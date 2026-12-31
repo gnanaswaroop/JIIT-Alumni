@@ -28,4 +28,4 @@ Then the `claude-review` marker, last and unchanged, exactly as REVIEW_RULES.md 
 
 ## Data-only pull requests
 
-A pull request that only adds or changes alumni rows or a row photo keeps the existing rules: [DATA-GUIDELINES.md](DATA-GUIDELINES.md), the template's profile checklist, a `linkedin.com/in/` `profile_url` on every changed row, and no personal data. The three skills don't apply, and its comment carries only the marker.
+A pull request that only adds or changes alumni rows or a row photo keeps the existing rules: [DATA-GUIDELINES.md](DATA-GUIDELINES.md), the template's profile checklist, a `linkedin.com/in/` `profile_url` on every changed row, and no personal data. The three skills don't apply, so its comment has no skill lines: any findings, then the marker.
