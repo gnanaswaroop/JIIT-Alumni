@@ -12,6 +12,11 @@ saw. This checks the built HTML: that the preloads are there with those attribut
 they are outside any noscript, that each names the same hashed file the stylesheet points
 at, and that the file it names is one the build publishes.
 
+What these checks do not prove is what the browser then fetches. They read the markup, so
+they cannot see the script deciding between the two links, and they would pass if a browser
+asked for both files. That is covered in a real browser by tests/e2e/preloads.spec.js,
+which counts the land requests in each saved-theme and device-theme combination.
+
 Skipped, with a message, on a machine without hugo.
 """
 
