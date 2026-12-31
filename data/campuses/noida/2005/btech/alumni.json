@@ -1196,7 +1196,7 @@
   "lng": -121.9552,
   "region_pin": false,
   "no_profile": false,
-  "caveat": "The branch is from JIIT's own list of the 2001-2005 batch, which puts Aditya Kothari under Electronics and Communication; the profile states no branch. That list also carries the name as Aditya Jayesh Kothari, under Information Technology, and the two lines are one person, so they are merged into this row.",
+  "caveat": "The branch is from JIIT's own list of the 2001-2005 batch, which puts Aditya Kothari under Electronics and Communication; the profile states no branch. That list also carries the name as Aditya Jayesh Kothari, under Information Technology, and the two lines are one person, so they are merged into this row. Read from their own public LinkedIn profile on 31 December 2026: the three SpiderCloud Wireless roles the row was missing, which sit between UtopiaCompression and Intel. The six roles it already carried, and both education entries, match the profile.",
   "sources": [
     {
       "label": "JIIT's list of the 2001-2005 batch, name and branch (official record)",
@@ -1236,6 +1236,30 @@
       "field": "",
       "from": "2017-04",
       "to": "2019-08"
+    },
+    {
+      "kind": "work",
+      "co": "SpiderCloud Wireless, Inc",
+      "qual": "Staff Engineer, Wireless Software",
+      "field": "",
+      "from": "2015-10",
+      "to": "2017-04"
+    },
+    {
+      "kind": "work",
+      "co": "SpiderCloud Wireless, Inc",
+      "qual": "Sr. Wireless Software Engineer",
+      "field": "",
+      "from": "2013-10",
+      "to": "2015-09"
+    },
+    {
+      "kind": "work",
+      "co": "SpiderCloud Wireless, Inc",
+      "qual": "Wireless Software Engineer",
+      "field": "",
+      "from": "2010-09",
+      "to": "2013-10"
     },
     {
       "kind": "work",
