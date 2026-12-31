@@ -189,16 +189,20 @@
        needs before the stylesheet asks for it: the map is the largest thing on
        these pages and the last to paint without this. */ -}}
 {{- if eq .Layout "batch" }}
-{{- /* The land file this page will actually draw: the same choice the stylesheet
-       makes, so a reader whose saved theme is the opposite of the device theme
-       preloads the file the map uses instead of the other one. A saved dark theme
-       wins over a light device and the other way round; with no saved choice the
-       device decides. */ -}}
-<script>(function(){var r=document.documentElement,t=r.getAttribute('data-theme'),dark=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches),l=document.createElement('link');l.rel='preload';l.as='image';l.href=dark?'{{ $assets.dark }}':'{{ $assets.light }}';document.head.appendChild(l);})();</script>
-{{- /* With scripts off there is no saved theme, so the device setting is the choice. */ -}}
-<noscript><link rel="preload" as="image" href="{{ $assets.light }}" media="(prefers-color-scheme: light)"><link rel="preload" as="image" href="{{ $assets.dark }}" media="(prefers-color-scheme: dark)"></noscript>
+{{- /* The land file this page will draw, named in the head twice: once for the
+       device's own colour scheme, which the browser acts on before any script
+       runs, and once from the script below for a reader whose saved theme is the
+       other one. Each media-scoped link fetches only when its query matches, so a
+       visitor asks for one file; when the saved theme agrees with the device the
+       script keeps that link and adds nothing, and when the two disagree it drops
+       the device's link and adds the saved theme's, so exactly one is in the head.
+       Before this, the two links sat in a noscript block, which only a visitor
+       with scripts off ever got. */ -}}
+<link rel="preload" as="image" href="{{ $assets.light }}" media="(prefers-color-scheme: light)" data-land="light">
+<link rel="preload" as="image" href="{{ $assets.dark }}" media="(prefers-color-scheme: dark)" data-land="dark">
+<script>(function(){var r=document.documentElement,t=r.getAttribute('data-theme'),dark=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches),want=dark?'dark':'light',links=document.querySelectorAll('link[data-land]'),i;for(i=0;i<links.length;i++){if(links[i].getAttribute('data-land')!==want){links[i].parentNode.removeChild(links[i]);}}if(!document.querySelector('link[data-land="'+want+'"]')){var l=document.createElement('link');l.rel='preload';l.as='image';l.setAttribute('data-land',want);l.href=dark?'{{ $assets.dark }}':'{{ $assets.light }}';document.head.appendChild(l);}})();</script>
 {{- else if .IsHome }}
-<link rel="preload" as="image" href="{{ $assets.atlas }}">
+<link rel="preload" as="image" href="{{ $assets.atlas }}" fetchpriority="high">
 {{- end }}
 {{- range slice $assets.inter $assets.lora }}
 <link rel="preload" href="{{ . }}" as="font" type="font/woff2" crossorigin>
