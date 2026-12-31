@@ -14027,21 +14027,17 @@
     "name": "Punit Kainthola",
     "name_note": "Their profile files the B.Tech under Jaypee University of Information Technology rather than JIIT Noida. It is counted here because the university at Waknaghat opened in 2002, so a 2001-2005 batch could not have sat there.",
     "name_inferred": false,
-    "role": "Project Lead",
-    "company": "Tata Consultancy Services",
-    "location": "Not stated on the record",
+    "role": "Program Manager & Engagement Lead",
+    "company": "Carnival Cruise Line",
+    "location": "Miami, Florida, United States",
     "branch_source": "institution",
     "branch_code": "IT",
     "profile_url": "https://www.linkedin.com/in/punit-kainthola",
-    "photo_url": "",
-    "photo_source": "profile-link",
+    "photo_url": "/photos/rkpg0h1cuc.jpg",
+    "photo_source": "licdn",
     "no_profile": false,
-    "caveat": "Their LinkedIn profile is now linked here. The role, company and dates on this row come from a public copy of that profile, read before the link was recorded; the profile itself has not been re-read for them. The Jaypee B.Tech from 2001 to 2005 on this row comes from JIIT's own batch record. No branch and no city are recorded here. They are not on the 2005 placement page. The branch is from JIIT's own list of the 2001-2005 batch, which puts them under Information Technology.",
+    "caveat": "Their LinkedIn profile is now linked here. The role, company and dates on this row were re-read from that profile on 31 December 2026: the earlier Tata Consultancy Services history came from a different profile and has been replaced. The Jaypee B.Tech from 2001 to 2005 on this row comes from JIIT's own batch record. No branch and no city are recorded here beyond the profile's own location line. They are not on the 2005 placement page. The branch is from JIIT's own list of the 2001-2005 batch, which puts them under Information Technology. The photo is the image the linked profile serves, matched by comparing the image asset in the link with the one the profile returns.",
     "sources": [
-      {
-        "label": "Public copy of their LinkedIn profile, link now recorded",
-        "url": "https://www.linkedin.com/in/punit-kainthola"
-      },
       {
         "label": "JIIT's list of the 2001-2005 batch, name and branch (official record)",
         "url": null
@@ -14049,25 +14045,49 @@
     ],
     "career_status": "confirmed",
     "current": {
-      "co": "Tata Consultancy Services",
-      "from": "2006-02"
+      "co": "Carnival Cruise Line",
+      "from": "2015-04"
     },
     "timeline": [
       {
         "kind": "work",
-        "co": "Tata Consultancy Services",
-        "qual": "Project Lead",
+        "co": "Carnival Cruise Line",
+        "qual": "Program Manager & Engagement Lead",
         "field": "",
-        "from": "2020-07",
+        "from": "2015-04",
         "to": "now"
       },
       {
         "kind": "work",
-        "co": "Tata Consultancy Services",
-        "qual": "IT Consultant",
+        "co": "Hilton",
+        "qual": "Project Manager",
+        "field": "",
+        "from": "2014-09",
+        "to": "2015-04"
+      },
+      {
+        "kind": "work",
+        "co": "Carnival Cruise Line",
+        "qual": "Offshore Project Lead",
+        "field": "",
+        "from": "2010-01",
+        "to": "2014-08"
+      },
+      {
+        "kind": "work",
+        "co": "Carnival Cruise Line",
+        "qual": "Technical Lead",
+        "field": "",
+        "from": "2008-01",
+        "to": "2009-12"
+      },
+      {
+        "kind": "work",
+        "co": "Carnival Cruise Line",
+        "qual": "Software Engineer",
         "field": "",
         "from": "2006-02",
-        "to": "2020-06"
+        "to": "2007-12"
       },
       {
         "kind": "education",
@@ -14080,11 +14100,11 @@
         "closing": true
       }
     ],
-  "updated_at": "2026-12-23T05:31:40+05:30",
-  "status": "verified",
-  "status_label": "Verified",
-  "last_source": "Public copy of their LinkedIn profile, link now recorded"
- },
+    "updated_at": "2026-12-31T10:35:00+05:30",
+    "status": "verified",
+    "status_label": "Verified",
+    "last_source": "LinkedIn profile"
+  },
   {
     "id": "clz548nkwk",
     "name": "Punit Kumar Singh",
