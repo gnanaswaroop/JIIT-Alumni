@@ -10,7 +10,7 @@ After:
 
 **Tests:** (The tests added or updated, and how you ran them. Write "data only" for a profile pull request.)
 
-For a code pull request (see [REVIEW.md](https://github.com/gnanaswaroop/JIIT-Alumni/blob/main/REVIEW.md)):
+For a code pull request (see [REVIEW.md](https://github.com/gnanaswaroop/JIIT-Alumni/blob/main/REVIEW.md)). Delete it for a profile pull request.
 - [ ] Tests added or updated, and passing in CI
 - [ ] Visible change: phone screenshots (390px, light and dark) attached
 - [ ] Review comment ends with a pass or changes verdict per skill, above the `claude-review` marker

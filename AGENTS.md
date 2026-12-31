@@ -1,6 +1,6 @@
 # Coding guidelines
 
-For every coding agent and person who changes this repository. Read this before you write code, and check your pull request against it before you open it. Claude reviews every pull request against these guidelines, [REVIEW_RULES.md](REVIEW_RULES.md) and [CONTRIBUTING.md](CONTRIBUTING.md). A pull request that misses a rule here gets a "changes" review that lists what to fix.
+For every coding agent and person who changes this repository. Read this before you write code, and check your pull request against it before you open it. Claude reviews every pull request against these guidelines, [REVIEW_RULES.md](REVIEW_RULES.md), [CONTRIBUTING.md](CONTRIBUTING.md) and the skills in [REVIEW.md](REVIEW.md). A pull request that misses a rule here gets a "changes" review that lists what to fix.
 
 Where this file and REVIEW_RULES.md differ, REVIEW_RULES.md wins.
 
