@@ -1,26 +1,25 @@
 // What the page head asks the browser for, in each theme case.
 //
-// A batch page preloads the map's land: one link for the device's light colour scheme and
-// one for its dark scheme, each scoped by media, and a script that keeps the one the saved
-// theme needs. These run in a real browser because the question is what gets fetched, not
-// what the HTML says.
+// A batch page preloads the map's land from an inline script that picks the file the saved
+// theme needs, with a noscript block naming both files for a visitor with scripts off. These
+// run in a real browser because the question is what gets fetched, not what the HTML says:
+// exactly one land file in every case, and the one the page draws.
 //
-// When the saved theme agrees with the device, or there is no saved theme, exactly one land
-// file is fetched. When the two disagree the device's file has already started by the time
-// the script removes its link, so two are fetched and the page draws the saved theme's one.
-// The tests below pin that: the file the page draws is always fetched, and one file is
-// fetched whenever the saved and device themes agree.
+// Two media-scoped links in the head were tried and measured fetching two files when the
+// saved theme disagreed with the device, so the script-driven form is the one kept.
 const { test, expect } = require('@playwright/test');
 
 const LAND = /\/map\/land-(light|dark)\.([0-9a-f]+)\.svg/;
 
 const CASES = [
-  { name: 'device light, saved dark', scheme: 'light', saved: 'dark', oneFile: false },
-  { name: 'device dark, saved light', scheme: 'dark', saved: 'light', oneFile: false },
-  { name: 'device light, saved light', scheme: 'light', saved: 'light', oneFile: true },
-  { name: 'device dark, saved dark', scheme: 'dark', saved: 'dark', oneFile: true },
-  { name: 'device light, no saved theme', scheme: 'light', saved: null, oneFile: true },
-  { name: 'device dark, no saved theme', scheme: 'dark', saved: null, oneFile: true },
+  { name: 'device light, saved dark', scheme: 'light', saved: 'dark', draws: 'dark' },
+  { name: 'device dark, saved light', scheme: 'dark', saved: 'light', draws: 'light' },
+  { name: 'device light, saved light', scheme: 'light', saved: 'light', draws: 'light' },
+  { name: 'device dark, saved dark', scheme: 'dark', saved: 'dark', draws: 'dark' },
+  { name: 'device light, no saved theme', scheme: 'light', saved: null, draws: 'light' },
+  { name: 'device dark, no saved theme', scheme: 'dark', saved: null, draws: 'dark' },
+  { name: 'device light, scripts off', scheme: 'light', saved: null, draws: 'light', js: false },
+  { name: 'device dark, scripts off', scheme: 'dark', saved: null, draws: 'dark', js: false },
 ];
 
 for (const c of CASES) {
@@ -30,6 +29,7 @@ for (const c of CASES) {
       viewport: { width: 390, height: 844 },
       hasTouch: true,
       isMobile: true,
+      javaScriptEnabled: c.js !== false,
     });
     if (c.saved) {
       await ctx.addInitScript((theme) => {
@@ -45,8 +45,6 @@ for (const c of CASES) {
     await page.goto('/noida/2005/', { waitUntil: 'load' });
     await page.waitForTimeout(800);
 
-    // the colour scheme the page settled on, and the land file it actually draws
-    const theme = c.saved || c.scheme;
     const drawn = await page.evaluate(() => {
       const map = document.querySelector('.map');
       const bg = map ? getComputedStyle(map).backgroundImage : '';
@@ -54,16 +52,9 @@ for (const c of CASES) {
     });
 
     expect(drawn, 'the page draws the land file of its colour scheme').toMatch(
-      new RegExp(`land-${theme}\\.[0-9a-f]+\\.svg$`),
+      new RegExp(`land-${c.draws}\\.[0-9a-f]+\\.svg$`),
     );
-    expect(fetched, 'the file the page draws was fetched').toContain(theme);
-    if (c.oneFile) {
-      expect(fetched, 'one land file is fetched when the saved and device themes agree')
-        .toHaveLength(1);
-    } else {
-      // the device's file starts before the script can drop its link; at most one extra
-      expect(fetched.length, 'no more than one file beyond the one drawn').toBeLessThanOrEqual(2);
-    }
+    expect(fetched, 'exactly one land file is fetched').toEqual([c.draws]);
     await ctx.close();
   });
 }
