@@ -193,12 +193,15 @@
        makes, so a reader whose saved theme is the opposite of the device theme
        preloads the file the map uses instead of the other one. A saved dark theme
        wins over a light device and the other way round; with no saved choice the
-       device decides. */ -}}
+       device decides. It stays script-driven on purpose: two media-scoped links in
+       the head were measured fetching two land files when the saved theme disagreed
+       with the device, since the device's file starts before the script can drop
+       its link, and the static hint bought nothing measurable when the two agree. */ -}}
 <script>(function(){var r=document.documentElement,t=r.getAttribute('data-theme'),dark=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches),l=document.createElement('link');l.rel='preload';l.as='image';l.href=dark?'{{ $assets.dark }}':'{{ $assets.light }}';document.head.appendChild(l);})();</script>
 {{- /* With scripts off there is no saved theme, so the device setting is the choice. */ -}}
 <noscript><link rel="preload" as="image" href="{{ $assets.light }}" media="(prefers-color-scheme: light)"><link rel="preload" as="image" href="{{ $assets.dark }}" media="(prefers-color-scheme: dark)"></noscript>
 {{- else if .IsHome }}
-<link rel="preload" as="image" href="{{ $assets.atlas }}">
+<link rel="preload" as="image" href="{{ $assets.atlas }}" fetchpriority="high">
 {{- end }}
 {{- range slice $assets.inter $assets.lora }}
 <link rel="preload" href="{{ . }}" as="font" type="font/woff2" crossorigin>
