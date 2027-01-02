@@ -813,6 +813,17 @@ test('the find page matches a branch wording, and prints none of them', async ({
   expect(await page.locator('#find-list').innerText()).not.toMatch(/Electrical/i);
 });
 
+// The row that left carried a name people search for, so the name it used is a variant on the
+// kept row: both spellings find the one row, and the row still shows the profile's own name.
+test('the name the removed row carried still finds the kept row', async ({ page }) => {
+  await page.goto('/noida/2005/btech/');
+  for (const q of ['Amit Sinha', 'Amit Kumar Sinha']) {
+    await page.fill('#search', q);
+    await expect(page.locator('#shown')).toHaveText('1 of 225');
+    await expect(page.locator('.row:not([hidden]) .name')).toContainText('Amit Kumar Sinha');
+  }
+});
+
 // Each old profile address lands on the row it belongs to, not merely on some page, and
 // the query and the anchor a shared link carried survive the move.
 test('an old profile address lands on the row it belongs to, keeping the query and the anchor', async ({ page }) => {
