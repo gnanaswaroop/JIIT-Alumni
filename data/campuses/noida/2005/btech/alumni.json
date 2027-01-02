@@ -1763,7 +1763,7 @@
     "name": "Ami Bhushan",
     "name_note": "",
     "name_inferred": false,
-    "role": "Senior Manager I, Software Engineering",
+    "role": "Senior Manager Software Engineering",
     "company": "Walmart Global Tech India",
     "location": "Bengaluru, Karnataka, India",
     "branch_source": "profile",
@@ -1786,7 +1786,7 @@
       {
         "kind": "work",
         "co": "Walmart Global Tech India",
-        "qual": "Senior Manager I, Software Engineering",
+        "qual": "Senior Manager Software Engineering",
         "field": "",
         "from": "2022-02",
         "to": "now"
@@ -1801,19 +1801,52 @@
       },
       {
         "kind": "work",
-        "co": "SAP Experience Center Bangalore",
-        "qual": "Java Architect",
+        "co": "SAP Labs India",
+        "qual": "Technical Lead",
         "field": "",
         "from": "2015-03",
         "to": "2015-10"
       },
       {
         "kind": "work",
+        "co": "Tata Consultancy Services",
+        "qual": "Assistant Consultant",
+        "field": "",
+        "from": "2014-01",
+        "to": "2015-02"
+      },
+      {
+        "kind": "work",
+        "co": "Tata Consultancy Services",
+        "qual": "IT Analyst",
+        "field": "",
+        "from": "2009-05",
+        "to": "2014-01"
+      },
+      {
+        "kind": "work",
+        "co": "Tata Consultancy Services",
+        "qual": "Assistant System Engineer",
+        "field": "",
+        "from": "2005-12",
+        "to": "2009-04"
+      },
+      {
+        "kind": "work",
         "co": "Apple",
-        "qual": "Senior Java Software Engineer",
+        "qual": "Senior Software Engineer",
         "field": "",
         "from": "2012-09",
         "to": "2013-08"
+      },
+      {
+        "kind": "education",
+        "co": "Indian Institute of Management, Kozhikode",
+        "qual": "",
+        "field": "Entrepreneurship/Entrepreneurial Studies",
+        "from": "2025-04",
+        "to": "2026-03",
+        "source": "profile"
       },
       {
         "kind": "education",
@@ -1835,7 +1868,7 @@
         "closing": true
       }
     ],
-  "updated_at": "2026-12-21T11:20:24+05:30",
+  "updated_at": "2027-01-02T15:08:15+05:30",
   "status": "verified",
   "status_label": "Verified",
   "last_source": ""
