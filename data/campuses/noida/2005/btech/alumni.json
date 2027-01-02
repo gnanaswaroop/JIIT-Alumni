@@ -1165,6 +1165,24 @@
       },
       {
         "kind": "education",
+        "co": "Great Learning",
+        "qual": "Certificate Program in Data Science and Business Analytics",
+        "field": "",
+        "from": "2020",
+        "to": "2021",
+        "source": "profile"
+      },
+      {
+        "kind": "education",
+        "co": "Indian Institute of Foreign Trade",
+        "qual": "EPGDIB",
+        "field": "",
+        "from": "2010",
+        "to": "2011",
+        "source": "profile"
+      },
+      {
+        "kind": "education",
         "co": "Jaypee Institute of Information Technology",
         "qual": "B.Tech",
         "field": "Electronics & Communication",
@@ -1174,7 +1192,7 @@
         "closing": true
       }
     ],
-  "updated_at": "2026-12-31T12:57:30+05:30",
+  "updated_at": "2027-01-02T15:08:54+05:30",
   "status": "verified",
   "status_label": "Verified",
   "last_source": ""
