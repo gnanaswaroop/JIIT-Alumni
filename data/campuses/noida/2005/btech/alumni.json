@@ -1904,6 +1904,15 @@
       },
       {
         "kind": "education",
+        "co": "Great Lakes Executive Education",
+        "qual": "Post graduate program",
+        "field": "Cloud Computing",
+        "from": "2022",
+        "to": "2023",
+        "source": "profile"
+      },
+      {
+        "kind": "education",
         "co": "Jaypee Institute of Information Technology",
         "qual": "B.Tech",
         "field": "",
@@ -1913,7 +1922,7 @@
         "closing": true
       }
     ],
-  "updated_at": "2026-12-24T18:43:08+05:30",
+  "updated_at": "2027-01-02T23:07:36+05:30",
   "status": "verified",
   "status_label": "Verified",
   "last_source": ""
