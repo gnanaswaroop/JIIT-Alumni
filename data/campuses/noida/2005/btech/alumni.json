@@ -2795,7 +2795,7 @@
     "lng": -122.33,
     "region_pin": false,
     "no_profile": false,
-    "caveat": "Profile supplied by the person who compiled this list on 20 December 2026 and checked by hand against the batch record; the URL is theirs. The profile was read on 21 December 2026 through SocialTap: it places them in the Greater Seattle Area, at Microsoft as Senior Director of AI Product Management since May 2020, after Indeed from 2018, and its education block carries Carnegie Mellon's Tepper School for an MBA and Jaypee Institute of Information Technology for a B.S. in Computer Science. The Jaypee entry shows no years in the public view, so the 2001-2005 batch here rests on the institute's placement record and the owner's hand check rather than on the profile's dates. The header follows the profile rather than the 2005 placement record, which had Accenture. The photo here is the one the owner supplied on 22 December 2026; the profile itself shows none.",
+    "caveat": "Profile supplied by the person who compiled this list on 20 December 2026 and checked by hand against the batch record; the URL is theirs. The profile was read again on 2 January 2027 through socialfetch.dev: it places them in the Greater Seattle Area, at Microsoft as Senior Director of AI Product Management since May 2020, after Indeed from 2018, and its education block carries Carnegie Mellon's Tepper School for an MBA and Jaypee Institute of Information Technology for a B.S. in Computer Science. The career dates on this row come from that read; Web.com is year-only on the profile, and Indeed, Travelers and Accenture are year-only there too and are stored with January at both ends as approximations. The Jaypee entry shows no years in the public view, so the 2001-2005 batch here rests on the institute's placement record and the owner's hand check rather than on the profile's dates. The header follows the profile rather than the 2005 placement record, which had Accenture. The photo here is the one the owner supplied on 22 December 2026; the profile itself shows none.",
     "sources": [
       {
         "label": "JIIT campus placement page, 2005 batch (archived)",
@@ -2830,8 +2830,8 @@
         "co": "Web.com",
         "qual": "Vice President of Product Management",
         "field": "",
-        "from": "2017-01",
-        "to": "2018-01"
+        "from": "2017",
+        "to": "2018"
       },
       {
         "kind": "work",
