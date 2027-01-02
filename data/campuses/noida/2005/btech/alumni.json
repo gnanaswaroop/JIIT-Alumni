@@ -1841,6 +1841,15 @@
       },
       {
         "kind": "education",
+        "co": "Indian Institute of Management, Kozhikode",
+        "qual": "",
+        "field": "Entrepreneurship/Entrepreneurial Studies",
+        "from": "2025-04",
+        "to": "2026-03",
+        "source": "profile"
+      },
+      {
+        "kind": "education",
         "co": "Raj Narain College (R.N. College), Hajipur",
         "qual": "Bachelor's degree",
         "field": "Mathematics and Computer Science",
