@@ -777,16 +777,16 @@ test('a saved filter link in words becomes the code, and keeps the search', asyn
 });
 
 // The words a branch has been called are indexed for search and never displayed, so a
-// partial name still finds its people: "Electrical" finds the 95 ECE rows, while the
+// partial name still finds its people: "Electrical" finds the 94 ECE rows, while the
 // branch line on every row still reads the code.
 test('a branch wording finds its people, and the row still shows the code', async ({ page }) => {
   await page.goto('/noida/2005/btech/');
   await expect(page.locator('#branch-filter option')).toHaveText(['All branches', 'CSE', 'ECE', 'IT']);
   const cases = [
-    ['Electrical', '95 of 226', 'ECE'],
-    ['Electronics and Electrical', '95 of 226', 'ECE'],
-    ['Computer Science', '53 of 226', 'CSE'],
-    ['CSE', '53 of 226', 'CSE'],
+    ['Electrical', '94 of 225', 'ECE'],
+    ['Electronics and Electrical', '94 of 225', 'ECE'],
+    ['Computer Science', '53 of 225', 'CSE'],
+    ['CSE', '53 of 225', 'CSE'],
   ];
   for (const [query, shown, code] of cases) {
     await page.fill('#search', query);
@@ -802,10 +802,10 @@ test('a branch wording finds its people, and the row still shows the code', asyn
 });
 
 // The find page searches every name a branch has been called, so "Electrical" still
-// finds the 95 ECE people, and none of those words is printed on the page.
+// finds the 94 ECE people, and none of those words is printed on the page.
 test('the find page matches a branch wording, and prints none of them', async ({ page }) => {
   await page.goto('/404.html');
-  const cases = [['Electrical', 95], ['Electronics and Communication', 95], ['Computer Science', 53], ['CSE', 53]];
+  const cases = [['Electrical', 94], ['Electronics and Communication', 94], ['Computer Science', 53], ['CSE', 53]];
   for (const [query, count] of cases) {
     await page.fill('#find-person', query);
     await expect(page.locator('.find-item:visible')).toHaveCount(count);
@@ -820,6 +820,7 @@ test('an old profile address lands on the row it belongs to, keeping the query a
     ['/noida/2005/persons/c-ravi-kiran/?from=share#career', '/noida/2005/persons/ravikiran-chittum/', 'Ravikiran Chittum'],
     ['/noida/2005/persons/charuni-srivastava/?from=share#career', '/noida/2005/persons/charuni-verma/', 'Charuni Verma'],
     ['/noida/2005/persons/swaroop-t-g/?from=share#career', '/noida/2005/persons/swaroop-tg/', 'Swaroop T.G.'],
+    ['/noida/2005/persons/amit-sinha/?from=share#career', '/noida/2005/persons/amit-kumar-sinha/', 'Amit Kumar Sinha'],
   ];
   for (const [from, to, name] of cases) {
     await page.goto(from);
