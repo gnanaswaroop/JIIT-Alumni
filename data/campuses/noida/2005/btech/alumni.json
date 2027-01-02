@@ -2159,7 +2159,7 @@
     "lng": 6.7825,
     "region_pin": false,
     "no_profile": false,
-    "caveat": "",
+    "caveat": "The R.Ambedkar University B.Sc carries a single unlabelled year on their own LinkedIn profile, 2001; it is shown as the start date because the page prints an education entry's dates only when a start is set.",
     "sources": [],
     "career_status": "confirmed",
     "current": {
@@ -2228,7 +2228,7 @@
         "co": "R.Ambedkar University",
         "qual": "B.Sc",
         "field": "Electronics",
-        "from": "",
+        "from": "2001",
         "to": "",
         "source": "profile"
       },
@@ -2252,7 +2252,7 @@
         "closing": true
       }
     ],
-  "updated_at": "2026-12-21T11:20:24+05:30",
+  "updated_at": "2027-01-02T06:33:52+05:30",
   "status": "verified",
   "status_label": "Verified",
   "last_source": ""
